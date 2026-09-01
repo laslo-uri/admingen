@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Showcase C - Event Ticketing.
+  The domain from the original project proposal (event management and ticket sales).
+  It stays a case study: the deliverable is the generator, so this domain is described
+  by a model instead of being implemented by hand.
+-->
+<model name="EventTicketing" basePackage="com.ftn.eventticketing">
+
+    <enumeration name="TicketStatus" label="Ticket status">
+        <literal name="RESERVED" label="Reserved"/>
+        <literal name="PAID" label="Paid"/>
+        <literal name="CANCELLED" label="Cancelled"/>
+        <literal name="USED" label="Used"/>
+    </enumeration>
+
+    <entity name="Venue" tableName="venue" label="Venue" pluralLabel="Venues">
+        <property name="name" type="String" columnName="name" length="140" nullable="false" searchable="true" displayName="true"/>
+        <property name="city" type="String" columnName="city" length="80" nullable="false" searchable="true"/>
+        <property name="capacity" type="Integer" columnName="capacity" nullable="false"/>
+        <reference name="events" target="Event" kind="OneToMany" mappedBy="venue"/>
+        <seed>
+            <row name="Spens Hall" city="Novi Sad" capacity="11000"/>
+            <row name="Studio M" city="Novi Sad" capacity="450"/>
+        </seed>
+    </entity>
+
+    <entity name="Artist" tableName="artist" label="Artist" pluralLabel="Artists">
+        <property name="name" type="String" columnName="name" length="140" nullable="false" searchable="true" displayName="true"/>
+        <property name="genre" type="String" columnName="genre" length="60"/>
+        <reference name="events" target="Event" kind="ManyToMany" mappedBy="performers"/>
+        <seed>
+            <row name="Nova Quartet" genre="Jazz"/>
+            <row name="Signal Loss" genre="Electronic"/>
+            <row name="City Choir" genre="Classical"/>
+        </seed>
+    </entity>
+
+    <entity name="Event" tableName="event" label="Event" pluralLabel="Events">
+        <property name="title" type="String" columnName="title" length="160" nullable="false" searchable="true" displayName="true"/>
+        <property name="startsAt" type="LocalDateTime" columnName="starts_at" nullable="false"/>
+        <property name="basePrice" type="BigDecimal" columnName="base_price" nullable="false"/>
+        <reference name="venue" target="Venue" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <reference name="performers" target="Artist" kind="ManyToMany" joinTable="event_performer" fetch="LAZY"/>
+        <reference name="tickets" target="Ticket" kind="OneToMany" mappedBy="event"/>
+        <seed>
+            <row title="Winter Jazz Night" startsAt="2026-12-12 20:00" basePrice="1800.00" venue="2" performers="1"/>
+            <row title="Electronic Sessions" startsAt="2027-01-24 22:00" basePrice="2500.00" venue="1" performers="2"/>
+            <row title="New Year Concert" startsAt="2026-12-31 19:30" basePrice="3200.00" venue="1" performers="1,3"/>
+        </seed>
+    </entity>
+
+    <entity name="Customer" tableName="customer" label="Customer" pluralLabel="Customers">
+        <property name="fullName" type="String" columnName="full_name" length="120" nullable="false" searchable="true" displayName="true"/>
+        <property name="email" type="String" columnName="email" length="120" nullable="false" unique="true" searchable="true"/>
+        <property name="phone" type="String" columnName="phone" length="40"/>
+        <reference name="tickets" target="Ticket" kind="OneToMany" mappedBy="customer"/>
+        <seed>
+            <row fullName="Petar Vasic" email="petar@example.com" phone="+381601111222"/>
+            <row fullName="Sara Kovac" email="sara@example.com"/>
+        </seed>
+    </entity>
+
+    <entity name="Ticket" tableName="ticket" label="Ticket" pluralLabel="Tickets">
+        <property name="seatLabel" type="String" columnName="seat_label" length="20" nullable="false" searchable="true" displayName="true"/>
+        <property name="price" type="BigDecimal" columnName="price" nullable="false"/>
+        <property name="status" type="TicketStatus" columnName="status" nullable="false"/>
+        <property name="purchasedAt" type="LocalDateTime" columnName="purchased_at"/>
+        <reference name="event" target="Event" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <reference name="customer" target="Customer" kind="ManyToOne" nullable="false" fetch="LAZY"/>
+        <seed>
+            <row seatLabel="A-12" price="1800.00" status="PAID" purchasedAt="2026-11-20 10:15" event="1" customer="1"/>
+            <row seatLabel="B-03" price="2500.00" status="RESERVED" event="2" customer="2"/>
+            <row seatLabel="A-13" price="1800.00" status="CANCELLED" purchasedAt="2026-11-21 09:00" event="1" customer="2"/>
+        </seed>
+    </entity>
+
+</model>

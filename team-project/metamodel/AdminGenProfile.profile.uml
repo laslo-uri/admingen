@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AdminGenProfile — portable UML 2.5 profile sketch (XMI-ish documentation).
+  Import into MagicDraw may require manual recreation of stereotypes (see PROFILE.md).
+  This file documents the profile structure for the course deliverable.
+-->
+<uml:Profile xmi:version="20131001"
+             xmlns:xmi="http://www.omg.org/spec/XMI/20131001"
+             xmlns:uml="http://www.omg.org/spec/UML/20131001"
+             name="AdminGenProfile"
+             URI="http://ftn.uns.ac.rs/mbrs/AdminGenProfile">
+
+  <packagedElement xmi:type="uml:Stereotype" name="Entity">
+    <ownedAttribute name="tableName" type="String"/>
+    <ownedAttribute name="labelSr" type="String"/>
+    <ownedAttribute name="labelEn" type="String"/>
+    <ownedAttribute name="pluralLabel" type="String"/>
+  </packagedElement>
+
+  <packagedElement xmi:type="uml:Stereotype" name="PersistentProperty">
+    <ownedAttribute name="columnName" type="String"/>
+    <ownedAttribute name="unique" type="Boolean"/>
+    <ownedAttribute name="nullable" type="Boolean"/>
+    <ownedAttribute name="length" type="Integer"/>
+  </packagedElement>
+
+  <packagedElement xmi:type="uml:Stereotype" name="Searchable"/>
+  <packagedElement xmi:type="uml:Stereotype" name="DisplayName"/>
+
+  <packagedElement xmi:type="uml:Stereotype" name="Enumeration">
+    <ownedAttribute name="labelSr" type="String"/>
+  </packagedElement>
+
+  <packagedElement xmi:type="uml:Stereotype" name="ManyToOne">
+    <ownedAttribute name="fetchType" type="String"/>
+    <ownedAttribute name="cascade" type="String"/>
+    <ownedAttribute name="joinColumn" type="String"/>
+  </packagedElement>
+
+  <packagedElement xmi:type="uml:Stereotype" name="OneToMany">
+    <ownedAttribute name="mappedBy" type="String"/>
+    <ownedAttribute name="fetchType" type="String"/>
+    <ownedAttribute name="cascade" type="String"/>
+  </packagedElement>
+
+  <packagedElement xmi:type="uml:Stereotype" name="ManyToMany">
+    <ownedAttribute name="mappedBy" type="String"/>
+    <ownedAttribute name="joinTable" type="String"/>
+    <ownedAttribute name="fetchType" type="String"/>
+  </packagedElement>
+
+</uml:Profile>

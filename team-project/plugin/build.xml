@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="AdminGenPlugin" default="deploy">
+
+    <property file="build.properties"/>
+
+    <path id="magicdraw-libs">
+        <fileset dir="${MAGICDRAW_HOME}/lib" includes="**/*.jar"/>
+    </path>
+
+    <target name="clean">
+        <delete dir="bin"/>
+        <delete dir="dist"/>
+    </target>
+
+    <!-- Plugin sources only (Java 7). Generation runs externally via generate.ps1. -->
+    <target name="compile">
+        <mkdir dir="bin"/>
+        <javac target="1.7" source="1.7" encoding="UTF-8" debug="yes"
+               destdir="bin" includeantruntime="false" classpathref="magicdraw-libs"
+               srcdir="src"/>
+    </target>
+
+    <target name="build" depends="compile">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/admingen-plugin.jar" basedir="bin"/>
+    </target>
+
+    <target name="deploy" depends="build">
+        <mkdir dir="${MAGICDRAW_HOME}/plugins/admingen"/>
+        <copy file="dist/admingen-plugin.jar" todir="${MAGICDRAW_HOME}/plugins/admingen"/>
+        <copy file="resources/plugin.xml" todir="${MAGICDRAW_HOME}/plugins/admingen"/>
+        <echo message="Deployed AdminGen plugin to ${MAGICDRAW_HOME}/plugins/admingen"/>
+        <echo message="Set user env ADMINGEN_HOME=${ADMINGEN_HOME} then restart MagicDraw."/>
+    </target>
+</project>

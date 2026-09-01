@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Showcase B - Student Office.
+  This is the domain the professor named in her e-mail: modelling a student office and
+  letting the same generator produce its Spring Boot backend. Nothing in the generator
+  changes between showcases; only this model file does.
+-->
+<model name="StudentOffice" basePackage="com.ftn.studentoffice">
+
+    <enumeration name="EnrollmentStatus" label="Enrollment status">
+        <literal name="ENROLLED" label="Enrolled"/>
+        <literal name="PASSED" label="Passed"/>
+        <literal name="FAILED" label="Failed"/>
+        <literal name="WITHDRAWN" label="Withdrawn"/>
+    </enumeration>
+
+    <entity name="Department" tableName="department" label="Department" pluralLabel="Departments">
+        <property name="name" type="String" columnName="name" length="120" nullable="false" searchable="true" displayName="true"/>
+        <property name="code" type="String" columnName="code" length="10" nullable="false" unique="true" searchable="true"/>
+        <reference name="professors" target="Professor" kind="OneToMany" mappedBy="department"/>
+        <seed>
+            <row name="Computing and Control" code="E2"/>
+            <row name="Power Engineering" code="E1"/>
+        </seed>
+    </entity>
+
+    <entity name="Professor" tableName="professor" label="Professor" pluralLabel="Professors">
+        <property name="firstName" type="String" columnName="first_name" length="60" nullable="false" searchable="true"/>
+        <property name="lastName" type="String" columnName="last_name" length="60" nullable="false" searchable="true" displayName="true"/>
+        <property name="email" type="String" columnName="email" length="120"/>
+        <reference name="department" target="Department" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <reference name="courses" target="Course" kind="OneToMany" mappedBy="lecturer"/>
+        <reference name="assistedCourses" target="Course" kind="ManyToMany" mappedBy="assistants"/>
+        <seed>
+            <row firstName="Gordana" lastName="Milosavljevic" email="gordana@example.com" department="1"/>
+            <row firstName="Nenad" lastName="Todorovic" email="nenad@example.com" department="1"/>
+            <row firstName="Ivan" lastName="Markovic" department="2"/>
+        </seed>
+    </entity>
+
+    <entity name="Course" tableName="course" label="Course" pluralLabel="Courses">
+        <property name="title" type="String" columnName="title" length="160" nullable="false" searchable="true" displayName="true"/>
+        <property name="code" type="String" columnName="code" length="12" nullable="false" unique="true" searchable="true"/>
+        <property name="espb" type="Integer" columnName="espb" nullable="false"/>
+        <reference name="lecturer" target="Professor" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <reference name="assistants" target="Professor" kind="ManyToMany" joinTable="course_assistant" fetch="LAZY"/>
+        <reference name="enrollments" target="Enrollment" kind="OneToMany" mappedBy="course"/>
+        <seed>
+            <row title="Rapid Software Development Methodologies" code="MBRS" espb="6" lecturer="1" assistants="2"/>
+            <row title="Software Engineering" code="SI-1" espb="6" lecturer="1"/>
+            <row title="Electrical Measurements" code="EM-2" espb="5" lecturer="3"/>
+        </seed>
+    </entity>
+
+    <entity name="Student" tableName="student" label="Student" pluralLabel="Students">
+        <property name="indexNumber" type="String" columnName="index_number" length="20" nullable="false" unique="true" searchable="true"/>
+        <property name="fullName" type="String" columnName="full_name" length="120" nullable="false" searchable="true" displayName="true"/>
+        <property name="email" type="String" columnName="email" length="120"/>
+        <property name="studyYear" type="Integer" columnName="study_year" nullable="false"/>
+        <reference name="enrollments" target="Enrollment" kind="OneToMany" mappedBy="student"/>
+        <seed>
+            <row indexNumber="E2-163/2023" fullName="Laslo Uri" email="laslo@example.com" studyYear="1"/>
+            <row indexNumber="E2-166/2023" fullName="Denis Dautovic" studyYear="1"/>
+            <row indexNumber="E1-021/2024" fullName="Maja Ilic" studyYear="2"/>
+        </seed>
+    </entity>
+
+    <entity name="Enrollment" tableName="enrollment" label="Enrollment" pluralLabel="Enrollments">
+        <property name="enrolledOn" type="LocalDate" columnName="enrolled_on" nullable="false" displayName="true"/>
+        <property name="grade" type="Integer" columnName="grade"/>
+        <property name="status" type="EnrollmentStatus" columnName="status" nullable="false"/>
+        <reference name="student" target="Student" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <reference name="course" target="Course" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <seed>
+            <row enrolledOn="2026-10-01" status="PASSED" grade="9" student="1" course="1"/>
+            <row enrolledOn="2026-10-01" status="ENROLLED" student="2" course="1"/>
+            <row enrolledOn="2026-10-05" status="FAILED" grade="5" student="3" course="3"/>
+        </seed>
+    </entity>
+
+</model>

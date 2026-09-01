@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin
+        id="rs.uns.ftn.admingen"
+        name="AdminGen"
+        version="1.0"
+        provider-name="FTN MBRS AdminGen"
+        class="admingen.md.AdminGenPlugin">
+        <requires>
+           <api version="1.0"/>
+        </requires>
+        <runtime>
+           <library name="admingen-plugin.jar"/>
+        </runtime>
+</plugin>

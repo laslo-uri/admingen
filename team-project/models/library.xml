@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Showcase A - Library.
+  Instance of the AdminGen metamodel: Author, Book, Member, Loan.
+  Exercises ManyToMany (Book <-> Author), OneToMany / ManyToOne (Loan) and an enumeration.
+  The same domain is available as a B-UML model in besser/models/library.py.
+-->
+<model name="Library" basePackage="com.ftn.library">
+
+    <enumeration name="MembershipStatus" label="Membership status">
+        <literal name="ACTIVE" label="Active"/>
+        <literal name="EXPIRED" label="Expired"/>
+        <literal name="BANNED" label="Banned"/>
+    </enumeration>
+
+    <entity name="Author" tableName="author" label="Author" pluralLabel="Authors">
+        <property name="firstName" type="String" columnName="first_name" length="60" nullable="false" searchable="true"/>
+        <property name="lastName" type="String" columnName="last_name" length="60" nullable="false" searchable="true" displayName="true"/>
+        <property name="birthYear" type="Integer" columnName="birth_year"/>
+        <reference name="books" target="Book" kind="ManyToMany" mappedBy="authors"/>
+        <seed>
+            <row firstName="George" lastName="Orwell" birthYear="1903"/>
+            <row firstName="Ursula" lastName="Le Guin" birthYear="1929"/>
+            <row firstName="Italo" lastName="Calvino" birthYear="1923"/>
+        </seed>
+    </entity>
+
+    <entity name="Book" tableName="book" label="Book" pluralLabel="Books">
+        <property name="title" type="String" columnName="title" length="200" nullable="false" searchable="true" displayName="true"/>
+        <property name="isbn" type="String" columnName="isbn" length="20" nullable="false" unique="true" searchable="true"/>
+        <property name="publishedYear" type="Integer" columnName="published_year"/>
+        <property name="pageCount" type="Integer" columnName="page_count"/>
+        <reference name="authors" target="Author" kind="ManyToMany" joinTable="book_author" fetch="LAZY"/>
+        <reference name="loans" target="Loan" kind="OneToMany" mappedBy="book"/>
+        <seed>
+            <row title="Nineteen Eighty-Four" isbn="978-0-452-28423-4" publishedYear="1949" pageCount="328" authors="1"/>
+            <row title="The Dispossessed" isbn="978-0-06-051275-4" publishedYear="1974" pageCount="387" authors="2"/>
+            <row title="Invisible Cities" isbn="978-0-15-645380-8" publishedYear="1972" pageCount="165" authors="3"/>
+        </seed>
+    </entity>
+
+    <entity name="Member" tableName="member" label="Member" pluralLabel="Members">
+        <property name="cardNumber" type="String" columnName="card_number" length="20" nullable="false" unique="true" searchable="true"/>
+        <property name="fullName" type="String" columnName="full_name" length="120" nullable="false" searchable="true" displayName="true"/>
+        <property name="email" type="String" columnName="email" length="120"/>
+        <property name="status" type="MembershipStatus" columnName="status" nullable="false"/>
+        <reference name="loans" target="Loan" kind="OneToMany" mappedBy="member"/>
+        <seed>
+            <row cardNumber="LIB-001" fullName="Anna Peterson" email="anna@example.com" status="ACTIVE"/>
+            <row cardNumber="LIB-002" fullName="Mark Johnson" email="mark@example.com" status="ACTIVE"/>
+            <row cardNumber="LIB-003" fullName="Elena Nikolic" status="EXPIRED"/>
+        </seed>
+    </entity>
+
+    <entity name="Loan" tableName="loan" label="Loan" pluralLabel="Loans">
+        <property name="loanDate" type="LocalDate" columnName="loan_date" nullable="false" displayName="true"/>
+        <property name="dueDate" type="LocalDate" columnName="due_date" nullable="false"/>
+        <property name="returnDate" type="LocalDate" columnName="return_date"/>
+        <reference name="book" target="Book" kind="ManyToOne" nullable="false" fetch="EAGER"/>
+        <reference name="member" target="Member" kind="ManyToOne" nullable="false" fetch="LAZY"/>
+        <seed>
+            <row loanDate="2026-01-10" dueDate="2026-01-24" book="1" member="1"/>
+            <row loanDate="2026-02-01" dueDate="2026-02-15" returnDate="2026-02-12" book="2" member="2"/>
+        </seed>
+    </entity>
+
+</model>

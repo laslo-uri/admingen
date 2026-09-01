@@ -1,0 +1,74 @@
+import { useState } from 'react'
+import EntityPage from './EntityPage'
+import { BarTools, useUi } from './ui'
+import { EntityIcon } from './icons'
+
+const ENUMS: Record<string, { value: string; label: string }[]> = {
+{% for en in model.enums %}
+  '{{ en.name }}': [
+{% for name, label in en.literals %}
+    { value: '{{ name }}', label: '{{ label }}' }{{ "," if not loop.last else "" }}
+{% endfor %}
+  ]{{ "," if not loop.last else "" }}
+{% endfor %}
+}
+
+const ENTITIES = [
+{% for e in model.entities %}
+  { key: '{{ e.table_name }}', label: '{{ e.plural_label }}', singularLabel: '{{ e.label }}',
+    fields: [
+{% for p in e.properties %}
+      { name: '{{ p.name }}', label: '{{ p.name }}', type: '{{ p.type }}', required: {{ "true" if not p.nullable else "false" }}, searchable: {{ "true" if p.searchable else "false" }}, searchPath: '{{ p.column_name|kebab }}'{{ ", enumOptions: ENUMS['" ~ p.type ~ "']" if p.is_enum else "" }} }{{ "," if not loop.last or e.many_to_one_references else "" }}
+{% endfor %}
+{% for r in e.many_to_one_references %}
+      { name: '{{ r.name }}Id', label: '{{ model.find_entity(r.target).label }} (id)', type: 'Long', required: {{ "true" if not r.nullable else "false" }}, searchable: false, ref: '{{ model.find_entity(r.target).table_name }}', jsonPath: '{{ r.name }}' }{{ "," if not loop.last else "" }}
+{% endfor %}
+    ]
+  }{{ "," if not loop.last else "" }}
+{% endfor %}
+] as const
+
+type EntityKey = typeof ENTITIES[number]['key']
+
+export default function App() {
+  const { t } = useUi()
+  const [active, setActive] = useState<EntityKey>(ENTITIES[0].key)
+  const current = ENTITIES.find(e => e.key === active)!
+
+  return (
+    <div className="shell">
+      <header className="app-bar">
+        <img className="logo" src="/favicon.svg" alt="" />
+        <span className="product">{t('product')}</span>
+        <BarTools />
+      </header>
+      <div className="layout">
+        <aside className="sidebar">
+          <div className="brand">
+            <strong>{{ model.name }}</strong>
+            <span>AdminGen</span>
+          </div>
+          <nav>
+            {ENTITIES.map(e => (
+              <button
+                key={e.key}
+                className={e.key === active ? 'nav active' : 'nav'}
+                onClick={() => setActive(e.key)}
+              >
+                <EntityIcon name={e.key} />
+                {e.label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+        <main>
+          <header className="page-header">
+            <h1>{current.label}</h1>
+            <p>{t('modelSubtitle', { name: '{{ model.name }}' })}</p>
+          </header>
+          <EntityPage entity={current} />
+        </main>
+      </div>
+    </div>
+  )
+}

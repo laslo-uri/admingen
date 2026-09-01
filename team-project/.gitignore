@@ -1,0 +1,40 @@
+# Recreated by generate.ps1 / besser/generate.ps1
+generated/
+generated-besser/
+out/
+besser/out/
+besser/.venv/
+
+# Tooling
+docs-export/
+docs/DEMO.md
+docs/DEFENSE.md
+docs/DEFENSE.sr.md
+docs/DEFENSE.hu.md
+**/node_modules/
+**/target/
+**/.vite/
+
+# MagicDraw local
+plugin/bin/
+plugin/dist/
+plugin/build.properties
+models/from-magicdraw.xml
+metamodel/*.done
+plugin/*.flag
+
+# Python
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.class
+*.log
+*.bak
+*.tmp

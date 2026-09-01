@@ -1,0 +1,775 @@
+# AdminGen: Project Documentation
+
+**Course:** MBRS (Faculty of Technical Sciences, University of Novi Sad), Master studies, Semester 1  
+**Team project:** Model-driven generator of CRUD administration applications
+
+## Table of contents
+
+1. [Motivation and Objective](#1-motivation-and-objective)
+2. [Project Scope and Structure](#2-project-scope-and-structure)
+3. [Generation Pipeline](#3-generation-pipeline)
+4. [Directory Organisation (`team-project/`)](#4-directory-organisation-team-project)
+5. [UML Profile: AdminGenProfile](#5-uml-profile-admingenprofile)
+6. [Demonstration Model: Biblioteka](#6-demonstration-model-biblioteka)
+7. [Generator](#7-generator)
+8. [Integration of Generated and Hand-Written Code](#8-integration-of-generated-and-hand-written-code)
+9. [MagicDraw Plugin](#9-magicdraw-plugin)
+10. [Execution](#10-execution)
+11. [Mapping from Stereotypes to Generated Code](#11-mapping-from-stereotypes-to-generated-code)
+12. [Verification Performed](#12-verification-performed)
+13. [Oral Examination Outline](#13-oral-examination-outline)
+14. [Paths and Environment on a Typical Host](#14-paths-and-environment-on-a-typical-host)
+15. [Editable versus Regenerated Artefacts](#15-editable-versus-regenerated-artefacts)
+16. [BESSER / B-UML Path](#16-besser--b-uml-path)
+
+---
+
+## 1. Motivation and Objective
+
+Manual implementation of standard CRUD layers (entities, repositories, controllers, and tabular user interfaces) is repetitive and error-prone. AdminGen addresses this by deriving a complete administration stack from a domain model.
+
+The domain may be specified in any of the following forms:
+
+- a **MagicDraw** UML model annotated with the project profile `AdminGenProfile`;
+- a portable **XML** instance (`models/library.xml`, `models/student-office.xml`, `models/event-ticketing.xml`);
+- a **B-UML** class model in BESSER (`besser/models/*.py`).
+
+From the intermediate AdminGen model, FreeMarker (lab path) or Jinja (BESSER path) produce:
+
+- a Spring Boot backend (JPA, REST, H2);
+- a React and TypeScript frontend (Vite);
+- an SQL schema and seed data.
+
+The main demonstration domain is a library (**Biblioteka**): Author, Book, Member, Loan, MembershipStatus. Two further case studies (student office, event ticketing) show that the generator is domain-independent.
+
+```mermaid
+flowchart LR
+  M[UML / XML / B-UML] --> A[Analyzer + validate]
+  A --> G[FreeMarker or Jinja]
+  G --> B[Spring Boot API]
+  G --> F[React Admin UI]
+  G --> S[SQL schema]
+```
+
+---
+
+## 2. Project Scope and Structure
+
+| Component | Location |
+|---|---|
+| UML profile and Biblioteka `.mdzip` | `metamodel/` |
+| XML demonstration models | `models/library.xml`, `student-office.xml`, `event-ticketing.xml` |
+| B-UML models + Jinja generator | `besser/` |
+| Static validation rules | `ModelParser.validate` / `admingen_besser.analyzer.validate` |
+| Generator and FreeMarker templates | `src/admingen/`, `templates/` |
+| Generated applications | `generated/{showcase}/`, `generated-besser/{showcase}/` |
+| Hand-written integration | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
+| MagicDraw plugin | `plugin/` (deployed under MagicDraw `plugins/admingen`) |
+
+The idea presentation is in the sibling directory `../project-idea/`. Assignment 1 (OCL) is a separate course homework and is not part of this repository.
+
+```mermaid
+flowchart TB
+  ROOT((AdminGen))
+  ROOT --> D3[Metamodel + Profile]
+  ROOT --> D4[Case study models]
+  ROOT --> D5[FreeMarker + Jinja]
+  ROOT --> D6[Spring + React app]
+  ROOT --> D7[Hand-written services]
+  ROOT --> D8[MagicDraw + BESSER]
+```
+
+---
+
+## 3. Generation Pipeline
+
+The architecture provides three input paths and one intermediate AdminGen model.
+
+```mermaid
+flowchart TB
+  subgraph INPUT["1. Input"]
+    MD["MagicDraw Biblioteka.mdzip + AdminGenProfile"]
+    XML["Portable XML models/*.xml"]
+    BUML["BESSER B-UML besser/models/*.py"]
+  end
+
+  subgraph ANALYSIS["2. Analysis"]
+    OPENAPI["MagicDrawOpenApiAnalyzer to from-magicdraw.xml"]
+    PARSER["ModelParser.parse"]
+    BAN["admingen_besser.analyzer"]
+    VAL["static validation"]
+    IM["AdminGen model"]
+  end
+
+  subgraph GEN["3. Generation"]
+    FTL["FreeMarker templates"]
+    JINJA["Jinja templates"]
+  end
+
+  subgraph OUT["4. Output"]
+    BE["backend Spring Boot 3 JPA REST H2"]
+    FE["frontend React TypeScript Vite"]
+    SQL["sql/schema.sql"]
+  end
+
+  MD --> OPENAPI --> PARSER
+  XML --> PARSER
+  BUML --> BAN
+  PARSER --> VAL --> IM
+  BAN --> VAL
+  IM --> FTL
+  IM --> JINJA
+  FTL --> BE
+  JINJA --> BE
+  FTL --> FE
+  JINJA --> FE
+  FTL --> SQL
+  JINJA --> SQL
+```
+
+This organisation is consistent with laboratory exercise V2: the UML profile is the front-end DSL, FreeMarker realises code generation. The XML path runs without MagicDraw. The BESSER path is the same generator over a B-UML class model (the front-end from the guest lecture and from the supervisor email).
+
+---
+
+## 4. Directory Organisation (`team-project/`)
+
+```mermaid
+flowchart TB
+  TP[team-project/]
+  TP --> GENPS[generate.ps1]
+  TP --> LIB[lib/ freemarker]
+  TP --> META[metamodel/]
+  TP --> MODELS[models/]
+  TP --> SRC[src/admingen/]
+  TP --> TPL[templates/]
+  TP --> OUTG[generated/]
+  TP --> BES[besser/]
+  TP --> MAN[handwritten/]
+  TP --> PLG[plugin/]
+
+  META --> MDZIP[Biblioteka.mdzip]
+  META --> PROF[AdminGenProfile]
+  MODELS --> EX[library.xml + other showcases]
+  SRC --> GENJ[Generator.java]
+  SRC --> PAR[ModelParser.java]
+  SRC --> MOD[model/]
+  BES --> BUML2[B-UML models]
+  BES --> JIN[Jinja generator]
+  OUTG --> BE2[library / student-office / event-ticketing]
+  PLG --> ACT[AdminGen menu actions]
+```
+
+```
+team-project/
+├── generate.ps1
+├── run.ps1                 three APIs + hub console
+├── lib/                    freemarker JAR
+├── metamodel/              profile specifications, Biblioteka.mdzip
+├── models/                 library.xml, student-office.xml, event-ticketing.xml
+├── src/admingen/           Generator, HubGenerator, parser, model
+├── templates/              FreeMarker .ftl + frontend/static + hub/
+├── handwritten/            hand-written *Service per showcase
+├── besser/                 B-UML models + Jinja generator
+├── generated/              FreeMarker showcases + generated/hub/
+├── generated-besser/       BESSER / Jinja output per showcase
+├── docs/                   DOCUMENTATION.md (EN / SR / HU)
+├── tests/                  live API + tsc runner
+└── plugin/                 MagicDraw plugin
+```
+
+---
+
+## 5. UML Profile: AdminGenProfile
+
+The profile attaches generator-oriented metadata to standard UML classifiers and properties.
+
+| Stereotype | Applied to | Tagged values / role |
+|---|---|---|
+| Entity | Class | tableName, labelSr, labelEn, pluralLabel |
+| PersistentProperty | Property | columnName, unique, nullable, length |
+| Searchable | Property | inclusion in list filters |
+| DisplayName | Property | label used in tables and selection controls (exactly one per entity) |
+| Enumeration | Enumeration | labelSr |
+| ManyToOne | Property | fetchType, cascade, joinColumn |
+| OneToMany | Property | mappedBy, fetchType, cascade |
+| ManyToMany | Property | mappedBy, joinTable, fetchType |
+
+```mermaid
+classDiagram
+  direction TB
+  class Entity_stereotype {
+    <<stereotype on Class>>
+    tableName
+    labelSr
+    labelEn
+    pluralLabel
+  }
+  class PersistentProperty {
+    <<stereotype on Property>>
+    columnName
+    unique
+    nullable
+    length
+  }
+  class Searchable {
+    <<marker>>
+  }
+  class DisplayName {
+    <<marker>>
+  }
+  class Enumeration_stereotype {
+    <<stereotype on Enumeration>>
+    labelSr
+  }
+  class ManyToOne {
+    <<stereotype>>
+    fetchType
+    cascade
+    joinColumn
+  }
+  class OneToMany {
+    <<stereotype>>
+    mappedBy
+    fetchType
+  }
+  class ManyToMany {
+    <<stereotype>>
+    mappedBy
+    joinTable
+  }
+```
+
+### Static Checks Prior to Generation
+
+Full OCL evaluation is not executed inside MagicDraw within this team project. Equivalent constraints are implemented in `ModelParser.validate`. The separate OCL assignment addresses the lecture metamodel.
+
+```mermaid
+flowchart TD
+  V[ModelParser.validate] --> R1[Exactly one DisplayName per Entity]
+  V --> R2[Unique entity names and tableName]
+  V --> R3[OneToMany requires mappedBy]
+  V --> R4[Owning ManyToMany requires joinTable]
+  V --> R5[Property type is primitive or existing enum]
+  R1 --> OK{All OK?}
+  R2 --> OK
+  R3 --> OK
+  R4 --> OK
+  R5 --> OK
+  OK -->|yes| GEN[Continue generation]
+  OK -->|no| ERR[IllegalStateException]
+```
+
+Additional stereotype and constraint descriptions are maintained under `metamodel/`.
+
+---
+
+## 6. Demonstration Model: Biblioteka
+
+### MagicDraw
+
+Open `metamodel/Biblioteka.mdzip` in MagicDraw 17 (on course lab machines typically `mduml.exe` under the MagicDraw 17 install).
+
+- Package **Biblioteka**: Author, Book, Member, Loan, MembershipStatus  
+- Diagram **Biblioteka Domain**  
+- Profile **AdminGenProfile** applied to the model  
+
+### Relationships
+
+```mermaid
+erDiagram
+  AUTHOR ||--o{ BOOK_AUTHOR : writes
+  BOOK ||--o{ BOOK_AUTHOR : written_by
+  BOOK ||--o{ LOAN : has
+  MEMBER ||--o{ LOAN : borrows
+  MEMBER }o--|| MEMBERSHIP_STATUS : status
+
+  AUTHOR {
+    string firstName
+    string lastName
+    int birthYear
+  }
+  BOOK {
+    string title
+    string isbn
+    int publishedYear
+    int pageCount
+  }
+  MEMBER {
+    string cardNumber
+    string fullName
+    string email
+  }
+  LOAN {
+    date loanDate
+    date dueDate
+    date returnDate
+  }
+  MEMBERSHIP_STATUS {
+    string ACTIVE
+    string EXPIRED
+    string BANNED
+  }
+  BOOK_AUTHOR {
+    long book_id
+    long author_id
+  }
+```
+
+```mermaid
+classDiagram
+  direction LR
+  class Author {
+    +String firstName
+    +String lastName
+    +Integer birthYear
+  }
+  class Book {
+    +String title
+    +String isbn
+    +Integer publishedYear
+    +Integer pageCount
+  }
+  class Member {
+    +String cardNumber
+    +String fullName
+    +String email
+    +MembershipStatus status
+  }
+  class Loan {
+    +LocalDate loanDate
+    +LocalDate dueDate
+    +LocalDate returnDate
+  }
+  class MembershipStatus {
+    <<enumeration>>
+    ACTIVE
+    EXPIRED
+    BANNED
+  }
+  Author "n" -- "n" Book : authors books
+  Book "1" -- "*" Loan : loans
+  Member "1" -- "*" Loan : loans
+  Member --> MembershipStatus : status
+```
+
+### Portable XML Representation
+
+`models/library.xml` encodes the same Biblioteka content. `generate.ps1` without arguments generates all three showcases (`library`, `student-office`, `event-ticketing`). The B-UML counterpart is `besser/models/library.py`.
+
+---
+
+## 7. Generator
+
+### Invocation
+
+```mermaid
+flowchart LR
+  subgraph CLI["Portable"]
+    PS[generate.ps1] --> JC[javac]
+    JC --> JV["java admingen.Generator"]
+  end
+  subgraph MD["MagicDraw"]
+    MENU[AdminGen Generate] --> EXP[export XML]
+    EXP --> PS2[generate.ps1]
+  end
+  JV --> OUT[generated/showcase]
+  PS2 --> OUT
+```
+
+| Entry point | Behaviour |
+|---|---|
+| Terminal | `.\generate.ps1 [library\|student-office\|event-ticketing\|all]` compiles `src/` and executes `admingen.Generator` |
+| MagicDraw | AdminGen → Generate exports `models/from-magicdraw.xml`, then executes the same script |
+| BESSER | `besser\generate.ps1 [showcase]` runs `AdminGenSpringBootGenerator` (Jinja) into `generated-besser/` |
+
+### Principal Java Types
+
+```mermaid
+classDiagram
+  direction TB
+  class Generator {
+    +main(args)
+    +generate(model, templates, out)
+  }
+  class ModelParser {
+    +parse(file) Model
+    +validate(model)
+  }
+  class Model {
+    +name
+    +basePackage
+    +entities
+    +enumerations
+  }
+  class Entity
+  class Property
+  class Reference
+  class Enumeration
+  class ModelSource {
+    <<interface>>
+    +load() Model
+  }
+  class XmlModelSource
+  class MagicDrawModelAnalyzer
+
+  Generator --> ModelParser : uses
+  Generator --> Model : consumes
+  ModelParser --> Model : builds
+  Model *-- Entity
+  Model *-- Enumeration
+  Entity *-- Property
+  Entity *-- Reference
+  ModelSource <|.. XmlModelSource
+  ModelSource <|.. MagicDrawModelAnalyzer
+  XmlModelSource --> ModelParser
+```
+
+### Templates
+
+Approximately 23 FreeMarker templates are located under `templates/`.
+
+Backend: `pom.ftl`, `application.ftl`, `application_properties.ftl`, `cors_config.ftl`, `rest_exception_handler.ftl`, `entity.ftl`, `enumeration.ftl`, `repository.ftl`, `service_abstract.ftl`, `service_concrete.ftl`, `controller.ftl`, `schema.ftl`, `data_sql.ftl`.
+
+Frontend: `frontend/package.json.ftl`, together with Vite, TypeScript, HTML, application shell, API client, EntityPage, and style templates. Shared chrome lives in `templates/frontend/static/` (copied, not domain-generated): language **EN / SR**, **dark** theme by default with a Light option, and a hamburger drawer on narrow viewports.
+
+`HubGenerator` scans `models/*.xml` and emits `generated/hub/`: one console with tabs for every showcase.
+
+The generated user interface supports **list, create, and delete** operations. Update is available through the REST API (`PUT`); the React pages do not provide an edit form.
+
+### Artefacts Generated per Entity
+
+```mermaid
+flowchart LR
+  E[Entity Book] --> JPA[Book.java]
+  E --> REPO[BookRepository]
+  E --> ABS[AbstractBookService]
+  E --> SVC[BookService]
+  E --> CTL[BookController]
+  E --> UI[React EntityPage]
+```
+
+Shared artefacts include the Spring Boot application class, CORS configuration, exception handling, H2 settings, and SQL scripts.
+
+---
+
+## 8. Integration of Generated and Hand-Written Code
+
+A generated application almost always needs additional hand-written logic. When the model changes and generation is repeated, that hand-written logic must not be overwritten. This is the standard MBRS topic of integrating generated and hand-written code (two common strategies: protected regions inside the same files, or physical separation of files).
+
+AdminGen uses **physical separation** with **controlled inheritance** (Template Method), not protected regions:
+
+1. `Abstract{Entity}Service` is always regenerated (including extension hooks such as `beforeSave`).  
+2. Concrete `{Entity}Service` is created **only if it does not already exist**, so custom logic survives regeneration.  
+3. Demonstration rule in `LoanService`: reject persistence when `dueDate` precedes `loanDate`.
+
+```mermaid
+classDiagram
+  direction TB
+  class AbstractLoanService {
+    <<generated always overwritten>>
+    #beforeSave(Loan)
+    +save(Loan)
+  }
+  class LoanService {
+    <<hand-written kept on regen>>
+    #beforeSave(Loan)
+  }
+  AbstractLoanService <|-- LoanService
+```
+
+```mermaid
+sequenceDiagram
+  participant Gen as Generator
+  participant Abs as AbstractLoanService.java
+  participant Conc as LoanService.java
+  Gen->>Abs: always write / overwrite
+  alt file does not exist
+    Gen->>Conc: write stub from service_concrete.ftl
+  else file already exists
+    Gen-->>Conc: KEEP (hand-written)
+  end
+  Note over Conc: Demo: beforeSave validates dueDate
+```
+
+Hand-written sources live in `handwritten/{showcase}/` and are copied into the output only when the target file is still missing:
+
+- Library: `LoanService` (dueDate must not precede loanDate)
+- Student office: `EnrollmentService` (passed enrollment needs a grade 6-10)
+- Event ticketing: `TicketService` (paid ticket needs `purchasedAt`; price may not be below event base price)
+
+A subsequent generation reports `kept ... (hand-written / already present)`.
+
+---
+
+## 9. MagicDraw Plugin
+
+Sources are located in `plugin/`. After `deploy.ps1`, the plugin is installed into MagicDraw’s `plugins/admingen` directory.  
+The environment variable `ADMINGEN_HOME` must reference this AdminGen root (`team-project/`) so that Generate can locate templates and `generate.ps1`.
+
+### AdminGen Menu
+
+```mermaid
+flowchart TB
+  AG[AdminGen menu]
+  AG --> C[Create Demo Biblioteka Model]
+  AG --> S[Show Class Diagram]
+  AG --> G[Generate AdminGen app]
+
+  C --> MDZIP[Save metamodel/*.mdzip]
+  S --> DIAG[Biblioteka Domain diagram]
+  G --> XML[models/from-magicdraw.xml]
+  XML --> PS[generate.ps1]
+  PS --> APP[generated/]
+```
+
+| Action | Effect |
+|---|---|
+| Create Demo Biblioteka Model | Constructs the profile and Biblioteka content and stores `.mdzip` |
+| Show Class Diagram | Rebuilds the diagram **Biblioteka Domain** |
+| Generate AdminGen app | Exports XML and initiates generation |
+
+### Plugin Classes
+
+```mermaid
+flowchart LR
+  AdminGenPlugin --> MainMenuConfigurator
+  AdminGenPlugin --> CreateDemoModelAction
+  AdminGenPlugin --> ShowClassDiagramAction
+  AdminGenPlugin --> AdminGenGenerateAction
+  AdminGenGenerateAction --> MagicDrawOpenApiAnalyzer
+  AdminGenGenerateAction --> generate_ps1[generate.ps1]
+```
+
+### Deployment Scripts
+
+```powershell
+cd plugin
+.\deploy.ps1                 # install plugin into MagicDraw; restart MagicDraw afterwards
+.\make-nice-diagram.ps1      # rebuild Biblioteka.mdzip and diagram
+```
+
+If MagicDraw presents a licence or agreement dialogue during scripted execution, confirm with Agree / OK.
+
+---
+
+## 10. Execution
+
+### Required Tools
+
+| Tool | Purpose |
+|---|---|
+| JDK 17+ (JDK 21 used for generation in this project) | `generate.ps1`, Spring Boot |
+| Maven 3.9+ | backend (`mvn` on PATH, or a local Maven installation) |
+| Node.js and npm | frontend |
+| MagicDraw 17.0.3 | laboratory modelling tool (typical install folder name: `MagicDraw1703`) |
+| Python 3.12 + `besser` package | B-UML path (`besser/.venv`, see `besser/requirements.txt`) |
+| Academic licence | MagicDraw academic licence key (location depends on the host) |
+
+Set `ADMINGEN_HOME` to the absolute path of this AdminGen root so that the MagicDraw plugin resolves `generate.ps1` (also configured by `plugin/deploy.ps1`).
+
+### Typical Execution Sequence
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant Gen as generate.ps1
+  participant Run as run.ps1
+  participant Hub as Vite hub :5100
+  participant API as Spring Boot 8080-8082
+
+  You->>Gen: .\generate.ps1
+  Gen-->>You: generated/* + generated/hub
+  You->>Run: .\run.ps1
+  Run->>API: three backends
+  Run->>Hub: AdminGen console
+  Hub->>API: /library/api /student-office/api /event-ticketing/api
+  Hub-->>You: tabs + CRUD UI
+```
+
+### A) One-command demo (recommended)
+
+```powershell
+cd path\to\team-project
+.\generate.ps1
+.\run.ps1
+```
+
+Open **http://127.0.0.1:5100/**. Library, Student Office, Event Ticketing; language EN/SR; dark theme by default.
+
+| Surface | URL |
+|---|---|
+| AdminGen hub | http://127.0.0.1:5100/ |
+| Library API | http://127.0.0.1:8080/api/… |
+| Student office API | http://127.0.0.1:8081/api/… |
+| Event ticketing API | http://127.0.0.1:8082/api/… |
+| Library standalone UI | http://127.0.0.1:5173/ (`.\run.ps1 library`) |
+| Student office standalone UI | http://127.0.0.1:5174/ |
+| Event ticketing standalone UI | http://127.0.0.1:5175/ |
+
+JDK 17+ and Maven 3.9+ are resolved from `JAVA_HOME` / PATH (or `ADMINGEN_JAVA_HOME` / `ADMINGEN_MAVEN`). See `tools/admingen-env.ps1`.
+
+### A2) Execution from BESSER (Jinja)
+
+```powershell
+cd path\to\team-project\besser
+.\generate.ps1 student-office
+
+cd ..\generated-besser\student-office\backend
+mvn spring-boot:run
+```
+
+Student-office API (BESSER, same ports as the FreeMarker path): `http://127.0.0.1:8081/api/student` (likewise `/course`, `/enrollment`, `/department`, `/professor`).
+
+### B) Execution from MagicDraw
+
+```mermaid
+flowchart TD
+  A[Start MagicDraw] --> B[Open Biblioteka.mdzip]
+  B --> C[Open Biblioteka Domain]
+  C --> D[AdminGen Generate]
+  D --> E[Run backend + frontend]
+```
+
+### C) Reconstruction of the Model inside MagicDraw
+
+```mermaid
+flowchart TD
+  N[File New Project] --> C[AdminGen Create Demo Biblioteka Model]
+  C --> S[Optional Show Class Diagram]
+  S --> G[AdminGen Generate]
+```
+
+---
+
+## 11. Mapping from Stereotypes to Generated Code
+
+```mermaid
+flowchart LR
+  subgraph Model
+    Ent[Entity stereotype]
+    Prop[PersistentProperty]
+    Search[Searchable]
+    Disp[DisplayName]
+    Rel[ManyToOne / ManyToMany]
+    Enum[MembershipStatus]
+  end
+  subgraph Code
+    JPA[JPA entity + column]
+    Filter[List filters]
+    Label[UI labels / selects]
+    Assoc[FK / join table + dropdown]
+    JavaEnum[Java enum + combo]
+  end
+  Ent --> JPA
+  Prop --> JPA
+  Search --> Filter
+  Disp --> Label
+  Rel --> Assoc
+  Enum --> JavaEnum
+```
+
+| Model element | Generated artefact |
+|---|---|
+| Entity Book | Book.java, repository, services, controller |
+| PersistentProperty title | column and form field |
+| Searchable | filter on the list page |
+| DisplayName | label in tables and selection controls |
+| ManyToOne book on Loan | foreign key and dropdown |
+| ManyToMany Author-Book | join table `book_author` |
+| MembershipStatus | Java enumeration and combo box |
+
+---
+
+## 12. Verification Performed
+
+Re-run on 1 September 2026:
+
+- `.\generate.ps1` produced all three FreeMarker showcases; concrete services reported `kept`.  
+- `besser\generate.py all --backend native` produced all three BESSER showcases; the same `kept` rule applied.  
+- `mvn -DskipTests compile` succeeded for all six backends (`generated/*` and `generated-besser/*`).  
+- `.\tests\test-showcases.ps1`: **58 passed, 0 failed** (list, search, invalid 400, valid create, `tsc` on all six frontends).  
+- Live REST check of the BESSER student-office app on `:8081`: `/api/student`, `/api/course`, `/api/enrollment` returned seeded rows.  
+- Hub console (`generated/hub/`, `:5100`) is produced by `generate.ps1` and started by `run.ps1`.  
+- MagicDraw plugin is present under `plugins/admingen`; `Biblioteka.mdzip` opens with profile and diagram **Biblioteka Domain**.  
+
+---
+
+## 13. Oral Examination Outline
+
+Recommended demonstration order:
+
+```mermaid
+flowchart LR
+  D1[1. Show MD model] --> D2[2. generate.ps1]
+  D2 --> D3[3. LoanService hand-written]
+  D3 --> D4[4. run.ps1 + hub :5100]
+  D4 --> D5[5. Optional BESSER student-office]
+```
+
+| Question | Concise answer |
+|---|---|
+| What constitutes the DSL? | UML profile AdminGenProfile (MagicDraw) or B-UML class model (BESSER) |
+| Where is static semantics defined? | OCL assignment and `ModelParser.validate` / BESSER analyzer |
+| How is code generated? | FreeMarker (labs) or Jinja (BESSER) over the same intermediate model |
+| How are manual modifications preserved? | Abstract service is regenerated; concrete service is retained |
+| Why XML, MagicDraw and BESSER? | Same generator; MagicDraw is the lab front-end; BESSER answers the email / guest lecture; XML runs offline |
+| Is the generator domain-independent? | Yes: swap the model (library / student office / events) without changing generator code |
+
+---
+
+## 14. Paths and Environment on a Typical Host
+
+| Item | Location |
+|---|---|
+| Team project | this `team-project/` directory |
+| MagicDraw | MagicDraw 17 install on the host (lab machines often use `MagicDraw1703`) |
+| Deployed plugin | `<MagicDraw>/plugins/admingen` (after `deploy.ps1`) |
+| `ADMINGEN_HOME` | absolute path to this AdminGen root (required for MagicDraw Generate) |
+| Maven | Maven 3.9+ with `mvn` available on PATH |
+| JDK for generation | JDK 17+ (Temurin 21 used in this project) |
+| JDK for MagicDraw | MagicDraw bundled JRE / Java 8 |
+
+---
+
+## 15. Editable versus Regenerated Artefacts
+
+```mermaid
+flowchart LR
+  subgraph EditOK[Edit freely]
+    XML2[models/*.xml]
+    BUML3[besser/models/*.py]
+    FTL2[templates ftl / jinja]
+    SRC2[src/admingen and besser/]
+    SVC2[handwritten/* Service.java]
+    MD2[Biblioteka.mdzip via UI]
+  end
+  subgraph Dont[Overwritten on generate]
+    ENT[generated entities]
+    CTL2[controllers]
+    ABS2[Abstract Service]
+    FE3[most frontend files]
+  end
+```
+
+Safe to modify: model XML, B-UML Python models, FreeMarker and Jinja templates, generator sources, files under `handwritten/`, and the MagicDraw project through the modelling interface.
+
+Most content under `generated/` and `generated-besser/` should not be edited by hand. The exception is concrete service classes copied from `handwritten/` (for example `LoanService`).
+
+---
+
+## 16. BESSER / B-UML Path
+
+BESSER has no Spring Boot admin generator, so AdminGen supplies one (`besser/admingen_besser/generator.py` implements `GeneratorInterface`). The analyzer maps a B-UML `DomainModel` onto the same intermediate model used by FreeMarker.
+
+| Showcase | B-UML file | Supervisor relevance |
+|---|---|---|
+| Library | `besser/models/library.py` | same demo as MagicDraw |
+| Student office | `besser/models/student_office.py` | "if you modeled a student office in BESSER..." |
+| Event ticketing | `besser/models/event_ticketing.py` | original idea-PDF domain |
+
+```powershell
+cd besser
+.\generate.ps1 student-office
+```
+
+Output: `generated-besser/student-office/`. Details: [`besser/README.md`](besser/README.md).

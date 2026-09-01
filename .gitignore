@@ -1,0 +1,44 @@
+# --- separate course homework (not AdminGen) ---
+ocl-assignment/
+
+# --- generated apps (recreate with generate.ps1 / besser/generate.ps1) ---
+team-project/generated/
+team-project/generated-besser/
+team-project/out/
+team-project/besser/out/
+
+# --- local toolchains ---
+team-project/besser/.venv/
+team-project/docs-export/
+team-project/docs/DEMO.md
+team-project/docs/DEFENSE.md
+team-project/docs/DEFENSE.sr.md
+team-project/docs/DEFENSE.hu.md
+**/node_modules/
+**/target/
+**/.vite/
+
+# --- MagicDraw plugin build junk ---
+team-project/plugin/bin/
+team-project/plugin/dist/
+team-project/plugin/build.properties
+team-project/models/from-magicdraw.xml
+team-project/metamodel/*.done
+team-project/plugin/*.flag
+
+# --- Python ---
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.class
+*.log
+*.bak
+*.tmp
+~$*
