@@ -1,0 +1,29 @@
+{
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/team-project/plugin/**",
+    "**/team-project/generated/**",
+    "**/team-project/generated-besser/**",
+    "**/team-project/handwritten/**"
+  ],
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.maven.enabled": true,
+  "python.analysis.exclude": [
+    "**/node_modules",
+    "**/team-project/besser/.venv",
+    "**/team-project/generated",
+    "**/team-project/generated-besser"
+  ],
+  "python.analysis.ignore": [
+    "**/team-project/besser/.venv/**"
+  ],
+  "files.watcherExclude": {
+    "**/team-project/generated/**/node_modules/**": true,
+    "**/team-project/generated-besser/**/node_modules/**": true,
+    "**/team-project/besser/.venv/**": true,
+    "**/target/**": true
+  }
+}

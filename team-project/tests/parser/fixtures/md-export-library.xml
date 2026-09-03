@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Shape of a MagicDraw OpenAPI export for Biblioteka / Library: labels as
+  labelSr/labelEn, no <seed> rows. SeedMerger copies seeds from models/library.xml.
+-->
+<model name="Library" basePackage="com.ftn.library">
+
+    <enumeration name="MembershipStatus" label="Membership status" labelEn="Membership status" labelSr="Status članstva">
+        <literal name="ACTIVE" label="ACTIVE"/>
+        <literal name="EXPIRED" label="EXPIRED"/>
+        <literal name="BANNED" label="BANNED"/>
+    </enumeration>
+
+    <entity name="Author" tableName="author" label="Author" labelEn="Author" labelSr="Autor" pluralLabel="Autori">
+        <property name="firstName" type="String" columnName="first_name" nullable="false" unique="false" length="60" searchable="true"/>
+        <property name="lastName" type="String" columnName="last_name" nullable="false" unique="false" length="60" searchable="true" displayName="true"/>
+        <property name="birthYear" type="Integer" columnName="birth_year" nullable="true" unique="false" length="255"/>
+        <reference name="books" target="Book" kind="ManyToMany" mappedBy="authors" fetch="LAZY"/>
+    </entity>
+
+    <entity name="Book" tableName="book" label="Book" labelEn="Book" labelSr="Knjiga" pluralLabel="Knjige">
+        <property name="title" type="String" columnName="title" nullable="false" unique="false" length="200" searchable="true" displayName="true"/>
+        <property name="isbn" type="String" columnName="isbn" nullable="false" unique="true" length="20" searchable="true"/>
+        <property name="publishedYear" type="Integer" columnName="published_year" nullable="true" unique="false" length="255"/>
+        <property name="pageCount" type="Integer" columnName="page_count" nullable="true" unique="false" length="255"/>
+        <reference name="authors" target="Author" kind="ManyToMany" joinTable="book_author" fetch="LAZY"/>
+        <reference name="loans" target="Loan" kind="OneToMany" mappedBy="book" fetch="LAZY"/>
+    </entity>
+
+    <entity name="Member" tableName="member" label="Member" labelEn="Member" labelSr="Član" pluralLabel="Članovi">
+        <property name="cardNumber" type="String" columnName="card_number" nullable="false" unique="true" length="20" searchable="true"/>
+        <property name="fullName" type="String" columnName="full_name" nullable="false" unique="false" length="120" searchable="true" displayName="true"/>
+        <property name="email" type="String" columnName="email" nullable="true" unique="false" length="120"/>
+        <property name="status" type="MembershipStatus" columnName="status" nullable="false" unique="false" length="255"/>
+        <reference name="loans" target="Loan" kind="OneToMany" mappedBy="member" fetch="LAZY"/>
+    </entity>
+
+    <entity name="Loan" tableName="loan" label="Loan" labelEn="Loan" labelSr="Pozajmica" pluralLabel="Pozajmice">
+        <property name="loanDate" type="LocalDate" columnName="loan_date" nullable="false" unique="false" length="255" displayName="true"/>
+        <property name="dueDate" type="LocalDate" columnName="due_date" nullable="false" unique="false" length="255"/>
+        <property name="returnDate" type="LocalDate" columnName="return_date" nullable="true" unique="false" length="255"/>
+        <reference name="book" target="Book" kind="ManyToOne" joinColumn="book_id" fetch="EAGER" nullable="false"/>
+        <reference name="member" target="Member" kind="ManyToOne" joinColumn="member_id" fetch="LAZY" nullable="false"/>
+    </entity>
+
+</model>

@@ -9,17 +9,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.uml2.ext.jmi.helpers.ModelHelper;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
@@ -88,22 +77,11 @@ public final class MagicDrawOpenApiAnalyzer {
             w.close();
         }
 
-        mergeSeedsFromShowcase(outXml, slugOf(modelName));
+        SeedMerger.mergeSeedsFromShowcase(outXml, SeedMerger.slugOf(modelName));
     }
 
     static String slugOf(String name) {
-        if (name == null || name.length() == 0) {
-            return "model";
-        }
-        StringBuilder slug = new StringBuilder();
-        for (int i = 0; i < name.length(); i++) {
-            char c = name.charAt(i);
-            if (i > 0 && Character.isUpperCase(c) && Character.isLowerCase(name.charAt(i - 1))) {
-                slug.append('-');
-            }
-            slug.append(Character.toLowerCase(c));
-        }
-        return slug.toString();
+        return SeedMerger.slugOf(name);
     }
 
     static String resolveModelName(Package root) {
@@ -142,10 +120,44 @@ public final class MagicDrawOpenApiAnalyzer {
     }
 
     private static String canonicalName(String name) {
-        if ("Biblioteka".equalsIgnoreCase(name)) {
-            return "Library";
+        return SeedMerger.canonicalName(name);
+    }
+
+    /** UML primitive names from MagicDraw → AdminGen XML types. */
+    private static String normalizeType(String umlName) {
+        if (umlName == null) {
+            return "String";
         }
-        return name;
+        String n = umlName.trim();
+        if ("int".equalsIgnoreCase(n) || "integer".equalsIgnoreCase(n)) {
+            return "Integer";
+        }
+        if ("long".equalsIgnoreCase(n)) {
+            return "Long";
+        }
+        if ("bool".equalsIgnoreCase(n) || "boolean".equalsIgnoreCase(n)) {
+            return "Boolean";
+        }
+        if ("date".equalsIgnoreCase(n)) {
+            return "LocalDate";
+        }
+        if ("datetime".equalsIgnoreCase(n) || "timestamp".equalsIgnoreCase(n)) {
+            return "LocalDateTime";
+        }
+        if ("decimal".equalsIgnoreCase(n) || "number".equalsIgnoreCase(n)) {
+            return "BigDecimal";
+        }
+        if ("str".equalsIgnoreCase(n) || "string".equalsIgnoreCase(n)) {
+            return "String";
+        }
+        return n;
+    }
+
+    private static String normalizeFetch(String fetch) {
+        if (fetch == null || fetch.trim().length() == 0) {
+            return "LAZY";
+        }
+        return fetch.trim().toUpperCase();
     }
 
     private static void appendEnumeration(StringBuilder xml, Enumeration en) {
@@ -195,7 +207,7 @@ public final class MagicDrawOpenApiAnalyzer {
     private static void appendProperty(StringBuilder xml, Property p) {
         String name = requiredName(p, "Property");
         Type t = p.getType();
-        String typeName = t != null && t.getName() != null ? t.getName() : "String";
+        String typeName = normalizeType(t != null && t.getName() != null ? t.getName() : "String");
         xml.append("        <property name=\"").append(esc(name))
                 .append("\" type=\"").append(esc(typeName))
                 .append("\" columnName=\"").append(esc(tag(p, "PersistentProperty", "columnName", name)))
@@ -236,82 +248,11 @@ public final class MagicDrawOpenApiAnalyzer {
         if (cascade != null) {
             xml.append(" cascade=\"").append(esc(cascade)).append("\"");
         }
-        xml.append(" fetch=\"").append(esc(tag(p, kind, "fetchType", "LAZY"))).append("\"");
+        xml.append(" fetch=\"").append(esc(normalizeFetch(tag(p, kind, "fetchType", "LAZY")))).append("\"");
         if ("ManyToOne".equals(kind)) {
             xml.append(" nullable=\"").append(tagBool(p, kind, "nullable", true)).append("\"");
         }
         xml.append("/>\n");
-    }
-
-    /**
-     * Seeds are declared on the portable XML showcases, not in UML. If
-     * {@code models/{slug}.xml} exists, copy {@code <seed>} blocks onto matching entities
-     * so MagicDraw Generate produces a demoable app.
-     */
-    static void mergeSeedsFromShowcase(File exportedXml, String slug) throws Exception {
-        File showcase = new File(exportedXml.getParentFile(), slug + ".xml");
-        if (!showcase.isFile()) {
-            return;
-        }
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        Document exported = factory.newDocumentBuilder().parse(exportedXml);
-        Document source = factory.newDocumentBuilder().parse(showcase);
-        org.w3c.dom.Element exportedRoot = exported.getDocumentElement();
-        org.w3c.dom.Element sourceRoot = source.getDocumentElement();
-        NodeList sourceEntities = sourceRoot.getElementsByTagName("entity");
-        NodeList exportedEntities = exportedRoot.getElementsByTagName("entity");
-        boolean copied = false;
-        for (int i = 0; i < exportedEntities.getLength(); i++) {
-            org.w3c.dom.Element dest = (org.w3c.dom.Element) exportedEntities.item(i);
-            String name = dest.getAttribute("name");
-            org.w3c.dom.Element src = findEntityByName(sourceEntities, name);
-            if (src == null) {
-                continue;
-            }
-            org.w3c.dom.Element seed = firstChild(src, "seed");
-            if (seed == null) {
-                continue;
-            }
-            if (firstChild(dest, "seed") != null) {
-                continue;
-            }
-            dest.appendChild(exported.importNode(seed, true));
-            copied = true;
-        }
-        if (!copied) {
-            return;
-        }
-        Transformer transformer = TransformerFactory.newInstance().newTransformer();
-        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
-        transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
-        Writer w = new OutputStreamWriter(Files.newOutputStream(exportedXml.toPath()), StandardCharsets.UTF_8);
-        try {
-            transformer.transform(new DOMSource(exported), new StreamResult(w));
-        } finally {
-            w.close();
-        }
-    }
-
-    private static org.w3c.dom.Element findEntityByName(NodeList entities, String name) {
-        for (int i = 0; i < entities.getLength(); i++) {
-            org.w3c.dom.Element el = (org.w3c.dom.Element) entities.item(i);
-            if (name.equals(el.getAttribute("name"))) {
-                return el;
-            }
-        }
-        return null;
-    }
-
-    private static org.w3c.dom.Element firstChild(org.w3c.dom.Element parent, String tag) {
-        NodeList nodes = parent.getChildNodes();
-        for (int i = 0; i < nodes.getLength(); i++) {
-            Node node = nodes.item(i);
-            if (node instanceof org.w3c.dom.Element && tag.equals(((org.w3c.dom.Element) node).getTagName())) {
-                return (org.w3c.dom.Element) node;
-            }
-        }
-        return null;
     }
 
     private static void collectPackages(Package pack, List<Package> out) {

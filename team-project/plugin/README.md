@@ -13,7 +13,10 @@ merges `<seed>` rows from `models/{slug}.xml` when that file exists, and writes
 
 `ADMINGEN_HOME` is set to the AdminGen root (the folder that contains `generate.ps1`).
 
-`ADMINGEN_HOME` is set to the AdminGen root (the folder that contains `generate.ps1`).
+Headless check of that pipeline (no MagicDraw UI): `..\tests\test-magicdraw.ps1`.
+
+The plugin is built with Ant / `deploy.ps1`, not as an Eclipse Java project in Cursor
+(MagicDraw JARs are not on the IDE classpath).
 
 | Action | Effect |
 |---|---|

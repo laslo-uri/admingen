@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>AdminGenMagicDrawPlugin</name>
-	<comment>MBRS AdminGen MagicDraw plugin</comment>
+	<name>AdminGen</name>
+	<comment>MBRS AdminGen FreeMarker generator (src + tests). Plugin, handwritten, and generated apps are not this project.</comment>
 	<projects>
 	</projects>
 	<buildSpec>

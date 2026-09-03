@@ -90,6 +90,19 @@ function Expect-Create400($base, $resource, $body, $needle) {
 
 $apps = @(
     @{
+        Name = "library (MagicDraw path)"; Dir = "generated\from-magicdraw"; Port = 18080
+        Lists = @{ book = 3; author = 3; member = 3; loan = 2 }
+        Search = @{ Resource = "book"; Field = "title"; Value = "Four" }
+        Valid = @{
+            Resource = "loan"
+            Body = @{ loanDate = "2026-03-01"; dueDate = "2026-03-15"; book = @{ id = 1 }; member = @{ id = 1 } }
+        }
+        Invalid = @{
+            Resource = "loan"; Needle = "dueDate"
+            Body = @{ loanDate = "2026-03-10"; dueDate = "2026-03-01"; book = @{ id = 1 }; member = @{ id = 1 } }
+        }
+    }
+    @{
         Name = "library (FreeMarker)"; Dir = "generated\library"; Port = 18081
         Lists = @{ book = 3; author = 3; member = 3; loan = 2 }
         Search = @{ Resource = "book"; Field = "title"; Value = "Four" }
@@ -189,6 +202,16 @@ if ($LASTEXITCODE -ne 0) {
     Ok "ModelParserTest"
 }
 Write-Host ""
+
+Write-Host "== MagicDraw Generate path (headless) =="
+& (Join-Path $PWD "tests\test-magicdraw.ps1")
+if ($LASTEXITCODE -ne 0) {
+    Fail "MagicDraw generate path failed"
+    Write-Host ""
+} else {
+    Ok "MagicDraw export + seed merge + generate.ps1"
+    Write-Host ""
+}
 
 foreach ($app in $apps) {
     Write-Host "== $($app.Name)  :$($app.Port) =="

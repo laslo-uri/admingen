@@ -66,9 +66,9 @@ Output: `generated-besser/`. See [`besser/README.md`](besser/README.md).
 .\tests\test-showcases.ps1
 ```
 
-Last full run: **58 passed, 0 failed** (six apps: lists, search, invalid 400, valid create, `tsc`). Parser checks run first (`.\tests\test-parser.ps1`). Hub console is started with `.\run.ps1`, not by this suite.
+Parser checks, headless MagicDraw Generate (export XML + seed merge + `generate.ps1`), then live REST + `tsc` on FreeMarker, BESSER, and the MagicDraw-path Library app.
 
-## Postman
+## MagicDraw
 
 `.\generate.ps1` writes a collection per showcase under `generated/{showcase}/postman/`. Import notes: [`docs/postman/README.md`](docs/postman/README.md).
 

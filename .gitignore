@@ -36,7 +36,12 @@ team-project/plugin/*.flag
 Thumbs.db
 .idea/
 *.iml
-.vscode/
+# Eclipse/Cursor: keep Java LS on the generator only (src + tests + FreeMarker JAR).
+# Do not import plugin / generated Spring apps / handwritten snippets as Java projects.
+.vscode/*
+!.vscode/settings.json
+!team-project/.vscode/
+!team-project/.vscode/settings.json
 *.class
 *.log
 *.bak

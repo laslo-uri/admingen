@@ -20,6 +20,8 @@ public class ModelParserTest {
         testLabelSrFallback(new File(fixtures, "label-sr-only.xml"));
         testMappedByRejected(new File(fixtures, "bad-mappedby.xml"));
         testFkOrder(new File(fixtures, "fk-order.xml"));
+        check("UML int type", "Integer".equals(ModelParser.normalizeType("int")));
+        check("UML date type", "LocalDate".equals(ModelParser.normalizeType("date")));
 
         if (failed > 0) {
             System.out.println("ModelParserTest: " + failed + " failed");

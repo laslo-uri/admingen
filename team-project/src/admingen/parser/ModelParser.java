@@ -82,7 +82,7 @@ public class ModelParser {
                 String propName = requiredAttr(pe, "name");
                 Property p = new Property(
                         propName,
-                        requiredAttr(pe, "type"),
+                        normalizeType(requiredAttr(pe, "type")),
                         attr(pe, "columnName", propName),
                         boolAttr(pe, "nullable", true),
                         boolAttr(pe, "unique", false),
@@ -422,6 +422,24 @@ public class ModelParser {
                     + el.getTagName() + ">");
         }
         return value;
+    }
+
+    /** MagicDraw UML primitives and portable XML names map to the same AdminGen types. */
+    static String normalizeType(String type) {
+        if (type == null) {
+            return "String";
+        }
+        String n = type.trim();
+        return switch (n.toLowerCase()) {
+            case "int", "integer" -> "Integer";
+            case "long" -> "Long";
+            case "bool", "boolean" -> "Boolean";
+            case "date" -> "LocalDate";
+            case "datetime", "timestamp" -> "LocalDateTime";
+            case "decimal", "number" -> "BigDecimal";
+            case "str", "string" -> "String";
+            default -> n;
+        };
     }
 
     private static String firstNonBlank(String... values) {

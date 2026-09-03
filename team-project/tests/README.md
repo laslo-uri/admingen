@@ -11,9 +11,21 @@
 .\tests\test-parser.ps1
 ```
 
+# MagicDraw Generate (headless)
+
+`test-magicdraw.ps1` is the same pipeline as **AdminGen → Generate** without opening MagicDraw:
+
+1. Copy a MagicDraw-shaped export (`tests/parser/fixtures/md-export-library.xml`) to `models/from-magicdraw.xml`
+2. `SeedMerger` copies `<seed>` rows from `models/library.xml`
+3. `generate.ps1` with the plugin's arguments → `generated/from-magicdraw/` (including `LoanService`)
+
+```powershell
+.\tests\test-magicdraw.ps1
+```
+
 # Showcase tests
 
-`test-showcases.ps1` starts with the parser tests, then starts each generated Spring Boot app on its own port, then checks:
+`test-showcases.ps1` starts with the parser tests and the headless MagicDraw Generate path, then starts each generated Spring Boot app on its own port, then checks:
 
 1. Seeded list endpoints (minimum row counts)
 2. One «Searchable» query
@@ -23,6 +35,7 @@
 
 | App | Port in the test |
 |---|---|
+| library MagicDraw path | 18080 |
 | library FreeMarker | 18081 |
 | student-office FreeMarker | 18082 |
 | event-ticketing FreeMarker | 18083 |
