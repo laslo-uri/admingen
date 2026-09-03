@@ -1,8 +1,8 @@
 """Bridge back-end: writes an AdminGen XML model out of the intermediate model.
 
 The result is an instance of the same metamodel that MagicDraw exports and that
-``models/*.xml`` contains, so a B-UML model can be fed into the existing FreeMarker
-generator without changing a single template.
+``models/*.xml`` contains (``label``, plus optional ``labelSr`` / ``labelEn``),
+so a B-UML model can be fed into the existing FreeMarker generator.
 """
 
 from __future__ import annotations

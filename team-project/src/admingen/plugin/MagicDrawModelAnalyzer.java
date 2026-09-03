@@ -52,10 +52,10 @@ public class MagicDrawModelAnalyzer implements ModelSource {
             throw new IllegalStateException("Project has no root model");
         }
 
-        String modelName = requiredName(root, "Model");
+        String modelName = canonicalModelName(requiredName(root, "Model"));
         Model model = new Model(modelName, basePackage != null
                 ? basePackage
-                : "com.ftn." + modelName.toLowerCase().replaceAll("[^a-z0-9]", ""));
+                : Model.packageOf(modelName));
 
         List<Object> packages = new ArrayList<>();
         packages.add(root);
@@ -99,9 +99,13 @@ public class MagicDrawModelAnalyzer implements ModelSource {
     }
 
     private Enumeration toEnumeration(Object umlEnum) throws Exception {
-        Enumeration en = new Enumeration(
-                requiredName(umlEnum, "Enumeration"),
-                tagString(umlEnum, "Enumeration", "label", requiredName(umlEnum, "Enumeration")));
+        String name = requiredName(umlEnum, "Enumeration");
+        String labelEn = firstNonBlank(
+                tagString(umlEnum, "Enumeration", "labelEn", null),
+                tagString(umlEnum, "Enumeration", "label", null),
+                name);
+        String labelSr = firstNonBlank(tagString(umlEnum, "Enumeration", "labelSr", null), labelEn);
+        Enumeration en = new Enumeration(name, labelEn, labelSr);
         Object literals = invoke(umlEnum, "getOwnedLiteral");
         if (literals instanceof Collection<?> col) {
             for (Object lit : col) {
@@ -114,11 +118,19 @@ public class MagicDrawModelAnalyzer implements ModelSource {
     }
 
     private Entity toEntity(Object umlClass, Model model) throws Exception {
+        String name = requiredName(umlClass, "Class");
+        String labelEn = firstNonBlank(
+                tagString(umlClass, "Entity", "labelEn", null),
+                tagString(umlClass, "Entity", "label", null),
+                name);
+        String labelSr = firstNonBlank(tagString(umlClass, "Entity", "labelSr", null), labelEn);
         Entity entity = new Entity(
-                requiredName(umlClass, "Class"),
-                tagString(umlClass, "Entity", "tableName", requiredName(umlClass, "Class").toLowerCase()),
-                tagString(umlClass, "Entity", "label", requiredName(umlClass, "Class")),
-                tagString(umlClass, "Entity", "pluralLabel", requiredName(umlClass, "Class") + "s"));
+                name,
+                tagString(umlClass, "Entity", "tableName", name.toLowerCase()),
+                labelEn,
+                labelSr,
+                tagString(umlClass, "Entity", "pluralLabel", name + "s"),
+                tagString(umlClass, "Entity", "pluralLabelSr", null));
 
         Iterator<?> attrs = attributes(umlClass);
         while (attrs.hasNext()) {
@@ -164,9 +176,28 @@ public class MagicDrawModelAnalyzer implements ModelSource {
                 tagString(p, stereo, "mappedBy", null),
                 tagString(p, stereo, "fetchType", "LAZY"),
                 tagString(p, stereo, "cascade", null),
-                true,
+                tagBool(p, stereo, "nullable", true),
                 tagString(p, stereo, "joinColumn", name + "_id"),
                 tagString(p, stereo, "joinTable", null));
+    }
+
+    private static String canonicalModelName(String raw) {
+        if (raw == null || raw.isBlank() || raw.equalsIgnoreCase("Data") || raw.equalsIgnoreCase("Model")) {
+            return "Library";
+        }
+        if (raw.equalsIgnoreCase("Biblioteka")) {
+            return "Library";
+        }
+        return raw;
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
     }
 
     private static Iterator<?> attributes(Object umlClass) throws Exception {

@@ -31,7 +31,8 @@ cd ..\generated-besser\student-office\backend
 mvn spring-boot:run
 ```
 
-API: `http://127.0.0.1:8081/api/…` (library `:8080`, event-ticketing `:8082`). Same ports as `generate.ps1` / `run.ps1`.
+API: `http://127.0.0.1:8081/api/…` (library `:8080`, event-ticketing `:8082`). Same ports as `generate.ps1` / `run.ps1`.  
+Postman: `generated-besser/{showcase}/postman/{showcase}.postman_collection.json`.
 
 First run creates `.venv` and installs `besser` from `requirements.txt`.
 

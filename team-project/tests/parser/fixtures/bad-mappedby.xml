@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model name="BadMappedBy" basePackage="com.ftn.bad">
+    <entity name="Book" tableName="book" label="Book" pluralLabel="Books">
+        <property name="title" type="String" columnName="title" nullable="false" displayName="true"/>
+        <reference name="loans" target="Loan" kind="OneToMany" mappedBy="noSuchEnd"/>
+    </entity>
+    <entity name="Loan" tableName="loan" label="Loan" pluralLabel="Loans">
+        <property name="loanDate" type="LocalDate" columnName="loan_date" nullable="false" displayName="true"/>
+        <reference name="book" target="Book" kind="ManyToOne" nullable="false"/>
+    </entity>
+</model>

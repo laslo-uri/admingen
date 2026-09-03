@@ -13,7 +13,7 @@ zahteva MagicDraw UI - ovde je kompletna specifikacija za ručnu izradu (10-15 m
 | `Searchable` | Property | *(marker)* |
 | `DisplayName` | Property | *(marker)* |
 | `Enumeration` | Enumeration | `labelSr: String` |
-| `ManyToOne` | Property (association end) | `fetchType: String=LAZY`, `cascade: String`, `joinColumn: String` |
+| `ManyToOne` | Property (association end) | `fetchType: String=LAZY`, `cascade: String`, `joinColumn: String`, `nullable: Boolean=true` |
 | `OneToMany` | Property | `mappedBy: String`, `fetchType: String=LAZY`, `cascade: String` |
 | `ManyToMany` | Property | `mappedBy: String`, `joinTable: String`, `fetchType: String=LAZY` |
 

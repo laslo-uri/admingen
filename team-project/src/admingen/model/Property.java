@@ -29,6 +29,15 @@ public class Property {
         return name;
     }
 
+    /** Human form label: {@code firstName} -> {@code First name}. */
+    public String getHumanLabel() {
+        if (name == null || name.isBlank()) {
+            return "";
+        }
+        String spaced = name.replaceAll("([a-z])([A-Z])", "$1 $2");
+        return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
+    }
+
     public String getType() {
         return type;
     }
@@ -67,6 +76,22 @@ public class Property {
 
     public void setEnumRef(Enumeration enumRef) {
         this.enumRef = enumRef;
+    }
+
+    /** JSON literal used in generated Postman examples. */
+    public String getSampleJson() {
+        if (enumRef != null && !enumRef.getLiterals().isEmpty()) {
+            return "\"" + enumRef.getLiterals().get(0).getName() + "\"";
+        }
+        return switch (type) {
+            case "String" -> "\"Sample " + name + "\"";
+            case "Integer", "Long" -> "1";
+            case "Boolean" -> "true";
+            case "LocalDate" -> "\"2026-09-05\"";
+            case "LocalDateTime" -> "\"2026-09-05T10:00:00\"";
+            case "BigDecimal" -> "\"9.99\"";
+            default -> "null";
+        };
     }
 
     /** SQL column type for the DDL template. */

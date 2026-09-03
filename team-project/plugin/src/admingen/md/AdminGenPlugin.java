@@ -78,13 +78,6 @@ public class AdminGenPlugin extends Plugin {
                     });
                 } catch (Exception ex) {
                     ex.printStackTrace();
-                } finally {
-                    try {
-                        Thread.sleep(2500);
-                    } catch (InterruptedException interrupted) {
-                        Thread.currentThread().interrupt();
-                    }
-                    System.exit(0);
                 }
             }
         }, "admingen-nice-diagram").start();
@@ -115,13 +108,6 @@ public class AdminGenPlugin extends Plugin {
                     });
                 } catch (Exception ex) {
                     ex.printStackTrace();
-                } finally {
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException interrupted) {
-                        Thread.currentThread().interrupt();
-                    }
-                    System.exit(0);
                 }
             }
         }, "admingen-autobuild").start();

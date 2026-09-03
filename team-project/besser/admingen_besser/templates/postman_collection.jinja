@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "AdminGen - {{ model.name }}",
+    "description": "Generated from the {{ model.name }} B-UML model. Start the API then send requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:{{ model.server_port }}" },
+    { "key": "id", "value": "1" }
+  ],
+  "item": [
+{% for entity in model.entities %}
+    {
+      "name": "{{ entity.plural_label }}",
+      "item": [
+        {
+          "name": "List {{ entity.plural_label }}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get {{ entity.label }} by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}/{{ '{{id}}' }}"
+          }
+        },
+{% for p in entity.searchable_properties %}
+        {
+          "name": "Search {{ entity.plural_label }} by {{ p.name }}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}/search/by-{{ p.column_name|kebab }}?value=a"
+          }
+        },
+{% endfor %}
+        {
+          "name": "Create {{ entity.label }}",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": {{ create_body(entity) | tojson }},
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}"
+          }
+        },
+{% set required = first_required(entity) %}
+{% if required %}
+        {
+          "name": "Create {{ entity.label }} (missing {{ required }})",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": {{ create_body(entity, required) | tojson }},
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}"
+          }
+        },
+{% endif %}
+        {
+          "name": "Update {{ entity.label }}",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": {{ create_body(entity) | tojson }},
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}/{{ '{{id}}' }}"
+          }
+        },
+        {
+          "name": "Delete {{ entity.label }}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{ '{{baseUrl}}' }}/api/{{ entity.table_name }}/{{ '{{id}}' }}"
+          }
+        }
+      ]
+    }{% if not loop.last %},{% endif %}
+{% endfor %}
+  ]
+}

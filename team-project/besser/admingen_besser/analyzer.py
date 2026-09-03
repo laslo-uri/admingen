@@ -98,6 +98,7 @@ def analyze(domain_model: DomainModel, base_package: str | None = None,
         _add_references(uml_class, model, profile)
 
     validate(model)
+    model.sort_entities_for_ddl()
     return model
 
 
@@ -198,12 +199,19 @@ def _add_references(uml_class: Class, model: AgModel, profile: AdminGenProfile) 
                 ))
 
 
+PRIMITIVE_TYPES = {"String", "Integer", "Long", "Boolean", "LocalDate", "LocalDateTime", "BigDecimal"}
+
+
 def validate(model: AgModel) -> None:
     """Static semantics of the AdminGen metamodel, mirroring ``ModelParser.validate``."""
     errors: list[str] = []
+    entity_names: set[str] = set()
     table_names: set[str] = set()
 
     for entity in model.entities:
+        if entity.name in entity_names:
+            errors.append(f"Duplicate entity name: {entity.name}")
+        entity_names.add(entity.name)
         if entity.table_name in table_names:
             errors.append(f"Duplicate table name: {entity.table_name}")
         table_names.add(entity.table_name)
@@ -213,7 +221,18 @@ def validate(model: AgModel) -> None:
             errors.append(f"Entity {entity.name} must have exactly one displayName property "
                           f"(has {len(display_names)})")
 
+        member_names: set[str] = set()
+        for prop in entity.properties:
+            if prop.name in member_names:
+                errors.append(f"Entity {entity.name}: duplicate property '{prop.name}'")
+            member_names.add(prop.name)
+            if not prop.is_enum and prop.type not in PRIMITIVE_TYPES:
+                errors.append(f"Entity {entity.name}, property {prop.name}: unknown type '{prop.type}'")
+
         for reference in entity.references:
+            if reference.name in member_names:
+                errors.append(f"Entity {entity.name}: duplicate member '{reference.name}'")
+            member_names.add(reference.name)
             if model.find_entity(reference.target) is None:
                 errors.append(f"Entity {entity.name}, reference {reference.name}: "
                               f"target entity '{reference.target}' does not exist")
@@ -224,6 +243,17 @@ def validate(model: AgModel) -> None:
                               f"owning ManyToMany requires joinTable")
 
         errors.extend(_validate_seed(entity, model))
+
+    for entity in model.entities:
+        for reference in entity.references:
+            if not reference.mapped_by:
+                continue
+            target = model.find_entity(reference.target)
+            if target is None:
+                continue
+            if target.find_reference(reference.mapped_by) is None:
+                errors.append(f"Entity {entity.name}, reference {reference.name}: "
+                              f"mappedBy '{reference.mapped_by}' does not exist on {reference.target}")
 
     if errors:
         raise ModelError("Model validation failed:\n  - " + "\n  - ".join(errors))

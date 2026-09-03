@@ -152,6 +152,9 @@ public class CreateDemoModelAction extends MDAction {
     private void buildModel(Project project) throws Exception {
         ElementsFactory factory = project.getElementsFactory();
         Package root = project.getModel();
+        if (root.getName() == null || "Data".equals(root.getName()) || "Model".equals(root.getName())) {
+            root.setName("Library");
+        }
         ModelElementsManager mem = ModelElementsManager.getInstance();
 
         Profile profile = factory.createProfileInstance();
@@ -168,7 +171,7 @@ public class CreateDemoModelAction extends MDAction {
         stereotypes.put("Enumeration", createStereotype(factory, mem, profile, "Enumeration", "Enumeration",
                 new String[] {"labelSr"}));
         stereotypes.put("ManyToOne", createStereotype(factory, mem, profile, "ManyToOne", "Property",
-                new String[] {"fetchType", "cascade", "joinColumn"}));
+                new String[] {"fetchType", "cascade", "joinColumn", "nullable"}));
         stereotypes.put("OneToMany", createStereotype(factory, mem, profile, "OneToMany", "Property",
                 new String[] {"mappedBy", "fetchType", "cascade"}));
         stereotypes.put("ManyToMany", createStereotype(factory, mem, profile, "ManyToMany", "Property",
@@ -221,12 +224,12 @@ public class CreateDemoModelAction extends MDAction {
         addPersistent(factory, mem, loan, stereotypes, "dueDate", dateType, "due_date", false, false, 255, false, false);
         addPersistent(factory, mem, loan, stereotypes, "returnDate", dateType, "return_date", true, false, 255, false, false);
 
-        addRelation(factory, mem, author, stereotypes, "books", book, "ManyToMany", "authors", null, null);
-        addRelation(factory, mem, book, stereotypes, "authors", author, "ManyToMany", null, "book_author", null);
-        addRelation(factory, mem, book, stereotypes, "loans", loan, "OneToMany", "book", null, null);
-        addRelation(factory, mem, member, stereotypes, "loans", loan, "OneToMany", "member", null, null);
-        addRelation(factory, mem, loan, stereotypes, "book", book, "ManyToOne", null, null, "book_id");
-        addRelation(factory, mem, loan, stereotypes, "member", member, "ManyToOne", null, null, "member_id");
+        addRelation(factory, mem, author, stereotypes, "books", book, "ManyToMany", "authors", null, null, true);
+        addRelation(factory, mem, book, stereotypes, "authors", author, "ManyToMany", null, "book_author", null, true);
+        addRelation(factory, mem, book, stereotypes, "loans", loan, "OneToMany", "book", null, null, true);
+        addRelation(factory, mem, member, stereotypes, "loans", loan, "OneToMany", "member", null, null, true);
+        addRelation(factory, mem, loan, stereotypes, "book", book, "ManyToOne", null, null, "book_id", false);
+        addRelation(factory, mem, loan, stereotypes, "member", member, "ManyToOne", null, null, "member_id", false);
         // Class diagram is created after the session by ShowClassDiagramAction.rebuildNiceDiagram
     }
 
@@ -329,7 +332,8 @@ public class CreateDemoModelAction extends MDAction {
 
     private void addRelation(ElementsFactory factory, ModelElementsManager mem, Class owner,
                              Map<String, Stereotype> stereotypes, String name, Type target,
-                             String kind, String mappedBy, String joinTable, String joinColumn)
+                             String kind, String mappedBy, String joinTable, String joinColumn,
+                             boolean nullable)
             throws Exception {
         Property p = factory.createPropertyInstance();
         p.setName(name);
@@ -349,6 +353,9 @@ public class CreateDemoModelAction extends MDAction {
         }
         String fetch = ("book".equals(name) && "ManyToOne".equals(kind)) ? "EAGER" : "LAZY";
         setTag(p, st, "fetchType", fetch);
+        if ("ManyToOne".equals(kind)) {
+            setTag(p, st, "nullable", Boolean.valueOf(nullable));
+        }
     }
 
     private void addLiteral(ElementsFactory factory, ModelElementsManager mem, Enumeration en, String name)

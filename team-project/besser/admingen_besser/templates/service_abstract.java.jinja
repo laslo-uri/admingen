@@ -39,6 +39,9 @@ public abstract class Abstract{{ entity.name }}Service {
 
     public final void deleteById(Long id) {
         {{ entity.name }} existing = repository.findById(id).orElse(null);
+        if (existing == null) {
+            return;
+        }
         beforeDelete(existing);
         repository.deleteById(id);
         afterDelete(existing);

@@ -7,7 +7,11 @@ OpenAPI plugin: profile + demo model + **Generate**.
 ```
 
 Restart MagicDraw, then **AdminGen → Generate AdminGen app**.
-That exports `models/from-magicdraw.xml` and runs `generate.ps1`.
+That exports `models/from-magicdraw.xml` (portable `label` plus `labelSr`/`labelEn`),
+merges `<seed>` rows from `models/{slug}.xml` when that file exists, and writes
+`generated/{slug}/` (Library → `generated/library`) so `.\run.ps1 library` works.
+
+`ADMINGEN_HOME` is set to the AdminGen root (the folder that contains `generate.ps1`).
 
 `ADMINGEN_HOME` is set to the AdminGen root (the folder that contains `generate.ps1`).
 

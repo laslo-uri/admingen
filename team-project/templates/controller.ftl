@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import ${model.basePackage}.model.${entity.name};
 import ${model.basePackage}.service.${entity.name}Service;
@@ -36,13 +37,13 @@ public class ${entity.name}Controller {
     }
 
     @PostMapping
-    public ${entity.name} create(@RequestBody ${entity.name} body) {
+    public ${entity.name} create(@Valid @RequestBody ${entity.name} body) {
         body.setId(null);
         return service.save(body);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<${entity.name}> update(@PathVariable Long id, @RequestBody ${entity.name} body) {
+    public ResponseEntity<${entity.name}> update(@PathVariable Long id, @Valid @RequestBody ${entity.name} body) {
         if (!service.existsById(id)) {
             return ResponseEntity.notFound().build();
         }

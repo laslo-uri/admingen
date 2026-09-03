@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model name="LabelSrOnly" basePackage="com.ftn.labelsronly">
+    <enumeration name="Kind" labelSr="Vrsta">
+        <literal name="A" label="A"/>
+    </enumeration>
+    <entity name="Item" tableName="item" labelSr="Stavka" pluralLabel="Items">
+        <property name="title" type="String" columnName="title" nullable="false" displayName="true" searchable="true"/>
+        <seed>
+            <row title="One"/>
+        </seed>
+    </entity>
+</model>

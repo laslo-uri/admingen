@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model name="FkOrder" basePackage="com.ftn.fkorder">
+    <entity name="Child" tableName="child" label="Child" pluralLabel="Children">
+        <property name="name" type="String" columnName="name" nullable="false" displayName="true"/>
+        <reference name="parent" target="Parent" kind="ManyToOne" nullable="false"/>
+    </entity>
+    <entity name="Parent" tableName="parent" label="Parent" pluralLabel="Parents">
+        <property name="name" type="String" columnName="name" nullable="false" displayName="true"/>
+        <reference name="children" target="Child" kind="OneToMany" mappedBy="parent"/>
+    </entity>
+</model>

@@ -127,6 +127,10 @@ $apps = @(
             Resource = "ticket"; Needle = "purchase"
             Body = @{ seatLabel = "Z-98"; price = 1800.00; status = "PAID"; event = @{ id = 1 }; customer = @{ id = 1 } }
         }
+        Undersell = @{
+            Resource = "ticket"; Needle = "base price"
+            Body = @{ seatLabel = "Z-90"; price = 1.00; status = "RESERVED"; event = @{ id = 1 }; customer = @{ id = 1 } }
+        }
     }
     @{
         Name = "library (BESSER)"; Dir = "generated-besser\library"; Port = 18084
@@ -166,11 +170,24 @@ $apps = @(
             Resource = "ticket"; Needle = "purchase"
             Body = @{ seatLabel = "Z-96"; price = 1800.00; status = "PAID"; event = @{ id = 1 }; customer = @{ id = 1 } }
         }
+        Undersell = @{
+            Resource = "ticket"; Needle = "base price"
+            Body = @{ seatLabel = "Z-91"; price = 1.00; status = "RESERVED"; event = @{ id = 1 }; customer = @{ id = 1 } }
+        }
     }
 )
 
 Write-Host "AdminGen showcase tests"
 Write-Host "Maven: $mvn"
+Write-Host ""
+
+Write-Host "== parser unit tests =="
+& (Join-Path $PWD "tests\test-parser.ps1")
+if ($LASTEXITCODE -ne 0) {
+    Fail "ModelParserTest failed"
+} else {
+    Ok "ModelParserTest"
+}
 Write-Host ""
 
 foreach ($app in $apps) {
@@ -205,6 +222,9 @@ foreach ($app in $apps) {
         }
         Expect-Search $base $app.Search.Resource $app.Search.Field $app.Search.Value
         Expect-Create400 $base $app.Invalid.Resource $app.Invalid.Body $app.Invalid.Needle
+        if ($app.Undersell) {
+            Expect-Create400 $base $app.Undersell.Resource $app.Undersell.Body $app.Undersell.Needle
+        }
         Expect-CreateOk $base $app.Valid.Resource $app.Valid.Body
     } finally {
         Stop-Tree $proc.Id

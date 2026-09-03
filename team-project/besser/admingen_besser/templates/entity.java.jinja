@@ -2,6 +2,9 @@
 package {{ model.base_package }}.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 {% if "LocalDate" in entity.property_types or "LocalDateTime" in entity.property_types %}
 import java.time.*;
@@ -30,6 +33,14 @@ public class {{ entity.name }} {
 {% if p.is_enum %}
     @Enumerated(EnumType.STRING)
 {% endif %}
+{% if not p.nullable and p.type == "String" %}
+    @NotBlank
+    @Size(max = {{ p.length }})
+{% elif not p.nullable %}
+    @NotNull
+{% elif p.type == "String" %}
+    @Size(max = {{ p.length }})
+{% endif %}
     @Column(name = "{{ p.column_name }}"{{ ", nullable = false" if not p.nullable else "" }}{{ ", unique = true" if p.unique else "" }}{{ ", length = " ~ p.length if p.type == "String" else "" }})
     private {{ p.type }} {{ p.name }};
 
@@ -37,6 +48,9 @@ public class {{ entity.name }} {
 {% for ref in entity.references %}
 {% set target = model.find_entity(ref.target) %}
 {% if ref.many_to_one %}
+{% if not ref.nullable %}
+    @NotNull
+{% endif %}
     @ManyToOne(fetch = FetchType.{{ ref.fetch }})
     @JoinColumn(name = "{{ ref.join_column }}"{{ ", nullable = false" if not ref.nullable else "" }})
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"{% for name in target.collection_reference_names %}, "{{ name }}"{% endfor %}})
@@ -100,6 +114,6 @@ public class {{ entity.name }} {
     /** Textual representation - the «DisplayName» attribute. */
     @Override
     public String toString() {
-        return String.valueOf({{ entity.display_name_property.name }});
+        return {{ entity.display_name_property.name }} == null ? "" : String.valueOf({{ entity.display_name_property.name }});
     }
 }

@@ -13,12 +13,17 @@
 
 ## 2. Domen i motivacija
 
+Predmet MBRS se bavi brzim razvojem: modeli koje mašina može da pročita, pa generator umesto
+ručnog prepisivanja istih slojeva. Timski projekat zato nije „aplikacija biblioteke“ ili „sistem
+karata“, nego **jezik + generator**. Domen (biblioteka, služba, događaji) je samo studija slučaja
+kojima se dokazuje da je generator nezavisan od posla.
+
 Administrativne (back-office) aplikacije — evidencije, šifarnici, CRUD pregledi sa pretragom i
 vezama među entitetima — čine veliki deo poslovnog softvera i pišu se uvek po istoj šemi. Ideja
-projekta: poslovni model se crta u MagicDraw-u kao UML dijagram klasa sa stereotipima, a plugin iz
-njega generiše kompletnu, odmah pokretljivu aplikaciju (backend + frontend). Ovo direktno prati
-koncept kursa (DSL preko UML profila → analiza modela → generisanje koda kroz FreeMarker šablone,
-kao u primeru sa vežbi V2 `PluginDevelopment`).
+projekta: poslovni model se crta kao UML dijagram klasa sa stereotipima (laki DSL preko UML
+profila), analyzer ga proveri, a šabloni (FreeMarker na vežbama, Jinja na BESSER putu) daju
+odmah pokretljivu aplikaciju (backend + frontend). Ručno ostaje samo ono što se u modelu ne
+može reći — jedna mala funkcija uz generisani servis, kako predavanja o integraciji koda traže.
 
 ## 3. Skica metamodela (UML profil — ključni koncepti)
 

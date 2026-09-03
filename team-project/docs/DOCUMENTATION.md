@@ -26,21 +26,51 @@
 
 ## 1. Motivation and Objective
 
-Manual implementation of standard CRUD layers (entities, repositories, controllers, and tabular user interfaces) is repetitive and error-prone. AdminGen addresses this by deriving a complete administration stack from a domain model.
+### What the course is about
 
-The domain may be specified in any of the following forms:
+MBRS (Metodologije brzog razvoja softvera) is not a course about writing one more business application by hand. It is about methods that let software be specified at a useful level of abstraction and then **derived**, so that a change in the business description does not mean rewriting the same layers again.
 
-- a **MagicDraw** UML model annotated with the project profile `AdminGenProfile`;
-- a portable **XML** instance (`models/library.xml`, `models/student-office.xml`, `models/event-ticketing.xml`);
-- a **B-UML** class model in BESSER (`besser/models/*.py`).
+The lectures start from a practical observation: companies live in a market that changes faster than a typical code base. Competition, new technology, and shifts in how work is organised all demand software that can follow. If every new entity means another week of repositories, controllers, forms, and SQL, the information system becomes the bottleneck. Two families of answers appear in the course. One is agile process (short cycles, feedback). The other, and the centre of this project, is **model-driven engineering (MDE)**: describe the system in a language a machine can read, then generate the repetitive parts.
 
-From the intermediate AdminGen model, FreeMarker (lab path) or Jinja (BESSER path) produce:
+The course definition of a model is stricter than “a diagram for the slide deck”:
 
-- a Spring Boot backend (JPA, REST, H2);
-- a React and TypeScript frontend (Vite);
-- an SQL schema and seed data.
+> A model is a simplified representation of a real system, created for a definite purpose. In MDE it is a description of a system, or part of a system, written in a well-defined language that supports automatic interpretation by a computer.
 
-The main demonstration domain is a library (**Biblioteka**): Author, Book, Member, Loan, MembershipStatus. Two further case studies (student office, event ticketing) show that the generator is domain-independent.
+That last clause is the whole point. A sketch that only humans can understand is documentation. A model that a generator can walk is an engineering artefact. The same lectures insist on **high abstraction**: one notion from the problem (Book, Loan, Enrollment) should map to one model element, not to a pile of Java files the author already had in mind. If the model is just the code drawn as boxes, nothing was gained.
+
+OMG’s MDA is presented as one standardised way to do this (CIM / PIM / PSM, then code). We do not pretend to implement a full MDA tool chain. We take the useful core: a platform-independent description of a domain, and a generator that produces a platform-specific stack (Spring Boot, JPA, REST, React, H2). Stahl and Völter put it bluntly in *Model-Driven Software Development*: models are not an extra document beside the system; they are **the** artefact from which the system is obtained. Kleppe, Warmer and Bast, in *MDA Explained*, make the same bet: raise the abstraction, keep the description formal enough to transform.
+
+### Why we built a generator, not a library or a ticket shop
+
+A back-office CRUD application (catalogues, registers, search, links between records) is always the same shape. Writing it three times teaches little. Building a **language and a generator** that emit that shape from a model is exactly what the laboratories train: a UML profile as a lightweight DSL, an analyser that reads MagicDraw, FreeMarker templates, and a rule for mixing generated and hand-written code.
+
+The supervisor’s reading of the idea was the same. The topic is the **code generator**. A domain (library, student office, events) is only a case study. If the same generator can take a student-office model and still produce Spring Boot, the claim is proved. We were told not to spend the semester hand-building the business system.
+
+So AdminGen is the product. The three generated apps are evidence.
+
+### What we actually did
+
+We defined a small language for administration apps: stereotypes such as Entity, PersistentProperty, Searchable, DisplayName, and the usual association ends. That is the “lightweight” way from the profile lectures: adapt UML instead of inventing a new language and a new editor. Static rules (exactly one display name, consistent associations, valid seed data) live in the analyser. They are the same kind of constraints the OCL lectures put on a metamodel; we evaluate them in the parser so the portable path does not depend on MagicDraw.
+
+Three equally valid inputs feed one intermediate model:
+
+- a MagicDraw project with the profile (the laboratory path);
+- a portable XML instance of the same metamodel (so the generator runs on any machine);
+- a B-UML class model (the guest-lecture / BESSER path), rendered with Jinja.
+
+From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, a React administration UI, and a Postman collection for the same API. Shared UI files are written once and copied; only the model-specific files are templated. That matches the lecture advice: put what is identical for every element into a small framework, and generate only what differs.
+
+Hand-written code is the exception, not the application. The course spends a lecture on this because regeneration that wipes the programmer’s work kills the method. We use **controlled inheritance** (Generation Gap): the generator always overwrites `Abstract*Service` and never overwrites a concrete `*Service` that already exists. One rule per showcase is enough to show the join: a loan cannot be due before it starts; a passed enrollment needs a grade; a paid ticket needs a timestamp and cannot undersell the event. That is the “one small function that fits the generated code.”
+
+Three domains (library, student office, event ticketing) and one hub console are there to show the generator does not know or care which business it is looking at. Change the model, run the same scripts, get another admin app.
+
+### Why this is worth doing
+
+It is useful first as **engineering**: the interesting decisions (what is an entity, what can be searched, how records relate) sit in one place. The Java and TypeScript that follow are a consequence. When the domain grows, you extend the model and regenerate; you do not hunt through controllers for a missed column.
+
+It is useful as **course work**: the project is a single thread through metamodelling, profiles, constraints, code generation, MagicDraw OpenAPI, template engines, and integration of generated and manual code. The oral can walk that thread instead of defending a hand-written ticket shop that was never the assignment.
+
+It is useful as **honesty about scope**. We generate CRUD administration, not an arbitrary information system. Business rules that cannot be said with stereotypes stay in the hand-written hook. That is not a failure of the generator; it is the split the lectures ask for. The point of MBRS here is to know where the machine should stop and the programmer should start.
 
 ```mermaid
 flowchart LR
@@ -62,7 +92,7 @@ flowchart LR
 | B-UML models + Jinja generator | `besser/` |
 | Static validation rules | `ModelParser.validate` / `admingen_besser.analyzer.validate` |
 | Generator and FreeMarker templates | `src/admingen/`, `templates/` |
-| Generated applications | `generated/{showcase}/`, `generated-besser/{showcase}/` |
+| Generated applications | `generated/{showcase}/`, `generated-besser/{showcase}/` (includes `postman/`) |
 | Hand-written integration | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (deployed under MagicDraw `plugins/admingen`) |
 
@@ -172,7 +202,7 @@ team-project/
 ├── besser/                 B-UML models + Jinja generator
 ├── generated/              FreeMarker showcases + generated/hub/
 ├── generated-besser/       BESSER / Jinja output per showcase
-├── docs/                   DOCUMENTATION.md (EN / SR / HU)
+├── docs/                   DOCUMENTATION.md (EN / SR / HU), postman/
 ├── tests/                  live API + tsc runner
 └── plugin/                 MagicDraw plugin
 ```
@@ -190,7 +220,7 @@ The profile attaches generator-oriented metadata to standard UML classifiers and
 | Searchable | Property | inclusion in list filters |
 | DisplayName | Property | label used in tables and selection controls (exactly one per entity) |
 | Enumeration | Enumeration | labelSr |
-| ManyToOne | Property | fetchType, cascade, joinColumn |
+| ManyToOne | Property | fetchType, cascade, joinColumn, nullable |
 | OneToMany | Property | mappedBy, fetchType, cascade |
 | ManyToMany | Property | mappedBy, joinTable, fetchType |
 
@@ -497,7 +527,7 @@ Hand-written sources live in `handwritten/{showcase}/` and are copied into the o
 - Student office: `EnrollmentService` (passed enrollment needs a grade 6-10)
 - Event ticketing: `TicketService` (paid ticket needs `purchasedAt`; price may not be below event base price)
 
-A subsequent generation reports `kept ... (hand-written / already present)`.
+A subsequent generation copies `handwritten/` again (that folder is the source of the Generation Gap files) and leaves generated stubs for entities that have no hand-written class.
 
 ---
 
@@ -518,15 +548,16 @@ flowchart TB
   C --> MDZIP[Save metamodel/*.mdzip]
   S --> DIAG[Biblioteka Domain diagram]
   G --> XML[models/from-magicdraw.xml]
-  XML --> PS[generate.ps1]
-  PS --> APP[generated/]
+  XML --> SEED[merge seeds from models/slug.xml]
+  SEED --> PS[generate.ps1]
+  PS --> APP[generated/slug]
 ```
 
 | Action | Effect |
 |---|---|
 | Create Demo Biblioteka Model | Constructs the profile and Biblioteka content and stores `.mdzip` |
 | Show Class Diagram | Rebuilds the diagram **Biblioteka Domain** |
-| Generate AdminGen app | Exports XML and initiates generation |
+| Generate AdminGen app | Exports XML (writes `label` plus `labelSr`/`labelEn`), copies seeds from `models/{slug}.xml` if present, generates into `generated/{slug}` |
 
 ### Plugin Classes
 
@@ -682,15 +713,17 @@ flowchart LR
 
 ## 12. Verification Performed
 
-Re-run on 1 September 2026:
+Re-run on 3 September 2026:
 
-- `.\generate.ps1` produced all three FreeMarker showcases; concrete services reported `kept`.  
-- `besser\generate.py all --backend native` produced all three BESSER showcases; the same `kept` rule applied.  
+- `.\generate.ps1` produced all three FreeMarker showcases; hand-written services were copied from `handwritten/`.  
+- `besser\generate.py all --backend native` produced all three BESSER showcases.  
 - `mvn -DskipTests compile` succeeded for all six backends (`generated/*` and `generated-besser/*`).  
-- `.\tests\test-showcases.ps1`: **58 passed, 0 failed** (list, search, invalid 400, valid create, `tsc` on all six frontends).  
-- Live REST check of the BESSER student-office app on `:8081`: `/api/student`, `/api/course`, `/api/enrollment` returned seeded rows.  
+- `.\tests\test-parser.ps1` checks `labelSr` fallback, `mappedBy`, and DDL order.  
+- `.\tests\test-showcases.ps1` covers list, search, invalid 400 (including ticket undersell after reload), valid create, `tsc`.  
+- Generated backends are a **local demo**: no Spring Security, H2 console on, empty password. Do not expose them on a network.  
+- Bean Validation (`@NotNull` / `@NotBlank` / `@Valid`) is generated from the model; business rules stay in `beforeSave`.  
+- MagicDraw Generate writes the same XML attributes as `models/*.xml` (`label` plus bilingual tags) into `generated/{slug}/`. Seed rows are copied from the matching showcase XML because UML does not store them.  
 - Hub console (`generated/hub/`, `:5100`) is produced by `generate.ps1` and started by `run.ps1`.  
-- MagicDraw plugin is present under `plugins/admingen`; `Biblioteka.mdzip` opens with profile and diagram **Biblioteka Domain**.  
 
 ---
 

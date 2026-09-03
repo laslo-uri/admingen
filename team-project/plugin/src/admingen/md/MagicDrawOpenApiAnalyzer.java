@@ -9,6 +9,17 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.uml2.ext.jmi.helpers.ModelHelper;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
@@ -37,16 +48,20 @@ public final class MagicDrawOpenApiAnalyzer {
             throw new IllegalStateException("Project has no root model");
         }
 
+        String modelName = resolveModelName(root);
+        String basePackage = "com.ftn." + slugOf(modelName).replace("-", "");
+
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-        xml.append("<model name=\"").append(esc(nvl(root.getName(), "Library")))
-                .append("\" basePackage=\"com.ftn.library\">\n\n");
+        xml.append("<model name=\"").append(esc(modelName))
+                .append("\" basePackage=\"").append(esc(basePackage)).append("\">\n\n");
 
         List<Package> packages = new ArrayList<Package>();
         packages.add(root);
         collectPackages(root, packages);
 
-        for (Package pack : packages) {
+        for (int i = 0; i < packages.size(); i++) {
+            Package pack = packages.get(i);
             for (Element el : pack.getOwnedElement()) {
                 if (el instanceof Enumeration && hasStereo(el, "Enumeration")) {
                     appendEnumeration(xml, (Enumeration) el);
@@ -54,7 +69,8 @@ public final class MagicDrawOpenApiAnalyzer {
             }
         }
 
-        for (Package pack : packages) {
+        for (int i = 0; i < packages.size(); i++) {
+            Package pack = packages.get(i);
             for (Element el : pack.getOwnedElement()) {
                 if (el instanceof Class && hasStereo(el, "Entity")) {
                     appendEntity(xml, (Class) el);
@@ -65,16 +81,82 @@ public final class MagicDrawOpenApiAnalyzer {
         xml.append("</model>\n");
 
         outXml.getParentFile().mkdirs();
-        try (Writer w = new OutputStreamWriter(Files.newOutputStream(outXml.toPath()), StandardCharsets.UTF_8)) {
+        Writer w = new OutputStreamWriter(Files.newOutputStream(outXml.toPath()), StandardCharsets.UTF_8);
+        try {
             w.write(xml.toString());
+        } finally {
+            w.close();
         }
+
+        mergeSeedsFromShowcase(outXml, slugOf(modelName));
+    }
+
+    static String slugOf(String name) {
+        if (name == null || name.length() == 0) {
+            return "model";
+        }
+        StringBuilder slug = new StringBuilder();
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (i > 0 && Character.isUpperCase(c) && Character.isLowerCase(name.charAt(i - 1))) {
+                slug.append('-');
+            }
+            slug.append(Character.toLowerCase(c));
+        }
+        return slug.toString();
+    }
+
+    static String resolveModelName(Package root) {
+        String rootName = nvl(root.getName(), "");
+        if (isUsableModelName(rootName)) {
+            return canonicalName(rootName);
+        }
+        for (Element el : root.getOwnedElement()) {
+            if (el instanceof Package) {
+                Package child = (Package) el;
+                if (packageHasEntity(child)) {
+                    return canonicalName(nvl(child.getName(), "Library"));
+                }
+            }
+        }
+        return "Library";
+    }
+
+    private static boolean packageHasEntity(Package pack) {
+        for (Element el : pack.getOwnedElement()) {
+            if (el instanceof Class && hasStereo(el, "Entity")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isUsableModelName(String name) {
+        if (name == null || name.trim().length() == 0) {
+            return false;
+        }
+        if ("Data".equalsIgnoreCase(name) || "Model".equalsIgnoreCase(name)) {
+            return false;
+        }
+        return true;
+    }
+
+    private static String canonicalName(String name) {
+        if ("Biblioteka".equalsIgnoreCase(name)) {
+            return "Library";
+        }
+        return name;
     }
 
     private static void appendEnumeration(StringBuilder xml, Enumeration en) {
         String name = requiredName(en, "Enumeration");
-        String label = tag(en, "Enumeration", "labelSr", name);
+        String labelEn = firstNonBlank(tag(en, "Enumeration", "labelEn", null),
+                tag(en, "Enumeration", "label", null), name);
+        String labelSr = firstNonBlank(tag(en, "Enumeration", "labelSr", null), labelEn);
         xml.append("    <enumeration name=\"").append(esc(name))
-                .append("\" labelSr=\"").append(esc(label)).append("\">\n");
+                .append("\" label=\"").append(esc(labelEn))
+                .append("\" labelEn=\"").append(esc(labelEn))
+                .append("\" labelSr=\"").append(esc(labelSr)).append("\">\n");
         for (EnumerationLiteral lit : en.getOwnedLiteral()) {
             if (lit.getName() != null) {
                 xml.append("        <literal name=\"").append(esc(lit.getName()))
@@ -86,11 +168,16 @@ public final class MagicDrawOpenApiAnalyzer {
 
     private static void appendEntity(StringBuilder xml, Class cl) {
         String name = requiredName(cl, "Class");
+        String labelEn = firstNonBlank(tag(cl, "Entity", "labelEn", null),
+                tag(cl, "Entity", "label", null), name);
+        String labelSr = firstNonBlank(tag(cl, "Entity", "labelSr", null), labelEn);
+        String plural = tag(cl, "Entity", "pluralLabel", name + "s");
         xml.append("    <entity name=\"").append(esc(name))
                 .append("\" tableName=\"").append(esc(tag(cl, "Entity", "tableName", name.toLowerCase())))
-                .append("\" labelSr=\"").append(esc(tag(cl, "Entity", "labelSr", name)))
-                .append("\" labelEn=\"").append(esc(tag(cl, "Entity", "labelEn", name)))
-                .append("\" pluralLabel=\"").append(esc(tag(cl, "Entity", "pluralLabel", name + "s")))
+                .append("\" label=\"").append(esc(labelEn))
+                .append("\" labelEn=\"").append(esc(labelEn))
+                .append("\" labelSr=\"").append(esc(labelSr))
+                .append("\" pluralLabel=\"").append(esc(plural))
                 .append("\">\n");
 
         Iterator<Property> it = ModelHelper.attributes(cl);
@@ -141,11 +228,90 @@ public final class MagicDrawOpenApiAnalyzer {
         if (joinTable != null) {
             xml.append(" joinTable=\"").append(esc(joinTable)).append("\"");
         }
-        String fetch = tag(p, kind, "fetchType", "LAZY");
-        if (fetch != null) {
-            xml.append(" fetch=\"").append(esc(fetch)).append("\"");
+        String joinColumn = tag(p, kind, "joinColumn", null);
+        if (joinColumn != null) {
+            xml.append(" joinColumn=\"").append(esc(joinColumn)).append("\"");
+        }
+        String cascade = tag(p, kind, "cascade", null);
+        if (cascade != null) {
+            xml.append(" cascade=\"").append(esc(cascade)).append("\"");
+        }
+        xml.append(" fetch=\"").append(esc(tag(p, kind, "fetchType", "LAZY"))).append("\"");
+        if ("ManyToOne".equals(kind)) {
+            xml.append(" nullable=\"").append(tagBool(p, kind, "nullable", true)).append("\"");
         }
         xml.append("/>\n");
+    }
+
+    /**
+     * Seeds are declared on the portable XML showcases, not in UML. If
+     * {@code models/{slug}.xml} exists, copy {@code <seed>} blocks onto matching entities
+     * so MagicDraw Generate produces a demoable app.
+     */
+    static void mergeSeedsFromShowcase(File exportedXml, String slug) throws Exception {
+        File showcase = new File(exportedXml.getParentFile(), slug + ".xml");
+        if (!showcase.isFile()) {
+            return;
+        }
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        Document exported = factory.newDocumentBuilder().parse(exportedXml);
+        Document source = factory.newDocumentBuilder().parse(showcase);
+        org.w3c.dom.Element exportedRoot = exported.getDocumentElement();
+        org.w3c.dom.Element sourceRoot = source.getDocumentElement();
+        NodeList sourceEntities = sourceRoot.getElementsByTagName("entity");
+        NodeList exportedEntities = exportedRoot.getElementsByTagName("entity");
+        boolean copied = false;
+        for (int i = 0; i < exportedEntities.getLength(); i++) {
+            org.w3c.dom.Element dest = (org.w3c.dom.Element) exportedEntities.item(i);
+            String name = dest.getAttribute("name");
+            org.w3c.dom.Element src = findEntityByName(sourceEntities, name);
+            if (src == null) {
+                continue;
+            }
+            org.w3c.dom.Element seed = firstChild(src, "seed");
+            if (seed == null) {
+                continue;
+            }
+            if (firstChild(dest, "seed") != null) {
+                continue;
+            }
+            dest.appendChild(exported.importNode(seed, true));
+            copied = true;
+        }
+        if (!copied) {
+            return;
+        }
+        Transformer transformer = TransformerFactory.newInstance().newTransformer();
+        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+        transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
+        Writer w = new OutputStreamWriter(Files.newOutputStream(exportedXml.toPath()), StandardCharsets.UTF_8);
+        try {
+            transformer.transform(new DOMSource(exported), new StreamResult(w));
+        } finally {
+            w.close();
+        }
+    }
+
+    private static org.w3c.dom.Element findEntityByName(NodeList entities, String name) {
+        for (int i = 0; i < entities.getLength(); i++) {
+            org.w3c.dom.Element el = (org.w3c.dom.Element) entities.item(i);
+            if (name.equals(el.getAttribute("name"))) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    private static org.w3c.dom.Element firstChild(org.w3c.dom.Element parent, String tag) {
+        NodeList nodes = parent.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            Node node = nodes.item(i);
+            if (node instanceof org.w3c.dom.Element && tag.equals(((org.w3c.dom.Element) node).getTagName())) {
+                return (org.w3c.dom.Element) node;
+            }
+        }
+        return null;
     }
 
     private static void collectPackages(Package pack, List<Package> out) {
@@ -195,7 +361,7 @@ public final class MagicDrawOpenApiAnalyzer {
     }
 
     private static String requiredName(NamedElement ne, String what) {
-        if (ne.getName() == null || ne.getName().trim().isEmpty()) {
+        if (ne.getName() == null || ne.getName().trim().length() == 0) {
             throw new IllegalStateException(what + " must have a name");
         }
         return ne.getName();
@@ -203,6 +369,23 @@ public final class MagicDrawOpenApiAnalyzer {
 
     private static String nvl(String v, String def) {
         return v != null ? v : def;
+    }
+
+    private static String firstNonBlank(String a, String b, String c) {
+        if (a != null && a.trim().length() > 0) {
+            return a;
+        }
+        if (b != null && b.trim().length() > 0) {
+            return b;
+        }
+        return c;
+    }
+
+    private static String firstNonBlank(String a, String b) {
+        if (a != null && a.trim().length() > 0) {
+            return a;
+        }
+        return b;
     }
 
     private static String esc(String s) {

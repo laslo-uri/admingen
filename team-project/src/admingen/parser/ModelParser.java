@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.w3c.dom.Document;
@@ -25,7 +26,8 @@ import admingen.model.SeedRow;
 
 /**
  * Parses AdminGen XML (DOM) and checks static semantics (see {@code metamodel.md}).
- * MagicDraw and BESSER both export this same XML shape.
+ * Accepts both the portable showcase shape ({@code label}) and the MagicDraw export
+ * shape ({@code labelSr}/{@code labelEn}).
  */
 public class ModelParser {
 
@@ -33,32 +35,55 @@ public class ModelParser {
             "String", "Integer", "Long", "Boolean", "LocalDate", "LocalDateTime", "BigDecimal");
 
     public Model parse(File file) throws Exception {
-        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setExpandEntityReferences(false);
+        Document doc = factory.newDocumentBuilder().parse(file);
         Element root = doc.getDocumentElement();
+        if (root == null || !"model".equals(root.getTagName())) {
+            throw new IllegalStateException("Root element must be <model>: " + file.getPath());
+        }
 
-        Model model = new Model(attr(root, "name", null), attr(root, "basePackage", null));
+        String modelName = requiredAttr(root, "name");
+        String basePackage = firstNonBlank(
+                attr(root, "basePackage", null),
+                Model.packageOf(modelName));
+        Model model = new Model(
+                modelName,
+                basePackage,
+                optionalInt(root, "serverPort"),
+                optionalInt(root, "vitePort"));
 
         for (Element el : children(root, "enumeration")) {
-            Enumeration en = new Enumeration(attr(el, "name", null), attr(el, "label", null));
+            String name = requiredAttr(el, "name");
+            String labelEn = firstNonBlank(attr(el, "labelEn", null), attr(el, "label", null),
+                    attr(el, "labelSr", null), name);
+            String labelSr = firstNonBlank(attr(el, "labelSr", null), labelEn);
+            Enumeration en = new Enumeration(name, labelEn, labelSr);
             for (Element lit : children(el, "literal")) {
-                en.addLiteral(new EnumLiteral(attr(lit, "name", null), attr(lit, "label", null)));
+                String litName = requiredAttr(lit, "name");
+                en.addLiteral(new EnumLiteral(litName, attr(lit, "label", litName)));
             }
             model.addEnumeration(en);
         }
 
         for (Element el : children(root, "entity")) {
-            Entity entity = new Entity(
-                    attr(el, "name", null),
-                    attr(el, "tableName", null),
-                    attr(el, "label", null),
-                    attr(el, "pluralLabel", null));
+            String name = requiredAttr(el, "name");
+            String tableName = firstNonBlank(attr(el, "tableName", null), name.toLowerCase());
+            String labelEn = firstNonBlank(attr(el, "labelEn", null), attr(el, "label", null),
+                    attr(el, "labelSr", null), name);
+            String labelSr = firstNonBlank(attr(el, "labelSr", null), labelEn);
+            String pluralEn = firstNonBlank(attr(el, "pluralLabel", null), name + "s");
+            String pluralSr = firstNonBlank(attr(el, "pluralLabelSr", null), pluralEn);
+            Entity entity = new Entity(name, tableName, labelEn, labelSr, pluralEn, pluralSr);
 
             for (Element pe : children(el, "property")) {
-                String name = attr(pe, "name", null);
+                String propName = requiredAttr(pe, "name");
                 Property p = new Property(
-                        name,
-                        attr(pe, "type", null),
-                        attr(pe, "columnName", name),
+                        propName,
+                        requiredAttr(pe, "type"),
+                        attr(pe, "columnName", propName),
                         boolAttr(pe, "nullable", true),
                         boolAttr(pe, "unique", false),
                         intAttr(pe, "length", 255),
@@ -69,16 +94,16 @@ public class ModelParser {
             }
 
             for (Element re : children(el, "reference")) {
-                String name = attr(re, "name", null);
+                String refName = requiredAttr(re, "name");
                 entity.addReference(new Reference(
-                        name,
-                        attr(re, "target", null),
-                        attr(re, "kind", null),
+                        refName,
+                        requiredAttr(re, "target"),
+                        requiredAttr(re, "kind"),
                         attr(re, "mappedBy", null),
                         attr(re, "fetch", "LAZY"),
                         attr(re, "cascade", null),
                         boolAttr(re, "nullable", true),
-                        attr(re, "joinColumn", name + "_id"),
+                        attr(re, "joinColumn", refName + "_id"),
                         attr(re, "joinTable", null)));
             }
 
@@ -96,7 +121,6 @@ public class ModelParser {
             model.addEntity(entity);
         }
 
-        // second pass: resolve reference targets
         for (Entity entity : model.getEntities()) {
             for (Reference ref : entity.getReferences()) {
                 ref.setTarget(model.findEntity(ref.getTargetName()));
@@ -104,6 +128,7 @@ public class ModelParser {
         }
 
         validate(model);
+        model.sortEntitiesForDdl();
         buildSeedData(model);
         return model;
     }
@@ -113,6 +138,13 @@ public class ModelParser {
         List<String> errors = new ArrayList<>();
         Set<String> entityNames = new HashSet<>();
         Set<String> tableNames = new HashSet<>();
+
+        if (model.getName() == null || model.getName().isBlank()) {
+            errors.add("Model name is required");
+        }
+        if (model.getBasePackage() == null || model.getBasePackage().isBlank()) {
+            errors.add("Model basePackage is required");
+        }
 
         for (Entity entity : model.getEntities()) {
             if (!entityNames.add(entity.getName())) {
@@ -128,7 +160,11 @@ public class ModelParser {
                         + displayNames + ")");
             }
 
+            Set<String> memberNames = new HashSet<>();
             for (Property p : entity.getProperties()) {
+                if (!memberNames.add(p.getName())) {
+                    errors.add("Entity " + entity.getName() + ": duplicate property '" + p.getName() + "'");
+                }
                 if (!PRIMITIVE_TYPES.contains(p.getType()) && !p.isEnumType()) {
                     errors.add("Entity " + entity.getName() + ", property " + p.getName()
                             + ": unknown type '" + p.getType() + "'");
@@ -136,6 +172,9 @@ public class ModelParser {
             }
 
             for (Reference ref : entity.getReferences()) {
+                if (!memberNames.add(ref.getName())) {
+                    errors.add("Entity " + entity.getName() + ": duplicate member '" + ref.getName() + "'");
+                }
                 if (ref.getTarget() == null) {
                     errors.add("Entity " + entity.getName() + ", reference " + ref.getName()
                             + ": target entity '" + ref.getTargetName() + "' does not exist");
@@ -151,6 +190,19 @@ public class ModelParser {
             }
 
             validateSeedRows(entity, errors);
+        }
+
+        for (Entity entity : model.getEntities()) {
+            for (Reference ref : entity.getReferences()) {
+                if (ref.getMappedBy() == null || ref.getTarget() == null) {
+                    continue;
+                }
+                if (ref.getTarget().findReference(ref.getMappedBy()) == null) {
+                    errors.add("Entity " + entity.getName() + ", reference " + ref.getName()
+                            + ": mappedBy '" + ref.getMappedBy() + "' does not exist on "
+                            + ref.getTargetName());
+                }
+            }
         }
 
         if (!errors.isEmpty()) {
@@ -187,7 +239,7 @@ public class ModelParser {
                     continue;
                 }
                 if (reference.getTarget() == null) {
-                    continue; // already reported above
+                    continue;
                 }
                 for (String index : raw.getValue().split(",")) {
                     validateSeedRowNumber(reference, index.trim(), where, errors);
@@ -249,7 +301,6 @@ public class ModelParser {
                 }
             }
             default -> {
-                // String needs no format check
             }
         }
     }
@@ -364,11 +415,36 @@ public class ModelParser {
         return el.hasAttribute(name) ? el.getAttribute(name) : defaultValue;
     }
 
+    private static String requiredAttr(Element el, String name) {
+        String value = attr(el, name, null);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Missing required attribute '" + name + "' on <"
+                    + el.getTagName() + ">");
+        }
+        return value;
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
+    }
+
     private static boolean boolAttr(Element el, String name, boolean defaultValue) {
         return el.hasAttribute(name) ? Boolean.parseBoolean(el.getAttribute(name)) : defaultValue;
     }
 
     private static int intAttr(Element el, String name, int defaultValue) {
         return el.hasAttribute(name) ? Integer.parseInt(el.getAttribute(name)) : defaultValue;
+    }
+
+    private static Integer optionalInt(Element el, String name) {
+        if (!el.hasAttribute(name) || el.getAttribute(name).isBlank()) {
+            return null;
+        }
+        return Integer.parseInt(el.getAttribute(name));
     }
 }

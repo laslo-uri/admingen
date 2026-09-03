@@ -4,6 +4,9 @@
 package ${model.basePackage}.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 <#if entity.propertyTypes?seq_contains("LocalDate") || entity.propertyTypes?seq_contains("LocalDateTime")>
 import java.time.*;
@@ -32,12 +35,23 @@ public class ${entity.name} {
 <#if p.enumType>
     @Enumerated(EnumType.STRING)
 </#if>
+<#if !p.nullable && p.type == "String">
+    @NotBlank
+    @Size(max = ${p.length})
+<#elseif !p.nullable>
+    @NotNull
+<#elseif p.type == "String">
+    @Size(max = ${p.length})
+</#if>
     @Column(name = "${p.columnName}"<#if !p.nullable>, nullable = false</#if><#if p.unique>, unique = true</#if><#if p.type == "String">, length = ${p.length}</#if>)
     private ${p.type} ${p.name};
 
 </#list>
 <#list entity.references as ref>
 <#if ref.manyToOne>
+<#if !ref.nullable>
+    @NotNull
+</#if>
     @ManyToOne(fetch = FetchType.${ref.fetch})
     @JoinColumn(name = "${ref.joinColumn}"<#if !ref.nullable>, nullable = false</#if>)
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"<#list ref.target.collectionReferenceNames as n>, "${n}"</#list>})
@@ -101,6 +115,6 @@ public class ${entity.name} {
     /** Textual representation - the «DisplayName» attribute. */
     @Override
     public String toString() {
-        return String.valueOf(${entity.displayNameProperty.name});
+        return ${entity.displayNameProperty.name} == null ? "" : String.valueOf(${entity.displayNameProperty.name});
     }
 }

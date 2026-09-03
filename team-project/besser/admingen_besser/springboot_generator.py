@@ -8,6 +8,7 @@ generator produces. The model-independent React files are copied from
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -29,6 +30,7 @@ def build_environment() -> Environment:
     )
     env.filters["cap_first"] = lambda value: value[:1].upper() + value[1:]
     env.filters["kebab"] = lambda value: value.replace("_", "-")
+    env.filters["js_string"] = lambda value: json.dumps("" if value is None else str(value))
     return env
 
 
@@ -58,7 +60,7 @@ def generate(model: AgModel, output_dir: Path, static_frontend: Path,
     _render(env, "schema.sql.jinja", context, resources_root / "schema.sql")
     _render(env, "data.sql.jinja", context, resources_root / "data.sql")
 
-    # Hand-written code first, so a handwritten service wins over the generated stub below.
+    # Hand-written code is the source of the Generation Gap files; it always wins.
     _copy_handwritten_sources(handwritten_dir, java_root)
 
     for enumeration in model.enums:
@@ -83,6 +85,11 @@ def generate(model: AgModel, output_dir: Path, static_frontend: Path,
     _copy_static_files(static_frontend, frontend_root)
     _render(env, "frontend/vite.config.ts.jinja", context, frontend_root / "vite.config.ts")
     _render(env, "frontend/config.ts.jinja", context, frontend_root / "src/config.ts")
+    _render(env, "postman_collection.jinja", {
+        **context,
+        "create_body": lambda entity, omit=None: _create_body(entity, model, omit),
+        "first_required": _first_required,
+    }, output_dir / f"postman/{model.slug}.postman_collection.json")
 
     print("Generation finished successfully.")
 
@@ -112,9 +119,54 @@ def _copy_handwritten_sources(handwritten_dir: Path | None, java_root: Path) -> 
         return
     for source in sorted(handwritten_dir.rglob("*.java")):
         target = java_root / source.relative_to(handwritten_dir)
-        if target.exists():
-            print(f"  kept         {target} (hand-written / already present)")
-            continue
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         print(f"  handwritten  {target} (Generation Gap)")
+
+
+def _sample_value(prop, model):
+    if prop.is_enum:
+        enum = model.find_enum(prop.type)
+        if enum and enum.literals:
+            return enum.literals[0][0]
+    return {
+        "String": f"Sample {prop.name}",
+        "Integer": 1,
+        "Long": 1,
+        "Boolean": True,
+        "LocalDate": "2026-09-05",
+        "LocalDateTime": "2026-09-05T10:00:00",
+        "BigDecimal": "9.99",
+    }.get(prop.type, None)
+
+
+def _typed_seed(prop, raw: str):
+    if prop.type in ("Integer", "Long"):
+        return int(raw)
+    if prop.type == "Boolean":
+        return raw.lower() == "true"
+    return raw
+
+
+def _create_body(entity, model, omit=None) -> str:
+    seed = entity.seed[0] if entity.seed else {}
+    body = {}
+    for prop in entity.properties:
+        if prop.name == omit:
+            continue
+        if prop.name in seed:
+            body[prop.name] = _typed_seed(prop, seed[prop.name])
+        else:
+            body[prop.name] = _sample_value(prop, model)
+    for ref in entity.references:
+        if ref.many_to_one:
+            raw = seed.get(ref.name, "1")
+            body[ref.name] = {"id": int(raw)}
+    return json.dumps(body, indent=4, ensure_ascii=False)
+
+
+def _first_required(entity) -> str | None:
+    for prop in entity.properties:
+        if not prop.nullable:
+            return prop.name
+    return None

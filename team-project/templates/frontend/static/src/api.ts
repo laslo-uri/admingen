@@ -69,6 +69,15 @@ export async function createEntity<T>(resource: string, body: unknown): Promise<
   return readJson<T>(res, resource)
 }
 
+export async function updateEntity<T>(resource: string, id: number, body: unknown): Promise<T> {
+  const res = await apiFetch(`/api/${resource}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  return readJson<T>(res, resource)
+}
+
 export async function deleteEntity(resource: string, id: number): Promise<void> {
   const res = await apiFetch(`/api/${resource}/${id}`, { method: 'DELETE' })
   if (res.status === 204 || res.status === 200) return

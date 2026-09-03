@@ -26,7 +26,7 @@ team-project/
 ├── plugin/               MagicDraw OpenAPI plugin
 ├── besser/               B-UML models + Jinja generator
 ├── tests/                live API + tsc runner
-├── docs/                 DOCUMENTATION.md (EN / SR / HU)
+├── docs/                 DOCUMENTATION.md (EN / SR / HU), Postman import notes
 ├── lib/                  FreeMarker JAR
 └── tools/                admingen-env.ps1 + optional PDF export
 ```
@@ -66,7 +66,11 @@ Output: `generated-besser/`. See [`besser/README.md`](besser/README.md).
 .\tests\test-showcases.ps1
 ```
 
-Last full run: **58 passed, 0 failed** (six apps: lists, search, invalid 400, valid create, `tsc`). Hub console is started with `.\run.ps1`, not by this suite.
+Last full run: **58 passed, 0 failed** (six apps: lists, search, invalid 400, valid create, `tsc`). Parser checks run first (`.\tests\test-parser.ps1`). Hub console is started with `.\run.ps1`, not by this suite.
+
+## Postman
+
+`.\generate.ps1` writes a collection per showcase under `generated/{showcase}/postman/`. Import notes: [`docs/postman/README.md`](docs/postman/README.md).
 
 ## MagicDraw
 

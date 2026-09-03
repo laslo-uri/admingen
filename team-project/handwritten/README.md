@@ -1,7 +1,6 @@
 # Hand-written integration
 
-One concrete `*Service` per showcase. The generator copies these files only when
-the target does not exist yet (Generation Gap / controlled inheritance).
+The generator always copies files from `handwritten/` into the backend (that folder is the source of the Generation Gap classes). Entities without a hand-written class get a generated concrete stub, which is not overwritten on later runs.
 
 | Showcase | Class | Rule |
 |---|---|---|

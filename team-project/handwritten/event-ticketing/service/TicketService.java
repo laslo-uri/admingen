@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import com.ftn.eventticketing.model.Event;
 import com.ftn.eventticketing.model.Ticket;
 import com.ftn.eventticketing.model.TicketStatus;
+import com.ftn.eventticketing.repository.EventRepository;
 import com.ftn.eventticketing.repository.TicketRepository;
 import com.ftn.eventticketing.service.generated.AbstractTicketService;
 
@@ -15,8 +16,11 @@ import com.ftn.eventticketing.service.generated.AbstractTicketService;
 @Service
 public class TicketService extends AbstractTicketService {
 
-    public TicketService(TicketRepository repository) {
+    private final EventRepository eventRepository;
+
+    public TicketService(TicketRepository repository, EventRepository eventRepository) {
         super(repository);
+        this.eventRepository = eventRepository;
     }
 
     // ADMIN_GEN_MANUAL_BEGIN beforeSave
@@ -26,7 +30,12 @@ public class TicketService extends AbstractTicketService {
             throw new IllegalArgumentException("A paid ticket needs a purchase timestamp.");
         }
 
-        Event event = entity.getEvent();
+        Event posted = entity.getEvent();
+        Event event = posted;
+        if (posted != null && posted.getId() != null) {
+            event = eventRepository.findById(posted.getId()).orElse(posted);
+            entity.setEvent(event);
+        }
         if (event != null && entity.getPrice() != null && event.getBasePrice() != null
                 && entity.getPrice().compareTo(event.getBasePrice()) < 0) {
             throw new IllegalArgumentException(

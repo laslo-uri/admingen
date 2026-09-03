@@ -115,6 +115,8 @@ public class Generator {
         copyStaticFiles(new File(templateDir, "frontend/static"), frontendRoot);
         render(cfg, "frontend/vite.config.ts.ftl", modelData, new File(frontendRoot, "vite.config.ts"), true);
         render(cfg, "frontend/config.ts.ftl", modelData, new File(frontendRoot, "src/config.ts"), true);
+        render(cfg, "postman_collection.ftl", modelData,
+                new File(outputDir, "postman/" + model.getSlug() + ".postman_collection.json"), true);
 
         System.out.println("Generation finished successfully.");
         System.out.println("Next:");
@@ -161,7 +163,7 @@ public class Generator {
         }
     }
 
-    /** Copies hand-written sources into the backend; existing files are left as-is. */
+    /** Copies hand-written sources into the backend. Files in {@code handwritten/} win. */
     private static void copyHandwrittenSources(File handwrittenDir, File javaRoot) throws Exception {
         if (handwrittenDir == null || !handwrittenDir.isDirectory()) {
             return;
@@ -173,12 +175,8 @@ public class Generator {
                     .toList();
             for (Path file : javaFiles) {
                 File target = new File(javaRoot, source.relativize(file).toString());
-                if (target.exists()) {
-                    System.out.println("  kept         " + target.getPath() + " (hand-written / already present)");
-                    continue;
-                }
                 target.getParentFile().mkdirs();
-                Files.copy(file, target.toPath());
+                Files.copy(file, target.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 System.out.println("  handwritten  " + target.getPath() + " (Generation Gap)");
             }
         }

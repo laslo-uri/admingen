@@ -10,5 +10,8 @@ Each file is a complete AdminGen model: entities, properties, associations, enum
 | `event-ticketing.xml` | Event ticketing |
 
 `from-magicdraw.xml` is written by the MagicDraw plugin and is gitignored.
+The plugin writes the same attributes as these files (`label`, `nullable` on
+ManyToOne, etc.) and copies `<seed>` blocks from the matching showcase XML so
+the generated app is not empty.
 
 B-UML equivalents live in `../besser/models/`.

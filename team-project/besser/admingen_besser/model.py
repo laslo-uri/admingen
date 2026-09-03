@@ -38,6 +38,15 @@ class AgProperty:
     is_enum: bool = False
 
     @property
+    def human_label(self) -> str:
+        spaced = ""
+        for i, ch in enumerate(self.name):
+            if i and ch.isupper() and self.name[i - 1].islower():
+                spaced += " "
+            spaced += ch
+        return spaced[:1].upper() + spaced[1:] if spaced else self.name
+
+    @property
     def sql_type(self) -> str:
         if self.is_enum:
             return "VARCHAR(50)"
@@ -53,6 +62,7 @@ class AgReference:
     kind: str
     mapped_by: str | None = None
     fetch: str = "LAZY"
+    cascade: str | None = None
     nullable: bool = True
     join_column: str | None = None
     join_table: str | None = None
@@ -82,9 +92,19 @@ class AgEntity:
     table_name: str
     label: str
     plural_label: str
+    label_sr: str | None = None
+    plural_label_sr: str | None = None
     properties: list[AgProperty] = field(default_factory=list)
     references: list[AgReference] = field(default_factory=list)
     seed: list[dict[str, str]] = field(default_factory=list)
+
+    @property
+    def resolved_label_sr(self) -> str:
+        return self.label_sr or self.label
+
+    @property
+    def resolved_plural_label_sr(self) -> str:
+        return self.plural_label_sr or self.plural_label
 
     @property
     def display_name_property(self) -> AgProperty | None:
@@ -141,6 +161,31 @@ class AgModel:
     def find_enum(self, name: str) -> AgEnum | None:
         return next((e for e in self.enums if e.name == name), None)
 
+    def sort_entities_for_ddl(self) -> None:
+        """Create referenced tables before the tables that have ManyToOne FKs to them."""
+        by_name = {e.name: e for e in self.entities}
+        indegree = {e.name: 0 for e in self.entities}
+        dependents: dict[str, list[str]] = {e.name: [] for e in self.entities}
+        for entity in self.entities:
+            for ref in entity.references:
+                if not ref.many_to_one or ref.target not in by_name or ref.target == entity.name:
+                    continue
+                dependents[ref.target].append(entity.name)
+                indegree[entity.name] += 1
+        ready = [e.name for e in self.entities if indegree[e.name] == 0]
+        ordered: list[AgEntity] = []
+        while ready:
+            name = ready.pop(0)
+            ordered.append(by_name[name])
+            for dependent in dependents[name]:
+                indegree[dependent] -= 1
+                if indegree[dependent] == 0:
+                    ready.append(dependent)
+        if len(ordered) != len(self.entities):
+            remaining = [e for e in self.entities if e not in ordered]
+            ordered.extend(remaining)
+        self.entities[:] = ordered
+
     @property
     def slug(self) -> str:
         out: list[str] = []
@@ -148,6 +193,15 @@ class AgModel:
             if i and ch.isupper() and self.name[i - 1].islower():
                 out.append("-")
             out.append(ch.lower())
+        return "".join(out)
+
+    @property
+    def title(self) -> str:
+        out: list[str] = []
+        for i, ch in enumerate(self.name):
+            if i and ch.isupper() and self.name[i - 1].islower():
+                out.append(" ")
+            out.append(ch)
         return "".join(out)
 
     @property
