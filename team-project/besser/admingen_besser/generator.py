@@ -1,8 +1,4 @@
-"""BESSER ``GeneratorInterface`` adapter for AdminGen.
-
-This is the extension point the BESSER lecture described: if the platform has no
-generator for a given stack (here: Spring Boot + React admin), you write one.
-"""
+"""BESSER GeneratorInterface adapter: B-UML to Spring Boot + React."""
 
 from __future__ import annotations
 

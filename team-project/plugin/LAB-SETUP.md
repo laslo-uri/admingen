@@ -19,7 +19,7 @@ Based on course files: `Potrebne instalacije.txt`, `Konfigurisanje okruženja.tx
 |---|---|
 | Preferred install | MagicDraw 17 home (lab default often `MagicDraw1703`) |
 | Plugin deploy | `plugin\deploy.ps1` → `<MagicDraw>/plugins/admingen` |
-| Create / refresh `.mdzip` | `plugin\create-mdzip.ps1` or `make-nice-diagram.ps1` |
+| Create / refresh `.mdzip` | `plugin\create-mdzip.ps1` or `rebuild-diagram.ps1` |
 
 ## Eclipse steps (optional rebuild)
 

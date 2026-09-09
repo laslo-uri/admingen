@@ -32,7 +32,7 @@
 
 Az MBRS (Metodologije brzog razvoja softvera) nem az a tárgy, ahol kézzel megírunk még egy üzleti alkalmazást. Arról szól, hogyan lehet a szoftvert hasznos absztrakciós szinten leírni, majd **előállítani**, hogy az üzleti leírás változása ne jelentse ugyanazoknak a rétegeknek az újbóli megírását.
 
-Az előadások gyakorlati megfigyeléssel kezdődnek: a cégek olyan piacon élnek, amely gyorsabban változik, mint egy tipikus kódbázis. Verseny, új technológia, a munka átszervezése — mind olyan szoftvert követel, amely követni tudja a céget. Ha minden új entitás újabb hét repository-t, controllert, űrlapot és SQL-t jelent, az információs rendszer szűk keresztmetszetté válik. A tárgyban két válaszcsalád jelenik meg. Az egyik az agilis folyamat (rövid ciklusok, visszacsatolás). A másik, és ennek a projektnek a magja, a **modellvezérelt mérnöki munka (MDE)**: a rendszert olyan nyelven írjuk le, amelyet a gép is el tud olvasni, majd a repetitív részt generáljuk.
+Az előadások gyakorlati megfigyeléssel kezdődnek: a cégek olyan piacon élnek, amely gyorsabban változik, mint egy tipikus kódbázis. Verseny, új technológia, a munka átszervezése - mind olyan szoftvert követel, amely követni tudja a céget. Ha minden új entitás újabb hét repository-t, controllert, űrlapot és SQL-t jelent, az információs rendszer szűk keresztmetszetté válik. A tárgyban két válaszcsalád jelenik meg. Az egyik az agilis folyamat (rövid ciklusok, visszacsatolás). A másik, és ennek a projektnek a magja, a **modellvezérelt mérnöki munka (MDE)**: a rendszert olyan nyelven írjuk le, amelyet a gép is el tud olvasni, majd a repetitív részt generáljuk.
 
 A modell definíciója az előadásokon szigorúbb, mint „egy ábra a diasorhoz”:
 
@@ -46,7 +46,7 @@ Az OMG MDA-ja ennek egy szabványosított útja (CIM / PIM / PSM, aztán kód). 
 
 Egy back-office CRUD alkalmazás (nyilvántartások, kódtárak, keresés, rekordok közötti kapcsolatok) mindig ugyanolyan alakú. Háromszor megírni keveset tanít. Egy **nyelvet és generátort** építeni, amely ezt az alakot modellből bocsátja ki, pontosan az, amit a gyakorlatok gyakoroltatnak: UML profil mint könnyű DSL, analyzer, amely a MagicDraw-t olvassa, FreeMarker sablonok, és szabály a generált és a kézi kód keverésére.
 
-A konzulens is így olvasta az ötletet. A téma a **kódgenerátor**. A domain (könyvtár, hallgatói ügyintézés, események) csak esettanulmány. Ha ugyanaz a generátor egy hallgatói-ügyintézés modellt kap, és továbbra is Spring Bootot ad, az állítás bizonyított. Azt kértük, ne a félévünket egy üzleti rendszer kézi felépítésére költsük.
+A téma a **kódgenerátor**. A domain (könyvtár, hallgatói ügyintézés, események) csak esettanulmány. Ha ugyanaz a generátor egy hallgatói-ügyintézés modellt kap, és továbbra is Spring Bootot ad, az állítás bizonyított.
 
 Ezért az AdminGen a termék. A három generált alkalmazás a bizonyíték.
 
@@ -58,9 +58,9 @@ Három egyenrangú bemenet táplál egy köztes modellt:
 
 - MagicDraw projekt a profillal (a laboratóriumi út);
 - ugyanannak a metamodellnek a hordozható XML példánya (a generátor bármely gépen fut);
-- B-UML osztálymodell (a vendégelőadás / BESSER út), Jinja sablonokkal.
+- B-UML osztálymodell (BESSER út), Jinja sablonokkal.
 
-Ebből a modellből a generátor azt írja, ami megéri: JPA entitások, repository-k, absztrakt service-ek, REST controllerek (lista, get, create, update, delete, keresés, lapozás), SQL séma és seed, React admin felület, és Postman-gyűjtemény ugyanahhoz az API-hoz. A közös UI egyszer van megírva és másolva; sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.
+Ebből a modellből a generátor azt írja, ami megéri: JPA entitások, repository-k, absztrakt service-ek, REST controllerek (lista, get, create, update, delete, keresés, lapozás), SQL séma és seed, és React admin felület. Opcionális Postman-gyűjtemények a `legacy/postman/` alá kerülnek. A közös UI egyszer van megírva és másolva; sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.
 
 A kézi kód a kivétel, nem az alkalmazás. Azért van erről előadás, mert a regenerálás, amely letörli a programozó munkáját, megöli a módszert. **Kontrollált öröklést** használunk (Generation Gap): a generátor mindig felülírja az `Abstract*Service`-t, és soha nem nyúl hozzá egy már létező konkrét `*Service`-hez. Showcase-enként egy szabály elég a csatlakozás megmutatásához: a kölcsönzés nem járhat le a kezdete előtt; a teljesített felvételnek jegye kell; a kifizetett jegynek időbélyege kell, és nem mehet az esemény ára alá. Ez a „egy kis függvény, amely beleillik a generált kódba”.
 
@@ -94,7 +94,7 @@ flowchart LR
 | B-UML modellek + Jinja generátor | `besser/` |
 | Statikus validációs szabályok | `ModelParser.validate` / `admingen_besser.analyzer.validate` |
 | Generátor és FreeMarker sablonok | `src/admingen/`, `templates/` |
-| Generált alkalmazások | `generated/{showcase}/`, `generated-besser/{showcase}/` (benne `postman/`) |
+| Generált alkalmazások | `generated/{showcase}/`, `generated-besser/{showcase}/` |
 | Kézi integráció | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (telepítés után: MagicDraw `plugins/admingen`) |
 
@@ -159,7 +159,7 @@ flowchart TB
   JINJA --> SQL
 ```
 
-Ez a felépítés összhangban van a V2 laboratóriumi gyakorlattal: az UML profil a front-end DSL, a FreeMarker a kódgenerálást valósítja meg. Az XML út MagicDraw nélkül fut. A BESSER út ugyanaz a generátor egy B-UML osztálymodell felett (a vendégelőadás és a konzulens email front-endje).
+Ez a felépítés összhangban van a V2 laboratóriumi gyakorlattal: az UML profil a front-end DSL, a FreeMarker a kódgenerálást valósítja meg. Az XML út MagicDraw nélkül fut. A BESSER út ugyanaz a generátor egy B-UML osztálymodell felett.
 
 ---
 
@@ -205,9 +205,10 @@ team-project/
 ├── besser/                 B-UML modellek + Jinja generátor
 ├── generated/              FreeMarker showcase-ek + generated/hub/
 ├── generated-besser/       BESSER / Jinja kimenet showcase-enként
-├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html, postman/
+├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
+├── legacy/postman/         opcionális REST collectionök
 ├── tests/                  élő API + tsc runner
-├── tools/                  env, launcher, Warp
+├── tools/                  env, launcher, opcionális Warp
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -293,7 +294,39 @@ flowchart TD
   OK -->|nem| ERR[IllegalStateException]
 ```
 
+Ugyanilyen invariánsok, ahogy az OCL-előadások írják:
+
+```
+context Entity inv oneDisplayName:
+  self.properties->select(displayName)->size() = 1
+
+context Reference inv targetExists:
+  self.model.entities->includes(self.target)
+
+context Reference inv oneToManyInverse:
+  self.kind = RefKind::OneToMany implies self.mappedBy <> null
+
+context Model inv uniqueNames:
+  self.entities->isUnique(name) and self.entities->isUnique(tableName)
+
+context Property inv validType:
+  primitiveTypes->includes(self.type)
+  or self.model.enumerations->exists(e | e.name = self.type)
+```
+
+A tulajdonos ManyToMany-hez `joinTable` is kell. A seed csak létező azonosítókra hivatkozhat. A BESSER analyzer ugyanezt ellenőrzi a Jinja render előtt.
+
 A sztereotípiák és megszorítások további leírása a `metamodel/` könyvtárban található.
+
+A köztes modell, amit a parser felépít (és amivé a MagicDraw, az XML és a B-UML mind válik):
+
+| Köztes modell | UML profil |
+|---|---|
+| `Model` (`name`, `basePackage`, entities, enumerations) | a modellezett csomag |
+| `Entity` | `«Entity»` Class-on |
+| `Property` | `«PersistentProperty»` plusz opcionális `«Searchable»` / `«DisplayName»` |
+| `Reference.kind` | `«ManyToOne»` / `«OneToMany»` / `«ManyToMany»` |
+| `Enumeration` | `«Enumeration»` UML Enumeration-ön |
 
 ---
 
@@ -390,6 +423,86 @@ classDiagram
 
 A `models/library.xml` ugyanazt a Biblioteka tartalmat kódolja. A `generate.ps1` argumentum nélkül mindhárom showcase-t generálja (`library`, `student-office`, `event-ticketing`). A B-UML párja: `besser/models/library.py`.
 
+A seed a modellel utazik (Orwell, Le Guin, Calvino; tagok; két kölcsönzés). Ugyanazok a sorok jelennek meg az H2-ben, a React UI-ban és a `GET /api/book`-ban. Ez a modell része, hogy a demo ne üres adatbázissal induljon.
+
+![Library, Authors. Orwell, Le Guin, Calvino születési évvel.](images/ui-library-authors.png)
+
+*Authors — a `lastName` a `«DisplayName»`. Many-to-many a Bookkal.*
+
+![Library, Books. Nineteen Eighty-Four, The Dispossessed, Invisible Cities.](images/ui-library-books.png)
+
+*Books — a `title` a `«DisplayName»`, az `isbn` unique. Ugyanaz a seed, mint a `GET /api/book`.*
+
+![Library, Members. LIB-001 Anna Peterson ACTIVE, LIB-003 Elena Nikolic EXPIRED.](images/ui-library-members.png)
+
+*Members — kártyaszám, teljes név, opcionális email, `MembershipStatus` lenyílóként.*
+
+![Library, Loans. Nyitott kölcsönzés (Nineteen Eighty-Four); visszavett Dispossessed.](images/ui-library-loans.png)
+
+*Loans — dátumok plusz `«ManyToOne»` Bookra és Memberre. A `LoanService` elutasítja, ha a határidő a kölcsönzés előtt van.*
+
+### Hallgatói ügyintézés
+
+Ez a témavezetői példa: ha a hallgatói ügyintézést BESSER-ben modellezzük, ugyanaz a generátor még mindig Spring Bootot ad-e. Igen. A generátor nem változik. A modell változik.
+
+Entitások: Department, Professor, Course, Student, Enrollment. Státusz: ENROLLED, PASSED, FAILED, WITHDRAWN. A Professor egy Departmenthez tartozik. A Course-nak van előadója és many-to-many asszisztensei. Az Enrollment Studentre és Course-ra mutat.
+
+`EnrollmentService` (kept): PASSED jegy 6-10; ENROLLED vagy WITHDRAWN jegy nélkül. API: `:8081`.
+
+![Student office, Departments. Computing and Control (E2), Power Engineering (E1).](images/ui-student-office-departments.png)
+
+*Departments — a `name` a `«DisplayName»`, a `code` unique.*
+
+![Student office, Students. A seedben E2-163/2023 Laslo Uri és E2-166/2023 Denis Dautovic.](images/ui-student-office-students.png)
+
+*Students — kereshető `indexNumber`, a `fullName` a display név. A seed a csapat.*
+
+![Student office, Professors. Előadók egy Departmenthez kötve.](images/ui-student-office-professors.png)
+
+*Professors — a `lastName` a `«DisplayName»`. A Department `«ManyToOne»`.*
+
+![Student office, Courses. Az MBRS (6 ESPB) a seedben van.](images/ui-student-office-courses.png)
+
+*Courses — cím, unique kód, ESPB, előadó.*
+
+![Student office, Enrollments. Dátum, opcionális jegy, státusz, hallgató, tárgy.](images/ui-student-office-enrollments.png)
+
+*Enrollments — szóbeli teszt: PASSED jegy nélkül 400; PASSED + 8 megmarad.*
+
+### Jegyértékesítés
+
+A domain az eredeti projektötletből. Továbbra is esettanulmány, nem kézzel épített rendezvényrendszer.
+
+Entitások: Venue, Artist, Event, Customer, Ticket. Státusz: RESERVED, PAID, CANCELLED, USED. Az Event egy Venue-hoz tartozik, many-to-many előadókkal (`event_performer`). A Ticket Eventre és Customerre mutat.
+
+`TicketService` (kept): PAIDhez kell `purchasedAt`; az ár nem lehet `Event.basePrice` alatt. API: `:8082`.
+
+![Event ticketing, Venues. Spens Hall és Studio M, Újvidék.](images/ui-event-venues.png)
+
+*Venues — a `name` a `«DisplayName»`. A seed helyi.*
+
+![Event ticketing, Artists. Nova Quartet, Signal Loss, City Choir.](images/ui-event-artists.png)
+
+*Artists — display név plusz opcionális műfaj. Many-to-many az Eventtel.*
+
+![Event ticketing, Customers. Petar Vasic, Sara Kovac.](images/ui-event-customers.png)
+
+*Customers — a `fullName` a `«DisplayName»`, az email unique, a telefon opcionális.*
+
+![Event ticketing, Events. Winter Jazz Night, Electronic Sessions, New Year Concert.](images/ui-event-events.png)
+
+*Events — cím, `startsAt`, `basePrice`, helyszín. A jegyár nem mehet e alá.*
+
+![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
+
+*Tickets — szék, ár, státusz enum, opcionális `purchasedAt`. PAID időbélyeg nélkül, vagy `basePrice` alatti ár, 400.*
+
+| Showcase | Entitások | Port | Kézi hook |
+|---|---|---|---|
+| Library | 4 + enum | 8080 | `LoanService` |
+| Student office | 5 + enum | 8081 | `EnrollmentService` |
+| Event ticketing | 5 + enum | 8082 | `TicketService` |
+
 ---
 
 ## 7. Generátor
@@ -468,7 +581,20 @@ Frontend: `frontend/package.json.ftl`, valamint Vite, TypeScript, HTML, alkalmaz
 
 A `HubGenerator` a `models/*.xml` fájlokat olvassa, és a `generated/hub/`-ot írja: egy konzol tabokkal minden showcase-hez.
 
-A generált felhasználói felület a **listázás, create és delete** műveleteket támogatja. Az update a REST API-n (`PUT`) érhető el; a React oldalak nem tartalmaznak szerkesztő űrlapot.
+A generált felhasználói felület a **listázást, keresést, create-et, edit-et és delete-et** támogatja. Ugyanezek a REST-en is megvannak (`GET`, `POST`, `PUT`, `DELETE`, plusz keresés minden Searchable mezőn).
+
+### A sablon által írt REST
+
+| Metódus | Útvonal | Megjegyzés |
+|---|---|---|
+| GET | `/api/{table}?page=&size=` | lista, lapozás |
+| GET | `/api/{table}/{id}` | egy sor |
+| GET | `/api/{table}/search/by-{column}?value=` | Searchable |
+| POST | `/api/{table}` | create; `beforeSave` |
+| PUT | `/api/{table}/{id}` | update; `beforeSave`; React edit űrlap |
+| DELETE | `/api/{table}/{id}` | `beforeDelete` / `afterDelete` |
+
+A `basePackage` Java csomagokká válik. A `tableName` az URL és az SQL tábla. A címkék a UI szövegei. Semmit sem írunk kétszer. A `RestExceptionHandler` a Bean Validationt és a `beforeSave` `IllegalArgumentException`-jét HTTP 400-ra képezi.
 
 ### Entitásonként generált artefaktumok
 
@@ -579,7 +705,7 @@ flowchart LR
 ```powershell
 cd plugin
 .\deploy.ps1                 # plugin telepítése MagicDraw-ba; utána MagicDraw újraindítás
-.\make-nice-diagram.ps1      # Biblioteka.mdzip és diagram újraépítése
+.\rebuild-diagram.ps1        # Biblioteka.mdzip és diagram újraépítése
 ```
 
 Ha a MagicDraw a scriptelt futtatás közben licenc- vagy megállapodás-ablakot jelenít meg, azt Agree / OK gombbal kell megerősíteni.
@@ -599,8 +725,8 @@ Ha a MagicDraw a scriptelt futtatás közben licenc- vagy megállapodás-ablakot
 | Python 3.12 + `besser` csomag | B-UML út (`besser/.venv`, lásd `besser/requirements.txt`) |
 | Akadémiai licenc | MagicDraw academic licence key (helye gépenként változhat) |
 | Eclipse IDE for Java | plugin forrás + generált Library (opcionális) |
-| Warp | BESSER fül, az `AdminGen.bat` nyitja |
-| Postman | generált collectionök |
+| Warp | opcionális terminál a BESSER generate-hez |
+| Postman | opcionális collectionök a `legacy/postman/` alatt |
 
 Az `ADMINGEN_HOME` értékét ennek az AdminGen gyökérnek az abszolút útjára kell állítani, hogy a MagicDraw plugin feloldja a `generate.ps1`-et (ezt a `plugin/deploy.ps1` is beállítja).
 
@@ -613,11 +739,24 @@ cd path\to\team-project
 
 | Gomb | Hatás |
 |---|---|
-| Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService`, `student_office.py` |
-| BESSER (Warp) + Postman | 1–3 modell. A Warp a `tools/warp/generate-besser.ps1`-et futtatja. A Postman megnyitja a collectiont. |
+| Open MagicDraw | `Biblioteka.mdzip` |
+| Open Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService` |
+| BESSER Generate | 1–3 modell. Csak a kijelöltek íródnak. A CRUD a React UI. |
 | About | Mire való az ablak |
 
-A student office alapból be van jelölve. Az Eclipse nem indítja az API-kat. Ha nincs Warp, a generate PowerShell ablakban fut. Menet: [`DEMO.md`](DEMO.md).
+A student office alapból be van jelölve. Az Eclipse nem indítja az API-kat. A generate PowerShellben fut; a Warp opcionális. Minden képernyő: [`DEMO.md`](DEMO.md).
+
+![Desktop launcher, Eclipse oldal. Open MagicDraw és Open Eclipse.](images/desktop-eclipse.png)
+
+*Eclipse oldal — a MagicDraw a `Biblioteka.mdzip`-et tartja. Az Eclipse a plugint és a generált Library Javát. Egyik sem indítja az API-kat.*
+
+![Desktop launcher, BESSER oldal. A student office be van jelölve, :8081.](images/desktop-besser.png)
+
+*BESSER oldal — csak a kijelölt modellek íródnak. A Generate Spring Bootot és Vitét indít.*
+
+![Desktop launcher, About oldal. Hub :5100 és a három showcase port.](images/desktop-about.png)
+
+*About oldal — az AdminGen generátor, nem könyvtáralkalmazás. Showcase-enként egy kézi hook.*
 
 ### Tipikus futtatási sorrend
 
@@ -741,20 +880,34 @@ flowchart LR
 - `mvn -DskipTests compile` mind a hat backendre sikeres (`generated/*` és `generated-besser/*`).  
 - `.\tests\test-showcases.ps1`: **58 passed, 0 failed** (lista, keresés, érvénytelen 400, érvényes create, `tsc` mind a hat frontendön).  
 - Élő REST ellenőrzés a BESSER hallgatói ügyintézésre (`:8081`): `/api/student`, `/api/course`, `/api/enrollment` seed sorokat adott.  
-- Hub konzol (`generated/hub/`, `:5100`) a `generate.ps1` állítja elő, a `run.ps1` indítja.  
+- Hub konzol (`generated/hub/`, `:5100`) a `generate.ps1` állítja elő, a `run.ps1` indítja.
+
+Leképezés a tárgyra:
+
+| Előadás téma | Hol van a projektben |
+|---|---|
+| MDE, a modell mint gépbemenet | az egész pipeline |
+| Metamodell / könnyű DSL | AdminGenProfile |
+| Statikus szemantika | analyzer; ugyanolyan szabályok, mint az OCL-feladat |
+| Kódgenerálás | FreeMarker, Jinja |
+| MagicDraw OpenAPI | plugin, Eclipse projekt |
+| Kézi kód integrációja | Generation Gap, `beforeSave` |
+| BESSER / B-UML | ugyanaz a generátor, másik frontend |  
 - MagicDraw plugin a `plugins/admingen` alatt; a `Biblioteka.mdzip` profillal és a **Biblioteka Domain** diagrammal nyílik.  
 
 ---
 
 ## 13. Vázlat a szóbeli vizsgához
 
-Ajánlott sorrend (`.\AdminGen.bat`, API már `:8080`–`:8082`):
+A kattintásos jegyzet (mit nyitsz, mit mondasz, melyik fájlra mutatsz) nincs a nyilvános fában. A szóbeli gépén: `docs/_local/`.
+
+Ajánlott sorrend: MagicDraw és Eclipse → ugyanaz a UI teszt Library-n → BESSER generate → ugyanaz a teszt a student office-on → annak a útnak a kódja.
 
 ```mermaid
 flowchart LR
-  D1[1. Eclipse plugin + LoanService] --> D2[2. BESSER gomb]
-  D2 --> D3[3. Postman 200 / 400]
-  D3 --> D4[4. Opcionális hub :5100]
+  D1[1. MagicDraw és Eclipse] --> D2[2. React UI Library]
+  D2 --> D3[3. BESSER generate]
+  D3 --> D4[4. React UI student office]
 ```
 
 | Kérdés | Rövid válasz |
@@ -763,7 +916,7 @@ flowchart LR
 | Hol van definiálva a statikus szemantika? | OCL feladat és `ModelParser.validate` / BESSER analyzer |
 | Hogyan generálódik a kód? | FreeMarker (lab) vagy Jinja (BESSER) ugyanazon köztes modell felett |
 | Hogyan maradnak meg a kézi módosítások? | Az abstract service újragenerálódik; a konkrét service megmarad |
-| Miért van XML, MagicDraw és BESSER? | Ugyanaz a generátor; MagicDraw a lab frontend; BESSER az email / vendégelőadás; XML offline |
+| Miért van XML, MagicDraw és BESSER? | Ugyanaz a generátor; MagicDraw a lab frontend; BESSER a B-UML frontend; XML offline |
 | Domain-független a generátor? | Igen: csak a modell cserélődik (könyvtár / ügyintézés / események) |
 
 ---

@@ -122,7 +122,7 @@ public class Model {
 
     /**
      * Orders entities so each ManyToOne target table is created before the table
-     * that references it. Cycles keep leftover entities in their original order.
+     * that references it. Cycles keep remaining entities in their original order.
      */
     public void sortEntitiesForDdl() {
         Map<String, Entity> byName = new LinkedHashMap<>();

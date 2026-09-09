@@ -1,8 +1,4 @@
-"""Showcase A - Library, defined with the B-UML metamodel (BESSER).
-
-Same domain as ``models/library.xml``; here the model is built with BESSER classes instead
-of the AdminGen XML notation or a MagicDraw diagram.
-"""
+"""Library showcase as a B-UML DomainModel (same domain as models/library.xml)."""
 
 from besser.BUML.metamodel.structural import (
     BinaryAssociation,

@@ -1,6 +1,7 @@
 # Recreated by generate.ps1 / besser/generate.ps1
 generated/
 generated-besser/
+legacy/postman/generated/
 out/
 besser/out/
 besser/.venv/
@@ -8,10 +9,11 @@ besser/.venv/
 # Tooling
 docs-export/
 docs/konsultacije/
+docs/_local/
 docs/*.pdf
-docs/DEFENSE.md
-docs/DEFENSE.sr.md
-docs/DEFENSE.hu.md
+!docs/AdminGen-en.pdf
+!docs/AdminGen-sr.pdf
+!docs/AdminGen-hu.pdf
 **/node_modules/
 **/target/
 **/.vite/

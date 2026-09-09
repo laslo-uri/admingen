@@ -41,21 +41,19 @@
 
 * { box-sizing: border-box; }
 
-html, body, #root { min-height: 100%; }
+html, body, #root { height: 100%; }
 html { overflow-x: hidden; }
 
 body {
   margin: 0;
   font-family: "Segoe UI", "Iosevka Aile", "IBM Plex Sans", sans-serif;
-  background:
-    radial-gradient(circle at top left, var(--bg-accent) 0, transparent 42%),
-    linear-gradient(180deg, var(--bg), var(--bg));
+  background: var(--bg);
   color: var(--ink);
 }
 
 .shell {
   --app-bar-h: 3.4rem;
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -75,8 +73,9 @@ body {
 }
 
 .app-bar .logo {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
@@ -121,10 +120,10 @@ body {
 .layout {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  min-height: 100vh;
+  flex: 1;
+  min-height: 0;
+  align-items: start;
 }
-
-.shell .layout { min-height: 0; flex: 1; }
 
 .menu-btn,
 .nav-backdrop,
@@ -137,8 +136,20 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  min-height: calc(100vh - var(--app-bar-h));
 }
 
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.brand .logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
 .brand strong { display: block; font-size: 1.2rem; }
 .brand span { color: var(--on-dark-muted); font-size: 0.82rem; }
 
@@ -161,10 +172,10 @@ body {
 
 .icon { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
 
-main { padding: 1.6rem 2rem 3rem; min-width: 0; }
+main { padding: 1rem 1.15rem 1.25rem; min-width: 0; }
 
-.page-header h1 { margin: 0 0 0.3rem; font-size: 1.75rem; letter-spacing: -0.02em; }
-.page-header p { margin: 0 0 1.2rem; color: var(--muted); }
+.page-header h1 { margin: 0 0 0.25rem; font-size: 1.55rem; letter-spacing: -0.02em; }
+.page-header p { margin: 0 0 0.85rem; color: var(--muted); }
 
 .toolbar, .table-wrap, .create {
   background: var(--panel);
@@ -185,7 +196,7 @@ main { padding: 1.6rem 2rem 3rem; min-width: 0; }
 .table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.85rem;
 }
 table { width: 100%; min-width: 36rem; border-collapse: collapse; }
 th, td { padding: 0.72rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; }
@@ -193,13 +204,18 @@ th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 tbody tr:hover { background: var(--accent-soft); }
 td.empty { color: var(--muted); text-align: center; padding: 1.4rem; }
 
-.create { padding: 1rem 1.15rem 1.3rem; }
+.create {
+  padding: 1rem 1.15rem 1.3rem;
+  width: fit-content;
+  max-width: 100%;
+}
 .create h2 { margin-top: 0; font-size: 1.05rem; }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 260px));
+  gap: 0.75rem;
+  max-width: 54rem;
 }
 
 .form-grid label input,
@@ -407,7 +423,7 @@ button.bar-control {
 
   .mobile-tabs .app-tab { width: 100%; }
 
-  main { padding: 1rem 0.9rem 2rem; }
+  main { padding: 1rem 0.9rem 1.15rem; }
   .page-header h1 { font-size: 1.4rem; }
 
   .toolbar { flex-wrap: wrap; }

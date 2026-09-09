@@ -1,8 +1,4 @@
-"""Showcase C - Event Ticketing, defined with the B-UML metamodel (BESSER).
-
-The domain of the original project proposal. It stays a case study: only the model is
-written, the application is generated.
-"""
+"""Event ticketing showcase as a B-UML DomainModel."""
 
 from besser.BUML.metamodel.structural import (
     BinaryAssociation,

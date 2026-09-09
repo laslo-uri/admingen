@@ -43,8 +43,11 @@ export default function App() {
       sidebar={(
         <>
           <div className="brand">
-            <strong>{{ model.title }}</strong>
-            <span>AdminGen</span>
+            <img className="logo" src="/favicon.svg" alt="" />
+            <div>
+              <strong>{{ model.title }}</strong>
+              <span>AdminGen</span>
+            </div>
           </div>
           <nav>
             {ENTITIES.map(e => (

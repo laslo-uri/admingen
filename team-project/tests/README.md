@@ -47,6 +47,15 @@
 .\tests\test-showcases.ps1
 ```
 
+# Demo window (checked BESSER models)
+
+`test-launcher-besser.ps1` generates only the slugs selected in the desktop window
+and checks that the other showcases are left untouched.
+
+```powershell
+.\tests\test-launcher-besser.ps1
+```
+
 Run from the AdminGen root (the folder with `generate.ps1`).
 
 The suite does not start the hub console (`generated/hub/`, `:5100`). After `.\generate.ps1`, use `.\run.ps1` for that demo. JDK/Maven come from `JAVA_HOME` / PATH (see `tools/admingen-env.ps1`).

@@ -1,0 +1,136 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AdminGen" Width="920" Height="620" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#121614" Foreground="#E8EFE9"
+        FontFamily="Segoe UI" FontSize="14">
+  <Window.Resources>
+    <Style TargetType="Button" x:Key="NavBtn">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#EDF6F2"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="10,10"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+    <Style TargetType="Button" x:Key="AccentBtn">
+      <Setter Property="Background" Value="#3DBA9A"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="16,10"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="Button" x:Key="BarBtn">
+      <Setter Property="Background" Value="#1A3330"/>
+      <Setter Property="Foreground" Value="#EDF6F2"/>
+      <Setter Property="BorderBrush" Value="#3A5550"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+  </Window.Resources>
+  <DockPanel>
+    <Border x:Name="TopBar" DockPanel.Dock="Top" Background="#0B1613" Padding="14,10">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Image x:Name="TopLogo" Width="36" Height="36" Margin="0,0,10,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="AdminGen" FontWeight="Bold" FontSize="16" Foreground="#EDF6F2" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="LangBtn" Style="{StaticResource BarBtn}" Margin="0,0,8,0" Content="Language  EN"/>
+          <Button x:Name="ThemeBtn" Style="{StaticResource BarBtn}" Content="Theme  Dark"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="20,0,20,16" Foreground="#9AA79E"
+               Text="MagicDraw = model. Eclipse = plugin. BESSER = generate." TextWrapping="Wrap"/>
+    <Border x:Name="SideBar" DockPanel.Dock="Left" Background="#12201C" Width="252" Padding="18,20,16,16">
+      <StackPanel>
+        <StackPanel Margin="0,0,0,18">
+          <Image x:Name="SideLogo" Width="48" Height="48" Margin="0,0,0,10" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="AdminGen" FontWeight="SemiBold" FontSize="18" Foreground="#EDF6F2"/>
+          <TextBlock x:Name="Subtitle" Text="MagicDraw · Eclipse · BESSER" Foreground="#8FB8AC" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Button x:Name="NavEclipse" Style="{StaticResource NavBtn}">
+          <StackPanel Orientation="Horizontal">
+            <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+              <Path Fill="#EDF6F2" Data="M11.109.024a15.58 15.58 0 00-.737.023C6.728.361 3.469 2.517 1.579 5.86A12.53 12.53 0 00.021 11.11c-.04.517-.02 1.745.035 2.208.306 2.682 1.353 5.06 3.07 6.965 1.962 2.173 4.586 3.467 7.437 3.663.42.032 1.043.04 1.02.012a2.404 2.404 0 00-.338-.074c-1.674-.33-3.388-1.13-4.777-2.232a12.344 12.344 0 01-2.45-2.636A12.387 12.387 0 011.884 12.5a12.413 12.413 0 01.56-4.274c.785-2.522 2.37-4.726 4.475-6.228A11.073 11.073 0 0111.156.122l.443-.098zm1.474.51C10.646.65 8.807 1.299 7.301 2.4 5.426 3.77 3.995 5.644 3.22 7.746c-.145.397-.282.82-.282.879 0 .012 3.828.024 10.31.024 8.463 0 10.315-.008 10.315-.036 0-.047-.153-.525-.283-.878-.153-.42-.576-1.31-.82-1.722-.4-.683-.91-1.373-1.474-1.992-1.65-1.82-3.593-2.934-5.82-3.334-.785-.141-1.8-.2-2.585-.153zM23.83 9.97c-.02 0-4.792 0-10.609.004l-10.573.008-.011.059c-.036.16-.134 1.081-.134 1.242 0 .028 1.785.032 10.746.032H24v-.075c0-.102-.07-.791-.106-1.054-.02-.16-.04-.216-.063-.216zm-10.573 2.635c-9.37-.004-10.73 0-10.742.035-.02.04.024.557.075.973.02.157.035.298.035.314 0 .027 2.137.035 10.624.035h10.624l.024-.188c.043-.326.102-.97.094-1.067l-.008-.094zm.003 2.718c-8.882 0-10.321.004-10.321.035 0 .02.054.208.12.42a11.122 11.122 0 002.072 3.741c.282.342.945 1.036 1.228 1.287 1.568 1.4 3.247 2.216 5.18 2.53.605.094.886.113 1.75.11.91 0 1.297-.032 2.023-.177 2.11-.416 3.914-1.451 5.53-3.17 1.267-1.348 2.106-2.76 2.628-4.41l.117-.366z"/>
+            </Viewbox>
+            <TextBlock x:Name="NavEclipseText" Text="Eclipse" VerticalAlignment="Center" Foreground="#EDF6F2"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="NavBesser" Style="{StaticResource NavBtn}">
+          <StackPanel Orientation="Horizontal">
+            <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+              <Canvas Width="24" Height="24">
+                <Path Stroke="#EDF6F2" StrokeThickness="1.7" Fill="Transparent" Data="M5.2,3.8 h12 a1.2,1.2 0 0 1 1.2,1.2 v8.4 a1.2,1.2 0 0 1 -1.2,1.2 h-12 a1.2,1.2 0 0 1 -1.2,-1.2 v-8.4 a1.2,1.2 0 0 1 1.2,-1.2 z"/>
+                <Path Stroke="#EDF6F2" StrokeThickness="1.7" Data="M5.2,7.2 h12"/>
+                <Path Stroke="#EDF6F2" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M16,14.6 v3.8 H8.2 v-2.4"/>
+                <Path Stroke="#EDF6F2" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M6.5,16.6 L8.2,14.5 9.9,16.6"/>
+              </Canvas>
+            </Viewbox>
+            <TextBlock x:Name="NavBesserText" Text="BESSER" VerticalAlignment="Center" Foreground="#EDF6F2"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="NavAbout" Style="{StaticResource NavBtn}">
+          <StackPanel Orientation="Horizontal">
+            <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+              <Canvas Width="24" Height="24">
+                <Path Stroke="#EDF6F2" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Data="M12,22 A10,10 0 1 0 12,2 A10,10 0 1 0 12,22"/>
+                <Path Stroke="#EDF6F2" StrokeThickness="1.8" StrokeStartLineCap="Round" Data="M12,8 h0.01"/>
+                <Path Stroke="#EDF6F2" StrokeThickness="1.8" StrokeStartLineCap="Round" Data="M11,12 h1 v8 h1"/>
+              </Canvas>
+            </Viewbox>
+            <TextBlock x:Name="NavAboutText" Text="About" VerticalAlignment="Center" Foreground="#EDF6F2"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+    <Border x:Name="MainArea" Background="#121614">
+      <ScrollViewer Padding="24,20,24,8" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <StackPanel x:Name="PageEclipse">
+            <TextBlock x:Name="EclipseTitle" Text="Eclipse" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock x:Name="EclipseLead" Text="MagicDraw is the model. Eclipse is the plugin source. Neither starts the APIs."
+                       Foreground="#9AA79E" Margin="0,4,0,16" TextWrapping="Wrap"/>
+            <Border x:Name="MagicDrawCard" Background="#1B211E" BorderBrush="#2C3833" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+              <StackPanel>
+                <TextBlock x:Name="MagicDrawBody" TextWrapping="Wrap" Margin="0,0,0,14"
+                           Text="Opens MagicDraw 17 with metamodel/Biblioteka.mdzip. Menu AdminGen is the plugin. Do not Run from here."/>
+                <Button x:Name="MagicDrawBtn" Style="{StaticResource AccentBtn}" HorizontalAlignment="Left" Content="Open MagicDraw"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="EclipseCard" Background="#1B211E" BorderBrush="#2C3833" BorderThickness="1" CornerRadius="12" Padding="16">
+              <StackPanel>
+                <TextBlock x:Name="EclipseBody" TextWrapping="Wrap" Margin="0,0,0,14"
+                           Text="Opens MainMenuConfigurator, AdminGenGenerateAction, Book, LoanService, and student_office.py."/>
+                <Button x:Name="EclipseBtn" Style="{StaticResource AccentBtn}" HorizontalAlignment="Left" Content="Open Eclipse"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel x:Name="PageBesser" Visibility="Collapsed">
+            <TextBlock x:Name="BesserTitle" Text="BESSER" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock x:Name="BesserLead" Text="Check the models you want. Generate writes the app, then starts Spring Boot and the React UI."
+                       Foreground="#9AA79E" Margin="0,4,0,16" TextWrapping="Wrap"/>
+            <CheckBox x:Name="ChkLibrary" Content="Library    :8080" Foreground="#E8EFE9" Margin="0,0,0,10"/>
+            <CheckBox x:Name="ChkOffice" Content="Student office    :8081" IsChecked="True" Foreground="#E8EFE9" Margin="0,0,0,10"/>
+            <CheckBox x:Name="ChkEvents" Content="Event ticketing    :8082" Foreground="#E8EFE9" Margin="0,0,0,16"/>
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="BesserBtn" Style="{StaticResource AccentBtn}" HorizontalAlignment="Left" Content="Generate" Margin="0,0,10,0"/>
+              <Button x:Name="UiBtn" Style="{StaticResource BarBtn}" HorizontalAlignment="Left" Content="Open React UI"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+            <TextBlock x:Name="AboutTitle" Text="About" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock x:Name="AboutLead" Text="Generator, not a library app." Foreground="#9AA79E" Margin="0,4,0,16"/>
+            <Border x:Name="AboutCard" Background="#1B211E" BorderBrush="#2C3833" BorderThickness="1" CornerRadius="12" Padding="16">
+              <TextBlock x:Name="AboutBody" TextWrapping="Wrap" LineHeight="22"
+                         Text="AdminGen generates Spring Boot, React, and SQL from a model. One hand-written hook per showcase.&#10;&#10;Eclipse: MagicDraw (UML) and plugin source.&#10;BESSER: generate the checked models, then start Spring Boot and Vite.&#10;&#10;Hub (after run.ps1):  http://127.0.0.1:5100/&#10;Library :8080   Student office :8081   Event ticketing :8082"/>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>

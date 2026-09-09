@@ -1,395 +1,462 @@
-# AdminGen demo window. Eclipse | BESSER (Warp) | About
-# Start: tools\launcher\AdminGen.bat  or  .\AdminGen.bat from team-project
+﻿# AdminGen desktop window (WPF). No browser, no localhost URL.
 
 if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
-    $relaunch = @(
+    $re = @(
         '-NoProfile', '-STA', '-WindowStyle', 'Hidden',
-        '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath
+        '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`""
     )
-    Start-Process -FilePath 'powershell.exe' -ArgumentList $relaunch
+    Start-Process -FilePath 'powershell.exe' -ArgumentList $re
     return
 }
 
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName System.Drawing
-[System.Windows.Forms.Application]::EnableVisualStyles()
+Add-Type -AssemblyName PresentationFramework
+Add-Type -AssemblyName PresentationCore
+Add-Type -AssemblyName WindowsBase
 
 $LauncherDir = $PSScriptRoot
 $Root = (Resolve-Path (Join-Path $LauncherDir '..\..')).Path
 $BesserDir = Join-Path $Root 'besser'
 $WarpDir = Join-Path $Root 'tools\warp'
-$LocalDir = Join-Path $env:LOCALAPPDATA 'AdminGen'
-$Workspace = Join-Path $LocalDir 'eclipse-workspace'
-$PostmanDir = Join-Path $LocalDir 'postman'
-
-$Models = @(
-    @{ Name = 'Library';          Slug = 'library';         Port = 8080; Default = $false }
-    @{ Name = 'Student office';   Slug = 'student-office';  Port = 8081; Default = $true }
-    @{ Name = 'Event ticketing';  Slug = 'event-ticketing'; Port = 8082; Default = $false }
-)
-
-function Find-Eclipse {
-    foreach ($p in @(
-        "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\EclipseFoundation.Eclipse.Java_Microsoft.Winget.Source_8wekyb3d8bbwe\eclipse\eclipse.exe"
-        "$env:USERPROFILE\eclipse\java-latest\eclipse\eclipse.exe"
-        'C:\eclipse\eclipse.exe'
-    )) {
-        if (Test-Path $p) { return $p }
-    }
-    $cmd = Get-Command eclipse -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    return $null
+$Ports = @{
+    'library'         = 8080
+    'student-office'  = 8081
+    'event-ticketing' = 8082
+}
+$VitePorts = @{
+    'library'         = 5173
+    'student-office'  = 5174
+    'event-ticketing' = 5175
 }
 
-function Find-Postman {
-    foreach ($p in @(
-        "$env:LOCALAPPDATA\Postman\Postman.exe"
-        "$env:ProgramFiles\Postman\Postman.exe"
-    )) {
-        if (Test-Path $p) { return $p }
+$script:Busy = $false
+$script:GenProc = $null
+$script:GenSlugs = @()
+$script:PendingUi = $false
+$script:UiSlugs = @()
+$script:UiUntil = $null
+$script:UiOpenedFor = ''
+$script:Locale = 'en'
+$script:Theme = 'dark'
+$script:Page = 'eclipse'
+
+$T = @{
+    en = @{
+        lang = 'Language  EN'; themeDark = 'Theme  Dark'; themeLight = 'Theme  Light'
+        subtitle = 'MagicDraw · Eclipse · BESSER'
+        navEclipse = 'Eclipse'; navBesser = 'BESSER'; navAbout = 'About'
+        eclipseTitle = 'Eclipse'
+        eclipseLead = 'MagicDraw is the model. Eclipse is the plugin source. Neither starts the APIs.'
+        magicDrawBody = 'Opens MagicDraw 17 with metamodel/Biblioteka.mdzip. Menu AdminGen is the plugin. Do not Run from here.'
+        openMagicDraw = 'Open MagicDraw'
+        eclipseBody = 'Opens MainMenuConfigurator, AdminGenGenerateAction, Book, LoanService, and student_office.py.'
+        openEclipse = 'Open Eclipse'
+        besserTitle = 'BESSER'
+        besserLead = 'Check the models you want. Generate writes the app, then starts Spring Boot and the React UI.'
+        library = 'Library    :8080'
+        office = 'Student office    :8081'
+        events = 'Event ticketing    :8082'
+        runBesser = 'Generate'
+        openUi = 'Open React UI'
+        aboutTitle = 'About'; aboutLead = 'Generator, not a library app.'
+        aboutBody = "AdminGen generates Spring Boot, React, and SQL from a model. One hand-written hook per showcase.`n`nEclipse: MagicDraw (UML) and plugin source.`nBESSER: generate the checked models, then start Spring Boot and Vite.`n`nHub (after run.ps1):  http://127.0.0.1:5100/`nLibrary :8080   Student office :8081   Event ticketing :8082"
+        idle = 'MagicDraw = model. Eclipse = plugin code. BESSER = generate checked models.'
+        needModel = 'Check at least one model.'
+        opening = 'Opening...'
+        generating = 'Generating {0} ...'
+        done = 'Generated {0}. Starting Spring Boot + React...'
+        failed = 'Generate failed (exit {0}). Check the PowerShell window.'
+        startingUi = 'Starting Spring Boot + React for {0}. Browser opens when ready.'
+        uiOpened = 'Opened {0}'
+        uiTimeout = 'Still starting {0}. Wait, then Open React UI again.'
+        uiNeedGenerate = 'Generate first, or the BESSER output is missing.'
+        eclipseOk = 'Eclipse started.'
+        magicDrawOk = 'MagicDraw started with Biblioteka.mdzip.'
+        magicDrawMissing = 'MagicDraw was not found (C:\MagicDraw1703).'
+        magicDrawNoModel = 'Biblioteka.mdzip missing. In MagicDraw: File New Project, then AdminGen Create Demo Biblioteka Model.'
+        uiNeedModel = 'Check at least one model, then Open React UI.'
     }
-    return $null
+    sr = @{
+        lang = 'Jezik  SR'; themeDark = 'Tema  Tamna'; themeLight = 'Tema  Svetla'
+        subtitle = 'MagicDraw · Eclipse · BESSER'
+        navEclipse = 'Eclipse'; navBesser = 'BESSER'; navAbout = 'O programu'
+        eclipseTitle = 'Eclipse'
+        eclipseLead = 'MagicDraw je model. Eclipse je izvor plugina. Nijedno ne pali API.'
+        magicDrawBody = 'Otvara MagicDraw 17 sa metamodel/Biblioteka.mdzip. Meni AdminGen je plugin. Ovde se nista ne pokrece.'
+        openMagicDraw = 'Otvori MagicDraw'
+        eclipseBody = 'Otvara MainMenuConfigurator, AdminGenGenerateAction, Book, LoanService i student_office.py.'
+        openEclipse = 'Otvori Eclipse'
+        besserTitle = 'BESSER'
+        besserLead = 'Označi modele. Generate pise aplikaciju, pa pali Spring Boot i React UI.'
+        library = 'Biblioteka    :8080'
+        office = 'Studentska sluzba    :8081'
+        events = 'Dogadjaji    :8082'
+        runBesser = 'Generisi'
+        openUi = 'Otvori React UI'
+        aboutTitle = 'O programu'; aboutLead = 'Generator, ne biblioteka.'
+        aboutBody = "AdminGen iz modela pravi Spring Boot, React i SQL. Jedna rucna funkcija po studiji slucaja.`n`nEclipse: MagicDraw (UML) i izvor plugina.`nBESSER: generate oznacenih modela, pa Spring Boot i Vite.`n`nHub (posle run.ps1):  http://127.0.0.1:5100/`nBiblioteka :8080   Sluzba :8081   Dogadjaji :8082"
+        idle = 'MagicDraw = model. Eclipse = kod plugina. BESSER = generate oznacenih modela.'
+        needModel = 'Oznaci barem jedan model.'
+        opening = 'Otvaram...'
+        generating = 'Generisanje {0} ...'
+        done = 'Generisano {0}. Palim Spring Boot + React...'
+        failed = 'Generate pao (exit {0}). Pogledaj PowerShell prozor.'
+        startingUi = 'Palim Spring Boot + React za {0}. Browser se otvara kad bude spreman.'
+        uiOpened = 'Otvoreno {0}'
+        uiTimeout = 'Jos se digne {0}. Sacekaj, pa opet Open React UI.'
+        uiNeedGenerate = 'Prvo Generate, ili nema BESSER izlaza.'
+        eclipseOk = 'Eclipse je pokrenut.'
+        magicDrawOk = 'MagicDraw je otvorio Biblioteka.mdzip.'
+        magicDrawMissing = 'MagicDraw nije nadjen (C:\MagicDraw1703).'
+        magicDrawNoModel = 'Nema Biblioteka.mdzip. U MagicDraw: File New Project, pa AdminGen Create Demo Biblioteka Model.'
+        uiNeedModel = 'Oznaci barem jedan model, pa Otvori React UI.'
+    }
 }
+
+function L([string]$Key) { return $T[$script:Locale][$Key] }
 
 function Find-Warp {
     $p = "$env:LOCALAPPDATA\Programs\Warp\Warp.exe"
     if (Test-Path $p) { return $p }
-    $cmd = Get-Command warp -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
     return $null
 }
 
 function Write-DesktopShortcut {
     $desktop = [Environment]::GetFolderPath('Desktop')
-    $lnk = Join-Path $desktop 'AdminGen.lnk'
     $wsh = New-Object -ComObject WScript.Shell
-    $sc = $wsh.CreateShortcut($lnk)
+    $sc = $wsh.CreateShortcut((Join-Path $desktop 'AdminGen.lnk'))
     $sc.TargetPath = Join-Path $LauncherDir 'AdminGen.bat'
     $sc.WorkingDirectory = $Root
-    $sc.Description = 'AdminGen demo'
+    $sc.Description = 'AdminGen'
+    $ico = Join-Path $LauncherDir 'AdminGen-app.ico'
+    if (-not (Test-Path $ico)) { $ico = Join-Path $LauncherDir 'AdminGen.ico' }
+    if (Test-Path $ico) { $sc.IconLocation = "$ico,0" }
     $sc.Save()
-}
-
-function Set-Busy([bool]$Busy) {
-    $btnEclipse.Enabled = -not $Busy
-    $btnBesser.Enabled = -not $Busy
-    $btnAbout.Enabled = -not $Busy
-    foreach ($box in $checkboxes) { $box.Enabled = -not $Busy }
-    $form.UseWaitCursor = $Busy
-    [System.Windows.Forms.Application]::DoEvents()
-}
-
-function Set-Status([string]$Text) {
-    $lblStatus.Text = $Text
-    [System.Windows.Forms.Application]::DoEvents()
-}
-
-function Get-CheckedSlugs {
-    $picked = @()
-    foreach ($box in $checkboxes) {
-        if ($box.Checked) { $picked += [string]$box.Tag }
-    }
-    return $picked
-}
-
-function Open-EclipsePart {
-    $eclipse = Find-Eclipse
-    if (-not $eclipse) {
-        [void][System.Windows.Forms.MessageBox]::Show(
-            'Eclipse was not found.',
-            'AdminGen',
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Warning
-        )
-        return
-    }
-
-    New-Item -ItemType Directory -Force -Path $Workspace | Out-Null
-    $files = @(
-        (Join-Path $Root 'plugin\src\admingen\md\MainMenuConfigurator.java')
-        (Join-Path $Root 'plugin\src\admingen\md\AdminGenGenerateAction.java')
-        (Join-Path $Root 'generated\library\backend\src\main\java\com\ftn\library\model\Book.java')
-        (Join-Path $Root 'generated\library\backend\src\main\java\com\ftn\library\controller\BookController.java')
-        (Join-Path $Root 'generated\library\backend\src\main\java\com\ftn\library\service\generated\AbstractLoanService.java')
-        (Join-Path $Root 'generated\library\backend\src\main\java\com\ftn\library\service\LoanService.java')
-        (Join-Path $Root 'besser\models\student_office.py')
-    ) | Where-Object { Test-Path $_ }
-
-    $argList = New-Object System.Collections.Generic.List[string]
-    [void]$argList.Add('-data')
-    [void]$argList.Add($Workspace)
-    foreach ($f in $files) { [void]$argList.Add($f) }
-
-    Set-Status 'Opening Eclipse...'
-    Start-Process -FilePath $eclipse -ArgumentList $argList.ToArray()
-    Set-Status 'Eclipse started. Plugin + Library Java + student_office.py'
-}
-
-function Copy-PostmanFor([string[]]$Slugs) {
-    New-Item -ItemType Directory -Force -Path $PostmanDir | Out-Null
-    $opened = New-Object System.Collections.Generic.List[string]
-    foreach ($slug in $Slugs) {
-        $candidates = @(
-            (Join-Path $Root "generated-besser\$slug\postman\$slug.postman_collection.json")
-            (Join-Path $Root "generated\$slug\postman\$slug.postman_collection.json")
-        )
-        foreach ($src in $candidates) {
-            if (-not (Test-Path $src)) { continue }
-            $dest = Join-Path $PostmanDir ("{0}.postman_collection.json" -f $slug)
-            Copy-Item $src $dest -Force
-            [void]$opened.Add($dest)
-            break
-        }
-    }
-    return $opened
-}
-
-function Open-PostmanFiles([string[]]$Files) {
-    if ($Files.Count -eq 0) { return }
-    $postman = Find-Postman
-    if (-not $postman) {
-        Start-Process explorer.exe $PostmanDir
-        [void][System.Windows.Forms.MessageBox]::Show(
-            "Postman was not found. Collections are in:`n$PostmanDir",
-            'AdminGen',
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Information
-        )
-        return
-    }
-    foreach ($f in $Files) {
-        Start-Process -FilePath $postman -ArgumentList @($f)
-        Start-Sleep -Milliseconds 500
-    }
 }
 
 function Write-WarpLaunch([string[]]$Slugs) {
     $rootUnix = $Root.Replace('\', '/')
     $gen = (Join-Path $WarpDir 'generate-besser.ps1').Replace('\', '/')
-    $slugArgs = ($Slugs | ForEach-Object { $_ }) -join ' '
+    $slugArgs = $Slugs -join ' '
     $yaml = @"
 ---
 name: AdminGen
-active_window_index: 0
 windows:
-  - active_tab_index: 0
-    tabs:
+  - tabs:
       - title: BESSER
-        color: cyan
         layout:
           cwd: $rootUnix/besser
-          is_focused: true
           commands:
             - exec: powershell -NoProfile -ExecutionPolicy Bypass -File "$gen" $slugArgs
 "@
-    $dirs = @(
+    foreach ($d in @(
         (Join-Path $env:APPDATA 'warp\Warp\data\launch_configurations')
         (Join-Path $env:USERPROFILE '.warp\launch_configurations')
-    )
-    foreach ($d in $dirs) {
+    )) {
         New-Item -ItemType Directory -Force -Path $d | Out-Null
-        Set-Content -Path (Join-Path $d 'admingen.yaml') -Value $yaml -Encoding UTF8
+        Set-Content (Join-Path $d 'admingen.yaml') $yaml -Encoding UTF8
     }
 }
 
-function Invoke-GenerateHere([string[]]$Slugs) {
-    $script = Join-Path $WarpDir 'generate-besser.ps1'
-    $argList = @(
-        '-NoProfile', '-ExecutionPolicy', 'Bypass',
-        '-File', $script
-    ) + $Slugs
-    $p = Start-Process -FilePath 'powershell.exe' -WorkingDirectory $BesserDir `
-        -ArgumentList $argList -PassThru -Wait
-    return $p.ExitCode
+function Get-CheckedSlugs {
+    $slugs = @()
+    if ($script:ChkLibrary.IsChecked) { $slugs += 'library' }
+    if ($script:ChkOffice.IsChecked) { $slugs += 'student-office' }
+    if ($script:ChkEvents.IsChecked) { $slugs += 'event-ticketing' }
+    return $slugs
 }
 
-function Wait-BesserDone([datetime]$Since, [int]$Seconds) {
-    $stamp = Join-Path $Root 'generated-besser\.last-ok'
-    $until = (Get-Date).AddSeconds($Seconds)
-    while ((Get-Date) -lt $until) {
-        if (Test-Path $stamp) {
-            $t = (Get-Item $stamp).LastWriteTime
-            if ($t -gt $Since.AddSeconds(-2)) { return $true }
-        }
-        Start-Sleep -Milliseconds 400
-        [System.Windows.Forms.Application]::DoEvents()
+function Set-BusyUi([bool]$On) {
+    $script:Busy = $On
+    $script:MagicDrawBtn.IsEnabled = -not $On
+    $script:EclipseBtn.IsEnabled = -not $On
+    $script:BesserBtn.IsEnabled = -not $On
+    $script:UiBtn.IsEnabled = -not $On
+    $script:ChkLibrary.IsEnabled = -not $On
+    $script:ChkOffice.IsEnabled = -not $On
+    $script:ChkEvents.IsEnabled = -not $On
+}
+
+function Tick-Generate {
+    if (-not $script:GenProc) { return }
+    try { if (-not $script:GenProc.HasExited) { return } } catch { return }
+    $code = $script:GenProc.ExitCode
+    $slugs = @($script:GenSlugs)
+    $script:GenProc = $null
+    Set-BusyUi $false
+    if ($code -eq 0) {
+        $bits = foreach ($s in $slugs) { ':' + $Ports[$s] }
+        $script:StatusText.Text = (L 'done') -f ($bits -join '  ')
+        $script:StatusText.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb(0x3D, 0xBA, 0x9A))
+        Start-BesserRuntime $slugs
+    } else {
+        $script:StatusText.Text = (L 'failed') -f $code
+        $script:StatusText.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb(0xF0, 0xA0, 0xA0))
     }
-    return $false
 }
 
-function Start-BesserPart {
-    $slugs = @(Get-CheckedSlugs)
-    if ($slugs.Count -lt 1) {
-        [void][System.Windows.Forms.MessageBox]::Show(
-            'Check at least one model.',
-            'AdminGen',
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Information
-        )
+function Open-Eclipse {
+    Start-Process -FilePath (Join-Path $LauncherDir 'open-eclipse.bat') -WorkingDirectory $LauncherDir
+    $script:StatusText.Text = L 'eclipseOk'
+}
+
+function Open-MagicDraw {
+    $md = @(
+        'C:\MagicDraw1703\bin\mduml.exe'
+        'C:\MagicDraw UML\bin\mduml.exe'
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $md) {
+        $script:StatusText.Text = L 'magicDrawMissing'
         return
     }
-
-    Set-Busy $true
-    try {
-        $started = Get-Date
-        $warp = Find-Warp
-        if ($warp) {
-            Write-WarpLaunch $slugs
-            Set-Status ('Warp: generating {0} ...' -f ($slugs -join ', '))
-            Start-Process -FilePath $warp
-            Start-Sleep -Seconds 2
-            Start-Process 'warp://launch/admingen'
-            $ok = Wait-BesserDone $started (180 * $slugs.Count)
-            if (-not $ok) {
-                Set-Status 'Warp generate timed out. Check the Warp tab.'
-                [void][System.Windows.Forms.MessageBox]::Show(
-                    'generate-besser.ps1 did not finish in time. Look at the Warp BESSER tab.',
-                    'AdminGen',
-                    [System.Windows.Forms.MessageBoxButtons]::OK,
-                    [System.Windows.Forms.MessageBoxIcon]::Warning
-                )
-                return
-            }
-        } else {
-            Set-Status ('Generating {0} (no Warp, PowerShell window) ...' -f ($slugs -join ', '))
-            $code = Invoke-GenerateHere $slugs
-            if ($code -ne 0) {
-                Set-Status 'Generate failed.'
-                [void][System.Windows.Forms.MessageBox]::Show(
-                    ("generate-besser.ps1 exited with {0}." -f $code),
-                    'AdminGen',
-                    [System.Windows.Forms.MessageBoxButtons]::OK,
-                    [System.Windows.Forms.MessageBoxIcon]::Error
-                )
-                return
-            }
-        }
-
-        Set-Status 'Opening Postman...'
-        $files = Copy-PostmanFor $slugs
-        Open-PostmanFiles $files
-        Set-Status ('Done. APIs: {0}' -f (
-            ($Models | Where-Object { $slugs -contains $_.Slug } | ForEach-Object { ":$($_.Port)" }) -join '  '
-        ))
+    $model = Join-Path $Root 'metamodel\Biblioteka.mdzip'
+    if (-not (Test-Path $model)) {
+        Start-Process -FilePath $md
+        $script:StatusText.Text = L 'magicDrawNoModel'
+        return
     }
-    finally {
-        Set-Busy $false
+    Start-Process -FilePath $md -ArgumentList @("`"$model`"")
+    $script:StatusText.Text = L 'magicDrawOk'
+}
+
+function Test-Listen([int]$Port) {
+    return [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+}
+
+function Start-BesserRuntime([string[]]$Slugs) {
+    foreach ($slug in $Slugs) {
+        $pom = Join-Path $Root "generated-besser\$slug\backend\pom.xml"
+        if (-not (Test-Path $pom)) {
+            $script:StatusText.Text = L 'uiNeedGenerate'
+            return
+        }
+    }
+    $runner = Join-Path $Root 'run-besser.ps1'
+    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$runner`"") + $Slugs
+    Start-Process -FilePath 'powershell.exe' -WorkingDirectory $Root -WindowStyle Minimized -ArgumentList $argList
+    $script:PendingUi = $true
+    $script:UiSlugs = @($Slugs)
+    $script:UiUntil = (Get-Date).AddSeconds(120)
+    $script:UiOpenedFor = ''
+    $script:StatusText.Text = (L 'startingUi') -f ($Slugs -join ', ')
+}
+
+function Open-GeneratedUi {
+    $slugs = Get-CheckedSlugs
+    if ($slugs.Count -lt 1) {
+        $script:StatusText.Text = L 'uiNeedModel'
+        return
+    }
+    $ready = @()
+    foreach ($s in $slugs) {
+        if (Test-Listen $VitePorts[$s]) { $ready += $s }
+    }
+    if ($ready.Count -eq $slugs.Count) {
+        foreach ($s in $slugs) {
+            Start-Process ('http://127.0.0.1:{0}/' -f $VitePorts[$s])
+        }
+        $script:StatusText.Text = (L 'uiOpened') -f (($slugs | ForEach-Object { ':{0}' -f $VitePorts[$_] }) -join '  ')
+        return
+    }
+    Start-BesserRuntime $slugs
+}
+
+function Tick-UiReady {
+    if (-not $script:PendingUi) { return }
+    $slugs = @($script:UiSlugs)
+    $up = @()
+    foreach ($s in $slugs) {
+        if (Test-Listen $VitePorts[$s]) { $up += $s }
+    }
+    if ($up.Count -eq $slugs.Count) {
+        $key = ($slugs -join ',')
+        if ($script:UiOpenedFor -ne $key) {
+            foreach ($s in $slugs) {
+                Start-Process ('http://127.0.0.1:{0}/' -f $VitePorts[$s])
+            }
+            $script:UiOpenedFor = $key
+        }
+        $script:PendingUi = $false
+        $script:StatusText.Text = (L 'uiOpened') -f (($slugs | ForEach-Object { ':{0}' -f $VitePorts[$_] }) -join '  ')
+        $script:StatusText.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb(0x3D, 0xBA, 0x9A))
+        return
+    }
+    if ($script:UiUntil -and ((Get-Date) -gt $script:UiUntil)) {
+        $script:PendingUi = $false
+        $script:StatusText.Text = (L 'uiTimeout') -f ($slugs -join ', ')
     }
 }
 
-function Show-About {
-    $about = New-Object System.Windows.Forms.Form
-    $about.Text = 'About'
-    $about.StartPosition = 'CenterParent'
-    $about.FormBorderStyle = 'FixedDialog'
-    $about.MaximizeBox = $false
-    $about.MinimizeBox = $false
-    $about.ClientSize = New-Object System.Drawing.Size(460, 380)
-    $about.Font = New-Object System.Drawing.Font('Segoe UI', 9)
+function Start-Besser([string[]]$Slugs) {
+    if ($script:Busy) { return }
+    Set-BusyUi $true
+    $script:StatusText.Text = (L 'generating') -f ($Slugs -join ', ')
+    $script:GenSlugs = $Slugs
+    $warp = Find-Warp
+    if ($warp) {
+        Write-WarpLaunch $Slugs
+        Start-Process -FilePath $warp
+        Start-Sleep -Milliseconds 300
+        Start-Process 'warp://launch/admingen'
+    }
+    $scriptFile = Join-Path $WarpDir 'generate-besser.ps1'
+    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$scriptFile`"") + $Slugs
+    $script:GenProc = Start-Process -FilePath 'powershell.exe' -WorkingDirectory $BesserDir `
+        -ArgumentList $argList -PassThru
+}
 
-    $box = New-Object System.Windows.Forms.TextBox
-    $box.Multiline = $true
-    $box.ReadOnly = $true
-    $box.ScrollBars = 'Vertical'
-    $box.BorderStyle = 'None'
-    $box.BackColor = $about.BackColor
-    $box.Location = New-Object System.Drawing.Point(16, 14)
-    $box.Size = New-Object System.Drawing.Size(428, 312)
-    $box.Text = @"
-AdminGen generates a Spring Boot admin app from a model (plus React and SQL). One hand-written function per showcase.
+function HexBrush([string]$Hex) {
+    return [Windows.Media.BrushConverter]::new().ConvertFromString($Hex)
+}
 
-This window starts the two halves of the demo.
+function Show-Page([string]$Name) {
+    $script:Page = $Name
+    $script:PageEclipse.Visibility = 'Collapsed'
+    $script:PageBesser.Visibility = 'Collapsed'
+    $script:PageAbout.Visibility = 'Collapsed'
+    switch ($Name) {
+        'eclipse' { $script:PageEclipse.Visibility = 'Visible' }
+        'besser'  { $script:PageBesser.Visibility = 'Visible' }
+        'about'   { $script:PageAbout.Visibility = 'Visible' }
+    }
+    $on = HexBrush '#1A3330'
+    $off = [Windows.Media.Brushes]::Transparent
+    $script:NavEclipse.Background = $(if ($Name -eq 'eclipse') { $on } else { $off })
+    $script:NavBesser.Background = $(if ($Name -eq 'besser') { $on } else { $off })
+    $script:NavAbout.Background = $(if ($Name -eq 'about') { $on } else { $off })
+}
 
-Eclipse
-Opens the MagicDraw plugin and the generated Library classes. Lab path: menu, Generate, Generation Gap. Eclipse does not start the APIs.
+function Apply-Lang {
+    $script:LangBtn.Content = L 'lang'
+    $script:ThemeBtn.Content = if ($script:Theme -eq 'dark') { L 'themeDark' } else { L 'themeLight' }
+    $script:Subtitle.Text = L 'subtitle'
+    $script:NavEclipseText.Text = L 'navEclipse'
+    $script:NavBesserText.Text = L 'navBesser'
+    $script:NavAboutText.Text = L 'navAbout'
+    $script:EclipseTitle.Text = L 'eclipseTitle'
+    $script:EclipseLead.Text = L 'eclipseLead'
+    $script:MagicDrawBody.Text = L 'magicDrawBody'
+    $script:MagicDrawBtn.Content = L 'openMagicDraw'
+    $script:EclipseBody.Text = L 'eclipseBody'
+    $script:EclipseBtn.Content = L 'openEclipse'
+    $script:BesserTitle.Text = L 'besserTitle'
+    $script:BesserLead.Text = L 'besserLead'
+    $script:ChkLibrary.Content = L 'library'
+    $script:ChkOffice.Content = L 'office'
+    $script:ChkEvents.Content = L 'events'
+    $script:BesserBtn.Content = L 'runBesser'
+    $script:UiBtn.Content = L 'openUi'
+    $script:AboutTitle.Text = L 'aboutTitle'
+    $script:AboutLead.Text = L 'aboutLead'
+    $script:AboutBody.Text = L 'aboutBody'
+    if (-not $script:Busy) {
+        $script:StatusText.Text = L 'idle'
+        $script:StatusText.Foreground = HexBrush $(if ($script:Theme -eq 'dark') { '#9AA79E' } else { '#6B6458' })
+    }
+}
 
-BESSER
-Check 1 to 3 models, then press the button. Warp runs besser\generate.ps1 for those models (PowerShell if Warp is missing). Postman opens the matching collection.
-
-Library           http://127.0.0.1:8080
-Student office    http://127.0.0.1:8081
-Event ticketing   http://127.0.0.1:8082
-Hub               http://127.0.0.1:5100
-
-If the ports are down:  .\run.ps1  from team-project.
-"@
-
-    $close = New-Object System.Windows.Forms.Button
-    $close.Text = 'Close'
-    $close.Location = New-Object System.Drawing.Point(349, 338)
-    $close.Size = New-Object System.Drawing.Size(95, 28)
-    $close.DialogResult = [System.Windows.Forms.DialogResult]::OK
-    $about.AcceptButton = $close
-    $about.CancelButton = $close
-
-    $about.Controls.Add($box)
-    $about.Controls.Add($close)
-    [void]$about.ShowDialog($form)
+function Apply-Theme {
+    if ($script:Theme -eq 'dark') {
+        $bg = '#121614'; $fg = '#E8EFE9'; $muted = '#9AA79E'
+        $bar = '#0B1613'; $side = '#12201C'; $panel = '#1B211E'; $line = '#2C3833'
+    } else {
+        $bg = '#F4EFE6'; $fg = '#1C1914'; $muted = '#6B6458'
+        $bar = '#0F2A24'; $side = '#17352E'; $panel = '#FFFDF8'; $line = '#DDD4C4'
+    }
+    $win.Background = HexBrush $bg
+    $win.Foreground = HexBrush $fg
+    $script:MainArea.Background = HexBrush $bg
+    $script:TopBar.Background = HexBrush $bar
+    $script:SideBar.Background = HexBrush $side
+    $script:EclipseCard.Background = HexBrush $panel
+    $script:EclipseCard.BorderBrush = HexBrush $line
+    $script:MagicDrawCard.Background = HexBrush $panel
+    $script:MagicDrawCard.BorderBrush = HexBrush $line
+    $script:AboutCard.Background = HexBrush $panel
+    $script:AboutCard.BorderBrush = HexBrush $line
+    $script:EclipseTitle.Foreground = HexBrush $fg
+    $script:EclipseBody.Foreground = HexBrush $fg
+    $script:MagicDrawBody.Foreground = HexBrush $fg
+    $script:BesserTitle.Foreground = HexBrush $fg
+    $script:AboutTitle.Foreground = HexBrush $fg
+    $script:AboutBody.Foreground = HexBrush $fg
+    $script:EclipseLead.Foreground = HexBrush $muted
+    $script:BesserLead.Foreground = HexBrush $muted
+    $script:AboutLead.Foreground = HexBrush $muted
+    $script:StatusText.Foreground = HexBrush $muted
+    $script:ChkLibrary.Foreground = HexBrush $fg
+    $script:ChkOffice.Foreground = HexBrush $fg
+    $script:ChkEvents.Foreground = HexBrush $fg
 }
 
 Write-DesktopShortcut
 
-$form = New-Object System.Windows.Forms.Form
-$form.Text = 'AdminGen'
-$form.StartPosition = 'CenterScreen'
-$form.FormBorderStyle = 'FixedSingle'
-$form.MaximizeBox = $false
-$form.ClientSize = New-Object System.Drawing.Size(400, 394)
-$form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
-
-$lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = 'AdminGen'
-$lblTitle.Location = New-Object System.Drawing.Point(16, 12)
-$lblTitle.Size = New-Object System.Drawing.Size(368, 22)
-$lblTitle.Font = New-Object System.Drawing.Font('Segoe UI', 12, [System.Drawing.FontStyle]::Bold)
-
-$btnEclipse = New-Object System.Windows.Forms.Button
-$btnEclipse.Text = 'Eclipse'
-$btnEclipse.Location = New-Object System.Drawing.Point(16, 44)
-$btnEclipse.Size = New-Object System.Drawing.Size(368, 36)
-$btnEclipse.Add_Click({ Open-EclipsePart })
-
-$grp = New-Object System.Windows.Forms.GroupBox
-$grp.Text = 'BESSER models (at least one)'
-$grp.Location = New-Object System.Drawing.Point(16, 92)
-$grp.Size = New-Object System.Drawing.Size(368, 126)
-
-$checkboxes = @()
-$y = 24
-foreach ($m in $Models) {
-    $cb = New-Object System.Windows.Forms.CheckBox
-    $cb.Text = '{0}    :{1}' -f $m.Name, $m.Port
-    $cb.Tag = $m.Slug
-    $cb.Checked = [bool]$m.Default
-    $cb.Location = New-Object System.Drawing.Point(16, $y)
-    $cb.Size = New-Object System.Drawing.Size(330, 24)
-    $grp.Controls.Add($cb)
-    $checkboxes += $cb
-    $y += 28
+$xamlPath = Join-Path $LauncherDir 'AdminGen.xaml'
+$xaml = [IO.File]::ReadAllText($xamlPath)
+$win = [Windows.Markup.XamlReader]::Parse($xaml)
+$iconPng = Join-Path $LauncherDir 'AdminGen-icon.png'
+if (Test-Path $iconPng) {
+    $bi = New-Object Windows.Media.Imaging.BitmapImage
+    $bi.BeginInit()
+    $bi.CacheOption = [Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+    $bi.UriSource = [Uri]::new($iconPng)
+    $bi.EndInit()
+    $bi.Freeze()
+    $win.Icon = $bi
+}
+foreach ($n in @(
+    'TopBar','SideBar','MainArea','TopLogo','SideLogo','LangBtn','ThemeBtn','Subtitle',
+    'NavEclipse','NavBesser','NavAbout','NavEclipseText','NavBesserText','NavAboutText',
+    'PageEclipse','PageBesser','PageAbout','StatusText',
+    'EclipseTitle','EclipseLead','EclipseBody','EclipseBtn','EclipseCard',
+    'MagicDrawBody','MagicDrawBtn','MagicDrawCard',
+    'BesserTitle','BesserLead','ChkLibrary','ChkOffice','ChkEvents','BesserBtn','UiBtn',
+    'AboutTitle','AboutLead','AboutBody','AboutCard'
+)) {
+    $ctrl = $win.FindName($n)
+    if (-not $ctrl) { throw "AdminGen.xaml is missing x:Name=$n" }
+    Set-Variable -Name $n -Value $ctrl -Scope Script
+}
+if ($win.Icon) {
+    $script:TopLogo.Source = $win.Icon
+    $script:SideLogo.Source = $win.Icon
 }
 
-$btnBesser = New-Object System.Windows.Forms.Button
-$btnBesser.Text = 'BESSER (Warp) + Postman'
-$btnBesser.Location = New-Object System.Drawing.Point(16, 230)
-$btnBesser.Size = New-Object System.Drawing.Size(368, 36)
-$btnBesser.Add_Click({ Start-BesserPart })
+$script:LangBtn.Add_Click({
+    $script:Locale = $(if ($script:Locale -eq 'en') { 'sr' } else { 'en' })
+    Apply-Lang
+})
+$script:ThemeBtn.Add_Click({
+    $script:Theme = $(if ($script:Theme -eq 'dark') { 'light' } else { 'dark' })
+    Apply-Theme
+    Apply-Lang
+})
+$script:NavEclipse.Add_Click({ Show-Page 'eclipse' })
+$script:NavBesser.Add_Click({ Show-Page 'besser' })
+$script:NavAbout.Add_Click({ Show-Page 'about' })
+$script:EclipseBtn.Add_Click({
+    $script:StatusText.Text = L 'opening'
+    Open-Eclipse
+})
+$script:MagicDrawBtn.Add_Click({
+    $script:StatusText.Text = L 'opening'
+    Open-MagicDraw
+})
+$script:BesserBtn.Add_Click({
+    $slugs = Get-CheckedSlugs
+    if ($slugs.Count -lt 1) {
+        $script:StatusText.Text = L 'needModel'
+        return
+    }
+    Start-Besser $slugs
+})
+$script:UiBtn.Add_Click({ Open-GeneratedUi })
 
-$btnAbout = New-Object System.Windows.Forms.Button
-$btnAbout.Text = 'About'
-$btnAbout.Location = New-Object System.Drawing.Point(16, 276)
-$btnAbout.Size = New-Object System.Drawing.Size(368, 36)
-$btnAbout.Add_Click({ Show-About })
+$timer = New-Object Windows.Threading.DispatcherTimer
+$timer.Interval = [TimeSpan]::FromMilliseconds(400)
+$timer.Add_Tick({ Tick-Generate; Tick-UiReady })
+$timer.Start()
 
-$lblStatus = New-Object System.Windows.Forms.Label
-$lblStatus.Text = 'Eclipse = plugin and Library. BESSER = Warp generate, then Postman.'
-$lblStatus.Location = New-Object System.Drawing.Point(16, 326)
-$lblStatus.Size = New-Object System.Drawing.Size(368, 52)
-
-$form.Controls.Add($lblTitle)
-$form.Controls.Add($btnEclipse)
-$form.Controls.Add($grp)
-$form.Controls.Add($btnBesser)
-$form.Controls.Add($btnAbout)
-$form.Controls.Add($lblStatus)
-
-[void]$form.ShowDialog()
+Apply-Theme
+Apply-Lang
+Show-Page 'eclipse'
+[void]$win.ShowDialog()

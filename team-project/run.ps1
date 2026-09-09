@@ -1,4 +1,5 @@
-# Start AdminGen backends and the hub console (tabs for every showcase).
+# Start the MagicDraw / XML backends and the hub (tabs for every showcase).
+# BESSER backends: .\run-besser.ps1  (same ports - do not run both for one slug).
 #
 #   .\run.ps1                  # three APIs + http://127.0.0.1:5100/
 #   .\run.ps1 library          # Library API + standalone UI :5173

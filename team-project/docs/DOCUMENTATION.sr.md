@@ -46,7 +46,7 @@ MDA (OMG) je jedan standardizovan način da se to uradi (CIM / PIM / PSM, pa kod
 
 Administrativna CRUD aplikacija (evidencije, šifarnici, pretraga, veze među zapisima) uvek ima isti oblik. Napisati je tri puta malo uči. Napraviti **jezik i generator** koji taj oblik emituju iz modela jeste tačno ono što vežbe uvežbavaju: UML profil kao laki DSL, analyzer koji čita MagicDraw, FreeMarker šabloni, i pravilo kako se meša generisani i ručni kod.
 
-Tako je i mentorka pročitala ideju. Tema je **generator koda**. Domen (biblioteka, studentska služba, događaji) je samo studija slučaja. Ako isti generator uzme model studentske službe i i dalje da Spring Boot, tvrdnja je dokazana. Rečeno nam je da semestar ne potrošimo na ručnu izgradnju poslovnog sistema.
+Tema je **generator koda**. Domen (biblioteka, studentska služba, događaji) je samo studija slučaja. Ako isti generator uzme model studentske službe i i dalje da Spring Boot, tvrdnja je dokazana.
 
 Zato je AdminGen proizvod. Tri generisane aplikacije su dokaz.
 
@@ -58,9 +58,9 @@ Tri ravnopravna ulaza idu u jedan međumodel:
 
 - MagicDraw projekat sa profilom (put sa vežbi);
 - prenosiva XML instanca istog metamodela (generator radi na bilo kom računaru);
-- B-UML model klasa (put sa gostujućeg predavanja / BESSER), renderovan Jinja šablonima.
+- B-UML model klasa (BESSER put), renderovan Jinja šablonima.
 
-Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed, React administraciju i Postman kolekciju za isti API. Zajednički UI se napiše jednom i kopira; šablonima idu samo delovi koji zavise od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.
+Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed, i React administraciju. Opcione Postman kolekcije idu u `legacy/postman/`. Zajednički UI se napiše jednom i kopira; šablonima idu samo delovi koji zavise od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.
 
 Ručni kod je izuzetak, ne aplikacija. Predavanja o tome postoje zato što regeneracija koja obriše programerov rad ubija metodu. Koristimo **kontrolisano nasleđivanje** (Generation Gap): generator uvek prepisuje `Abstract*Service` i nikad ne dira konkretni `*Service` koji već postoji. Jedno pravilo po showcase-u je dovoljno da se vidi spoj: pozajmica ne može da dospe pre nego što je uzeta; položen upis mora da ima ocenu; plaćena karta mora da ima vreme kupovine i ne sme da ide ispod cene događaja. To je „jedna mala funkcija koja se uklapa u generisani kod“.
 
@@ -94,7 +94,7 @@ flowchart LR
 | B-UML modeli + Jinja generator | `besser/` |
 | Pravila statičke validacije | `ModelParser.validate` / `admingen_besser.analyzer.validate` |
 | Generator i FreeMarker šabloni | `src/admingen/`, `templates/` |
-| Generisane aplikacije | `generated/{showcase}/`, `generated-besser/{showcase}/` (uključuje `postman/`) |
+| Generisane aplikacije | `generated/{showcase}/`, `generated-besser/{showcase}/` |
 | Ručna integracija | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (nakon deploy-a: MagicDraw `plugins/admingen`) |
 
@@ -159,7 +159,7 @@ flowchart TB
   JINJA --> SQL
 ```
 
-Ovakva organizacija usklađena je sa laboratorijskom vežbom V2: UML profil je front-end DSL, FreeMarker realizuje generisanje koda. XML putanja radi bez MagicDraw-a. BESSER putanja je isti generator nad B-UML klasnim modelom (front-end sa gostujućeg predavanja i iz mentorkinog mejla).
+Ovakva organizacija usklađena je sa laboratorijskom vežbom V2: UML profil je front-end DSL, FreeMarker realizuje generisanje koda. XML putanja radi bez MagicDraw-a. BESSER putanja je isti generator nad B-UML klasnim modelom.
 
 ---
 
@@ -205,9 +205,10 @@ team-project/
 ├── besser/                 B-UML modeli + Jinja generator
 ├── generated/              FreeMarker showcase-i + generated/hub/
 ├── generated-besser/       BESSER / Jinja izlaz po showcase-u
-├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html, postman/
+├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
+├── legacy/postman/         opcione REST kolekcije
 ├── tests/                  live API + tsc runner
-├── tools/                  env, launcher, Warp
+├── tools/                  env, launcher, opciono Warp
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -293,7 +294,39 @@ flowchart TD
   OK -->|ne| ERR[IllegalStateException]
 ```
 
+Ista vrsta invarijanti, zapisana kao na predavanjima o OCL-u:
+
+```
+context Entity inv oneDisplayName:
+  self.properties->select(displayName)->size() = 1
+
+context Reference inv targetExists:
+  self.model.entities->includes(self.target)
+
+context Reference inv oneToManyInverse:
+  self.kind = RefKind::OneToMany implies self.mappedBy <> null
+
+context Model inv uniqueNames:
+  self.entities->isUnique(name) and self.entities->isUnique(tableName)
+
+context Property inv validType:
+  primitiveTypes->includes(self.type)
+  or self.model.enumerations->exists(e | e.name = self.type)
+```
+
+Vlasnički ManyToMany zahteva i `joinTable`. Seed sme da referiše samo postojeće identifikatore. BESSER analyzer radi istu proveru pre Jinja rendera.
+
 Dodatni opis stereotipa i ograničenja nalazi se u direktorijumu `metamodel/`.
+
+Međumodel koji parser izgradi (i u koji MagicDraw, XML i B-UML svi završe):
+
+| Međumodel | UML profil |
+|---|---|
+| `Model` (`name`, `basePackage`, entities, enumerations) | modelovani paket |
+| `Entity` | `«Entity»` na Class |
+| `Property` | `«PersistentProperty»` plus opciono `«Searchable»` / `«DisplayName»` |
+| `Reference.kind` | `«ManyToOne»` / `«OneToMany»` / `«ManyToMany»` |
+| `Enumeration` | `«Enumeration»` na UML Enumeration |
 
 ---
 
@@ -390,6 +423,86 @@ classDiagram
 
 `models/library.xml` kodira isti Biblioteka sadržaj. `generate.ps1` bez argumenata generiše sva tri showcase-a (`library`, `student-office`, `event-ticketing`). B-UML parnjak je `besser/models/library.py`.
 
+Seed putuje sa modelom (Orwell, Le Guin, Calvino; članovi; dve pozajmice). Isti redovi se pojave u H2, u React UI i u `GET /api/book`. To je deo modela, da demo ne počinje praznom bazom.
+
+![Library, Authors. Orwell, Le Guin, Calvino sa godinom rođenja.](images/ui-library-authors.png)
+
+*Authors — `lastName` je `«DisplayName»`. Many-to-many sa Book.*
+
+![Library, Books. Nineteen Eighty-Four, The Dispossessed, Invisible Cities.](images/ui-library-books.png)
+
+*Books — `title` je `«DisplayName»`, `isbn` je unique. Isti seed kao `GET /api/book`.*
+
+![Library, Members. LIB-001 Anna Peterson ACTIVE, LIB-003 Elena Nikolic EXPIRED.](images/ui-library-members.png)
+
+*Members — broj kartice, ime, opcioni email, `MembershipStatus` kao combo.*
+
+![Library, Loans. Otvorena pozajmica Nineteen Eighty-Four; vraćen Dispossessed.](images/ui-library-loans.png)
+
+*Loans — datumi plus `«ManyToOne»` na Book i Member. `LoanService` odbija rok pre datuma pozajmice.*
+
+### Studentska služba
+
+Ovo je primer mentorke: ako službu modelujemo u BESSER-u, da li isti generator i dalje daje Spring Boot. Da. Generator se ne menja. Menja se model.
+
+Entiteti: Department, Professor, Course, Student, Enrollment. Status: ENROLLED, PASSED, FAILED, WITHDRAWN. Professor pripada Department-u. Course ima predavača i many-to-many asistente. Enrollment pokazuje na Student i Course.
+
+`EnrollmentService` (kept): PASSED traži ocenu 6-10; ENROLLED ili WITHDRAWN mora biti bez ocene. API na `:8081`.
+
+![Student office, Departments. Computing and Control (E2), Power Engineering (E1).](images/ui-student-office-departments.png)
+
+*Departments — `name` je `«DisplayName»`, `code` je unique.*
+
+![Student office, Students. Seed nosi E2-163/2023 Laslo Uri i E2-166/2023 Denis Dautovic.](images/ui-student-office-students.png)
+
+*Students — pretraživ `indexNumber`, `fullName` je display ime. Seed je tim.*
+
+![Student office, Professors. Predavači vezani za Department.](images/ui-student-office-professors.png)
+
+*Professors — `lastName` je `«DisplayName»`. Department je `«ManyToOne»`.*
+
+![Student office, Courses. MBRS (6 ESPB) je u seedu.](images/ui-student-office-courses.png)
+
+*Courses — naslov, unique kod, ESPB, predavač.*
+
+![Student office, Enrollments. Datum, opciona ocena, status, student, predmet.](images/ui-student-office-enrollments.png)
+
+*Enrollments — usmeni test: PASSED bez ocene mora 400; PASSED + 8 ostaje.*
+
+### Prodaja karata
+
+Domen iz predloga ideje. I dalje je studija slučaja, ne ručno građen sistem događaja.
+
+Entiteti: Venue, Artist, Event, Customer, Ticket. Status: RESERVED, PAID, CANCELLED, USED. Event pripada Venue-u i ima many-to-many izvođače (`event_performer`). Ticket pokazuje na Event i Customer.
+
+`TicketService` (kept): PAID traži `purchasedAt`; cena ne sme ispod `Event.basePrice`. API na `:8082`.
+
+![Event ticketing, Venues. Spens Hall i Studio M, Novi Sad.](images/ui-event-venues.png)
+
+*Venues — `name` je `«DisplayName»`. Seed je lokalni.*
+
+![Event ticketing, Artists. Nova Quartet, Signal Loss, City Choir.](images/ui-event-artists.png)
+
+*Artists — display ime plus opcioni žanr. Many-to-many sa Event.*
+
+![Event ticketing, Customers. Petar Vasic, Sara Kovac.](images/ui-event-customers.png)
+
+*Customers — `fullName` je `«DisplayName»`, email je unique, telefon je opcion.*
+
+![Event ticketing, Events. Winter Jazz Night, Electronic Sessions, New Year Concert.](images/ui-event-events.png)
+
+*Events — naslov, `startsAt`, `basePrice`, prostor. Cena karte ne sme ispod te baze.*
+
+![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
+
+*Tickets — sedište, cena, status enum, opciono `purchasedAt`. PAID bez vremena, ili cena ispod `basePrice`, mora 400.*
+
+| Showcase | Entiteti | Port | Ručna kuka |
+|---|---|---|---|
+| Library | 4 + enum | 8080 | `LoanService` |
+| Student office | 5 + enum | 8081 | `EnrollmentService` |
+| Event ticketing | 5 + enum | 8082 | `TicketService` |
+
 ---
 
 ## 7. Generator
@@ -468,7 +581,20 @@ Frontend: `frontend/package.json.ftl`, zajedno sa Vite, TypeScript, HTML, aplika
 
 `HubGenerator` skenira `models/*.xml` i emituje `generated/hub/`: jedna konzola sa tabovima za svaki showcase.
 
-Generisani korisnički interfejs podržava operacije **lista, create i delete**. Ažuriranje je dostupno preko REST API-ja (`PUT`); React stranice ne sadrže formu za izmenu.
+Generisani korisnički interfejs podržava **listu, pretragu, create, edit i delete**. Iste operacije postoje na REST-u (`GET`, `POST`, `PUT`, `DELETE`, plus pretraga po svakom Searchable polju).
+
+### REST koji šablon napiše
+
+| Metod | Putanja | Napomena |
+|---|---|---|
+| GET | `/api/{table}?page=&size=` | lista, paginacija |
+| GET | `/api/{table}/{id}` | jedan zapis |
+| GET | `/api/{table}/search/by-{column}?value=` | Searchable |
+| POST | `/api/{table}` | create; `beforeSave` |
+| PUT | `/api/{table}/{id}` | update; `beforeSave`; React edit forma |
+| DELETE | `/api/{table}/{id}` | `beforeDelete` / `afterDelete` |
+
+`basePackage` ide u Java pakete. `tableName` ide u URL i SQL. Labele idu u UI. Ništa se ne kuca dvaput. `RestExceptionHandler` mapira Bean Validation i `IllegalArgumentException` iz `beforeSave` na HTTP 400.
 
 ### Artefakti generisani po entitetu
 
@@ -579,7 +705,7 @@ flowchart LR
 ```powershell
 cd plugin
 .\deploy.ps1                 # instalacija plugina u MagicDraw; zatim restart MagicDraw-a
-.\make-nice-diagram.ps1      # ponovna izgradnja Biblioteka.mdzip i dijagrama
+.\rebuild-diagram.ps1        # ponovna izgradnja Biblioteka.mdzip i dijagrama
 ```
 
 Ukoliko MagicDraw tokom skriptovanog izvršavanja prikaže dijalog licence ili saglasnosti, potvrditi sa Agree / OK.
@@ -599,8 +725,8 @@ Ukoliko MagicDraw tokom skriptovanog izvršavanja prikaže dijalog licence ili s
 | Python 3.12 + paket `besser` | B-UML put (`besser/.venv`, vidi `besser/requirements.txt`) |
 | Akademska licenca | MagicDraw academic licence key (lokacija zavisi od računara) |
 | Eclipse IDE for Java | izvor plugina + generisani Library (opciono) |
-| Warp | BESSER tab, otvara ga `AdminGen.bat` |
-| Postman | generisane kolekcije |
+| Warp | opcion terminal za BESSER generate |
+| Postman | opcione kolekcije u `legacy/postman/` |
 
 Postaviti `ADMINGEN_HOME` na apsolutnu putanju ovog AdminGen korena, kako bi MagicDraw plugin razrešio `generate.ps1` (to takođe konfiguriše `plugin/deploy.ps1`).
 
@@ -613,11 +739,24 @@ cd path\to\team-project
 
 | Dugme | Šta radi |
 |---|---|
-| Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService`, `student_office.py` |
-| BESSER (Warp) + Postman | 1–3 modela. Warp pokreće `tools/warp/generate-besser.ps1`. Postman otvara kolekciju. |
+| Otvori MagicDraw | `Biblioteka.mdzip` |
+| Otvori Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService` |
+| BESSER Generate | 1–3 modela. Generišu se samo označeni. CRUD je u React UI. |
 | About | Šta je ovaj prozor |
 
-Student office je uključen podrazumevano. Eclipse ne diže API. Ako nema Warp-a, generate ide u PowerShell prozor. Hodogram: [`DEMO.md`](DEMO.md).
+Student office je uključen podrazumevano. Eclipse ne diže API. Generate ide u PowerShell; Warp je opcion. Svaki ekran: [`DEMO.md`](DEMO.md).
+
+![Desktop launcher, stranica Eclipse. Open MagicDraw i Open Eclipse.](images/desktop-eclipse.png)
+
+*Stranica Eclipse — MagicDraw drži `Biblioteka.mdzip`. Eclipse drži plugin i generisani Library Java. Nijedan ne diže API.*
+
+![Desktop launcher, stranica BESSER. Student office označen, :8081.](images/desktop-besser.png)
+
+*Stranica BESSER — generišu se samo označeni modeli. Generate diže Spring Boot i Vite.*
+
+![Desktop launcher, stranica About. Hub :5100 i tri porta showcase-a.](images/desktop-about.png)
+
+*Stranica About — AdminGen je generator, ne aplikacija biblioteke. Jedna ručna kuka po showcase-u.*
 
 ### Tipičan redosled izvršavanja
 
@@ -741,20 +880,34 @@ Ponovo pokrenuto 1. septembra 2026:
 - `mvn -DskipTests compile` je prošao za svih šest backend-ova (`generated/*` i `generated-besser/*`).  
 - `.\tests\test-showcases.ps1`: **58 passed, 0 failed** (lista, pretraga, invalid 400, valid create, `tsc` na svih šest frontenda).  
 - Live REST provera BESSER studentske službe na `:8081`: `/api/student`, `/api/course`, `/api/enrollment` vratili seed redove.  
-- Hub konzola (`generated/hub/`, `:5100`) nastaje iz `generate.ps1` i pokreće je `run.ps1`.  
+- Hub konzola (`generated/hub/`, `:5100`) nastaje iz `generate.ps1` i pokreće je `run.ps1`.
+
+Mapiranje na predmet:
+
+| Tema predavanja | Gde je u projektu |
+|---|---|
+| MDE, model kao ulaz mašine | ceo pipeline |
+| Metamodel / laki DSL | AdminGenProfile |
+| Statička semantika | analyzer; ista vrsta pravila kao OCL zadatak |
+| Generisanje koda | FreeMarker, Jinja |
+| MagicDraw OpenAPI | plugin, Eclipse projekat |
+| Integracija ručnog koda | Generation Gap, `beforeSave` |
+| BESSER / B-UML | isti generator, drugi prednji kraj |  
 - MagicDraw plugin je pod `plugins/admingen`; `Biblioteka.mdzip` se otvara sa profilom i dijagramom **Biblioteka Domain**.
 
 ---
 
 ## 13. Okvir za usmenu odbranu
 
-Preporučeni redosled (`.\AdminGen.bat`, API već na `:8080`–`:8082`):
+Korak-po-korak skripta (šta klikneš, šta kažeš, koji fajl pokažeš) nije u javnom stablu. Na računaru za usmenu je u `docs/_local/`.
+
+Preporučeni redosled: MagicDraw i Eclipse → isti UI test na Library → BESSER generate → isti UI test na službi → kod tog puta.
 
 ```mermaid
 flowchart LR
-  D1[1. Eclipse plugin + LoanService] --> D2[2. BESSER dugme]
-  D2 --> D3[3. Postman 200 / 400]
-  D3 --> D4[4. Opciono hub :5100]
+  D1[1. MagicDraw i Eclipse] --> D2[2. React UI Library]
+  D2 --> D3[3. BESSER generate]
+  D3 --> D4[4. React UI služba]
 ```
 
 | Pitanje | Sažet odgovor |
@@ -763,7 +916,7 @@ flowchart LR
 | Gde je definisana statička semantika? | OCL zadatak i `ModelParser.validate` / BESSER analyzer |
 | Kako se generiše kod? | FreeMarker (vežbe) ili Jinja (BESSER) nad istim međumodelom |
 | Kako se čuvaju ručne izmene? | Abstract service se regeneriše; konkretni service se zadržava |
-| Zašto XML, MagicDraw i BESSER? | Isti generator; MagicDraw je lab front-end; BESSER odgovara na mejl; XML radi offline |
+| Zašto XML, MagicDraw i BESSER? | Isti generator; MagicDraw je lab front-end; BESSER je B-UML front-end; XML radi offline |
 | Da li je generator nezavisan od domena? | Da: samo se menja model (biblioteka / služba / događaji) |
 
 ---

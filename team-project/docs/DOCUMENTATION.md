@@ -44,7 +44,7 @@ OMG’s MDA is presented as one standardised way to do this (CIM / PIM / PSM, th
 
 A back-office CRUD application (catalogues, registers, search, links between records) is always the same shape. Writing it three times teaches little. Building a **language and a generator** that emit that shape from a model is exactly what the laboratories train: a UML profile as a lightweight DSL, an analyser that reads MagicDraw, FreeMarker templates, and a rule for mixing generated and hand-written code.
 
-The supervisor’s reading of the idea was the same. The topic is the **code generator**. A domain (library, student office, events) is only a case study. If the same generator can take a student-office model and still produce Spring Boot, the claim is proved. We were told not to spend the semester hand-building the business system.
+The topic is the **code generator**. A domain (library, student office, events) is only a case study. If the same generator can take a student-office model and still produce Spring Boot, the claim is proved.
 
 So AdminGen is the product. The three generated apps are evidence.
 
@@ -56,9 +56,9 @@ Three equally valid inputs feed one intermediate model:
 
 - a MagicDraw project with the profile (the laboratory path);
 - a portable XML instance of the same metamodel (so the generator runs on any machine);
-- a B-UML class model (the guest-lecture / BESSER path), rendered with Jinja.
+- a B-UML class model (the BESSER path), rendered with Jinja.
 
-From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, a React administration UI, and a Postman collection for the same API. Shared UI files are written once and copied; only the model-specific files are templated. That matches the lecture advice: put what is identical for every element into a small framework, and generate only what differs.
+From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land under `legacy/postman/`. Shared UI files are written once and copied; only the model-specific files are templated. That matches the lecture advice: put what is identical for every element into a small framework, and generate only what differs.
 
 Hand-written code is the exception, not the application. The course spends a lecture on this because regeneration that wipes the programmer’s work kills the method. We use **controlled inheritance** (Generation Gap): the generator always overwrites `Abstract*Service` and never overwrites a concrete `*Service` that already exists. One rule per showcase is enough to show the join: a loan cannot be due before it starts; a passed enrollment needs a grade; a paid ticket needs a timestamp and cannot undersell the event. That is the “one small function that fits the generated code.”
 
@@ -92,7 +92,7 @@ flowchart LR
 | B-UML models + Jinja generator | `besser/` |
 | Static validation rules | `ModelParser.validate` / `admingen_besser.analyzer.validate` |
 | Generator and FreeMarker templates | `src/admingen/`, `templates/` |
-| Generated applications | `generated/{showcase}/`, `generated-besser/{showcase}/` (includes `postman/`) |
+| Generated applications | `generated/{showcase}/`, `generated-besser/{showcase}/` |
 | Hand-written integration | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (deployed under MagicDraw `plugins/admingen`) |
 
@@ -157,7 +157,7 @@ flowchart TB
   JINJA --> SQL
 ```
 
-This organisation is consistent with laboratory exercise V2: the UML profile is the front-end DSL, FreeMarker realises code generation. The XML path runs without MagicDraw. The BESSER path is the same generator over a B-UML class model (the front-end from the guest lecture and from the supervisor email).
+This organisation is consistent with laboratory exercise V2: the UML profile is the front-end DSL, FreeMarker realises code generation. The XML path runs without MagicDraw. The BESSER path is the same generator over a B-UML class model.
 
 ---
 
@@ -191,7 +191,7 @@ flowchart TB
 
 ```
 team-project/
-├── AdminGen.bat            demo window (Eclipse / BESSER / About)
+├── AdminGen.bat            desktop launcher (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 three APIs + hub console
 ├── lib/                    freemarker JAR
@@ -203,9 +203,10 @@ team-project/
 ├── besser/                 B-UML models + Jinja generator
 ├── generated/              FreeMarker showcases + generated/hub/
 ├── generated-besser/       BESSER / Jinja output per showcase
-├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html, postman/
+├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
+├── legacy/postman/         optional REST collections
 ├── tests/                  live API + tsc runner
-├── tools/                  env, launcher, Warp helpers
+├── tools/                  env, launcher, optional Warp helpers
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -291,7 +292,39 @@ flowchart TD
   OK -->|no| ERR[IllegalStateException]
 ```
 
+The same kind of invariant, written as the lectures would write OCL:
+
+```
+context Entity inv oneDisplayName:
+  self.properties->select(displayName)->size() = 1
+
+context Reference inv targetExists:
+  self.model.entities->includes(self.target)
+
+context Reference inv oneToManyInverse:
+  self.kind = RefKind::OneToMany implies self.mappedBy <> null
+
+context Model inv uniqueNames:
+  self.entities->isUnique(name) and self.entities->isUnique(tableName)
+
+context Property inv validType:
+  primitiveTypes->includes(self.type)
+  or self.model.enumerations->exists(e | e.name = self.type)
+```
+
+Owning ManyToMany also requires `joinTable`. Seed rows may only refer to existing identifiers. The BESSER analyzer runs the same checks before Jinja renders.
+
 Additional stereotype and constraint descriptions are maintained under `metamodel/`.
+
+The intermediate model that the parser builds (and that MagicDraw, XML, and B-UML all become) is:
+
+| Intermediate | UML profile |
+|---|---|
+| `Model` (`name`, `basePackage`, entities, enumerations) | the modelled package |
+| `Entity` | `«Entity»` on Class |
+| `Property` | `«PersistentProperty»` plus optional `«Searchable»` / `«DisplayName»` |
+| `Reference.kind` | `«ManyToOne»` / `«OneToMany»` / `«ManyToMany»` |
+| `Enumeration` | `«Enumeration»` on a UML Enumeration |
 
 ---
 
@@ -388,6 +421,86 @@ classDiagram
 
 `models/library.xml` encodes the same Biblioteka content. `generate.ps1` without arguments generates all three showcases (`library`, `student-office`, `event-ticketing`). The B-UML counterpart is `besser/models/library.py`.
 
+Seed travels with the model (Orwell, Le Guin, Calvino; members; two loans). The same rows appear in H2, in the React UI, and in `GET /api/book`. That is part of the model, so the demo does not start from an empty database.
+
+![Library, Authors. Orwell, Le Guin, Calvino with birth year.](images/ui-library-authors.png)
+
+*Authors — `lastName` is `«DisplayName»`. Many-to-many with Book.*
+
+![Library, Books. Nineteen Eighty-Four, The Dispossessed, Invisible Cities.](images/ui-library-books.png)
+
+*Books — `title` is `«DisplayName»`, `isbn` is unique. Same seed as `GET /api/book`.*
+
+![Library, Members. LIB-001 Anna Peterson ACTIVE, LIB-003 Elena Nikolic EXPIRED.](images/ui-library-members.png)
+
+*Members — card number, full name, optional email, `MembershipStatus` as a combo box.*
+
+![Library, Loans. Open loan of Nineteen Eighty-Four; returned Dispossessed.](images/ui-library-loans.png)
+
+*Loans — dates plus `«ManyToOne»` to Book and Member. `LoanService` rejects a due date before the loan date.*
+
+### Student office
+
+This is the supervisor example: if the student office is modelled in BESSER, does the same generator still emit Spring Boot? Yes. The generator does not change. The model does.
+
+Entities: Department, Professor, Course, Student, Enrollment. Status enumeration: ENROLLED, PASSED, FAILED, WITHDRAWN. Professor belongs to a Department. Course has a lecturer and many-to-many assistants. Enrollment points at Student and Course.
+
+`EnrollmentService` (kept): PASSED requires a grade 6-10; ENROLLED or WITHDRAWN must have no grade. API on `:8081` (`/api/department`, `/professor`, `/course`, `/student`, `/enrollment`).
+
+![Student office, Departments. Computing and Control (E2), Power Engineering (E1).](images/ui-student-office-departments.png)
+
+*Departments — `name` is `«DisplayName»`, `code` is unique.*
+
+![Student office, Students. Seed includes E2-163/2023 Laslo Uri and E2-166/2023 Denis Dautovic.](images/ui-student-office-students.png)
+
+*Students — searchable `indexNumber`, `fullName` as display name. The seed is the team.*
+
+![Student office, Professors. Lecturers linked to a Department.](images/ui-student-office-professors.png)
+
+*Professors — `lastName` is `«DisplayName»`. Department is `«ManyToOne»`.*
+
+![Student office, Courses. MBRS (6 ESPB) is in the seed.](images/ui-student-office-courses.png)
+
+*Courses — title, unique code, ESPB, lecturer.*
+
+![Student office, Enrollments. Date, optional grade, status, student, course.](images/ui-student-office-enrollments.png)
+
+*Enrollments — oral test: PASSED without a grade must 400; PASSED + 8 must stay.*
+
+### Event ticketing
+
+Domain from the original project idea. Still a case study, not a hand-built event system.
+
+Entities: Venue, Artist, Event, Customer, Ticket. Status: RESERVED, PAID, CANCELLED, USED. Event belongs to a Venue and has many-to-many artists (`event_performer`). Ticket points at Event and Customer.
+
+`TicketService` (kept): PAID requires `purchasedAt`; price must not be below `Event.basePrice`. API on `:8082`.
+
+![Event ticketing, Venues. Spens Hall and Studio M, Novi Sad.](images/ui-event-venues.png)
+
+*Venues — `name` is `«DisplayName»`. Seed is local.*
+
+![Event ticketing, Artists. Nova Quartet, Signal Loss, City Choir.](images/ui-event-artists.png)
+
+*Artists — display name plus optional genre. Many-to-many with Event.*
+
+![Event ticketing, Customers. Petar Vasic, Sara Kovac.](images/ui-event-customers.png)
+
+*Customers — `fullName` is `«DisplayName»`, email is unique, phone is optional.*
+
+![Event ticketing, Events. Winter Jazz Night, Electronic Sessions, New Year Concert.](images/ui-event-events.png)
+
+*Events — title, `startsAt`, `basePrice`, venue. Ticket price must not fall below this base.*
+
+![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
+
+*Tickets — seat, price, status enum, optional `purchasedAt`. PAID without a timestamp, or a price under `basePrice`, must 400.*
+
+| Showcase | Entities | Port | Hand-written hook |
+|---|---|---|---|
+| Library | 4 + enum | 8080 | `LoanService` |
+| Student office | 5 + enum | 8081 | `EnrollmentService` |
+| Event ticketing | 5 + enum | 8082 | `TicketService` |
+
 ---
 
 ## 7. Generator
@@ -466,7 +579,20 @@ Frontend: `frontend/package.json.ftl`, together with Vite, TypeScript, HTML, app
 
 `HubGenerator` scans `models/*.xml` and emits `generated/hub/`: one console with tabs for every showcase.
 
-The generated user interface supports **list, create, and delete** operations. Update is available through the REST API (`PUT`); the React pages do not provide an edit form.
+The generated user interface supports **list, search, create, edit, and delete**. The same operations exist on REST (`GET`, `POST`, `PUT`, `DELETE`, plus search by each Searchable field).
+
+### REST written by the template
+
+| Method | Path | Note |
+|---|---|---|
+| GET | `/api/{table}?page=&size=` | list, pagination |
+| GET | `/api/{table}/{id}` | one row |
+| GET | `/api/{table}/search/by-{column}?value=` | Searchable |
+| POST | `/api/{table}` | create; `beforeSave` |
+| PUT | `/api/{table}/{id}` | update; `beforeSave`; React edit form |
+| DELETE | `/api/{table}/{id}` | `beforeDelete` / `afterDelete` |
+
+`basePackage` becomes Java packages. `tableName` becomes the URL and the SQL table. Labels become UI text. Nothing is typed twice. `RestExceptionHandler` maps Bean Validation and `IllegalArgumentException` from `beforeSave` to HTTP 400.
 
 ### Artefacts Generated per Entity
 
@@ -578,7 +704,7 @@ flowchart LR
 ```powershell
 cd plugin
 .\deploy.ps1                 # install plugin into MagicDraw; restart MagicDraw afterwards
-.\make-nice-diagram.ps1      # rebuild Biblioteka.mdzip and diagram
+.\rebuild-diagram.ps1        # rebuild Biblioteka.mdzip and diagram
 ```
 
 If MagicDraw presents a licence or agreement dialogue during scripted execution, confirm with Agree / OK.
@@ -598,8 +724,8 @@ If MagicDraw presents a licence or agreement dialogue during scripted execution,
 | Python 3.12 + `besser` package | B-UML path (`besser/.venv`, see `besser/requirements.txt`) |
 | Academic licence | MagicDraw academic licence key (location depends on the host) |
 | Eclipse IDE for Java | plugin source + generated Library classes (optional) |
-| Warp | BESSER generate tab, opened by `AdminGen.bat` |
-| Postman | generated collections |
+| Warp | optional terminal for BESSER generate |
+| Postman | optional collections under `legacy/postman/` |
 
 Set `ADMINGEN_HOME` to the absolute path of this AdminGen root so that the MagicDraw plugin resolves `generate.ps1` (also configured by `plugin/deploy.ps1`).
 
@@ -612,11 +738,24 @@ cd path\to\team-project
 
 | Button | Effect |
 |---|---|
-| Eclipse | Opens `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService`, `student_office.py` |
-| BESSER (Warp) + Postman | Check 1–3 models. Warp runs `tools/warp/generate-besser.ps1`. Postman imports the collection. |
+| Open MagicDraw | `Biblioteka.mdzip` |
+| Open Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService` |
+| BESSER Generate | Check 1–3 models. Only those are written. CRUD is in the React UI. |
 | About | What the window is for |
 
-Student office is checked by default. Eclipse does not start the APIs. If Warp is missing, generate still runs in a PowerShell window. Walkthrough: [`DEMO.md`](DEMO.md).
+Student office is checked by default. Eclipse does not start the APIs. Generate runs in PowerShell; Warp is optional. Walkthrough with every screen: [`DEMO.md`](DEMO.md).
+
+![Desktop launcher, Eclipse page. Open MagicDraw and Open Eclipse.](images/desktop-eclipse.png)
+
+*Eclipse page — MagicDraw holds `Biblioteka.mdzip`. Eclipse holds the plugin and generated Library Java. Neither starts the APIs.*
+
+![Desktop launcher, BESSER page. Student office checked on :8081.](images/desktop-besser.png)
+
+*BESSER page — only checked models are written. Generate starts Spring Boot and Vite.*
+
+![Desktop launcher, About page. Hub :5100 and the three showcase ports.](images/desktop-about.png)
+
+*About page — AdminGen is a generator, not a library app. One hand-written hook per showcase.*
 
 ### Typical Execution Sequence
 
@@ -745,17 +884,31 @@ Re-run on 3 September 2026:
 - MagicDraw Generate writes the same XML attributes as `models/*.xml` (`label` plus bilingual tags) into `generated/{slug}/`. Seed rows are copied from the matching showcase XML because UML does not store them.  
 - Hub console (`generated/hub/`, `:5100`) is produced by `generate.ps1` and started by `run.ps1`.  
 
+Mapping onto the course:
+
+| Lecture topic | Where it is in the project |
+|---|---|
+| MDE, the model as machine input | the whole pipeline |
+| Metamodel / lightweight DSL | AdminGenProfile |
+| Static semantics | analyzer; same kind of rules as the OCL assignment |
+| Code generation | FreeMarker, Jinja |
+| MagicDraw OpenAPI | plugin, Eclipse project |
+| Integration of hand-written code | Generation Gap, `beforeSave` |
+| BESSER / B-UML | same generator, other front-end |
+
 ---
 
 ## 13. Oral Examination Outline
 
-Recommended demonstration order (`.\AdminGen.bat`, APIs already on `:8080`–`:8082`):
+The click-by-click script (what to open, what to say, which file to point at) is kept off the public tree. On the machine used for the oral it lives under `docs/_local/`.
+
+Recommended order: MagicDraw and Eclipse → same UI test on Library → BESSER generate → same UI test on Student office → code for that path.
 
 ```mermaid
 flowchart LR
-  D1[1. Eclipse plugin + LoanService] --> D2[2. BESSER button]
-  D2 --> D3[3. Postman 200 / 400]
-  D3 --> D4[4. Optional hub :5100]
+  D1[1. MagicDraw and Eclipse] --> D2[2. React UI Library]
+  D2 --> D3[3. BESSER generate]
+  D3 --> D4[4. React UI Student office]
 ```
 
 | Question | Concise answer |
@@ -764,7 +917,7 @@ flowchart LR
 | Where is static semantics defined? | OCL assignment and `ModelParser.validate` / BESSER analyzer |
 | How is code generated? | FreeMarker (labs) or Jinja (BESSER) over the same intermediate model |
 | How are manual modifications preserved? | Abstract service is regenerated; concrete service is retained |
-| Why XML, MagicDraw and BESSER? | Same generator; MagicDraw is the lab front-end; BESSER answers the email / guest lecture; XML runs offline |
+| Why XML, MagicDraw and BESSER? | Same generator; MagicDraw is the lab front-end; BESSER is the B-UML front-end; XML runs offline |
 | Is the generator domain-independent? | Yes: swap the model (library / student office / events) without changing generator code |
 
 ---

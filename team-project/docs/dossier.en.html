@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AdminGen - technical dossier</title>
+<style>
+
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Iowan Old Style", Georgia, serif;
+    color: #1c1914;
+    background: #d8d0c4;
+    font-size: 10.2pt;
+    line-height: 1.45;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    background: #f4efe6;
+    margin: 0 auto 8mm;
+    padding: 16mm 16mm 18mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child { page-break-after: auto; }
+  .page.cover {
+    background: #0f2a24;
+    color: #edf6f2;
+    padding: 22mm 18mm 18mm;
+  }
+  .running {
+    position: absolute;
+    top: 8mm;
+    left: 16mm;
+    right: 16mm;
+    font-size: 7.4pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b6458;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 0.4pt solid #ddd4c4;
+    padding-bottom: 2.2mm;
+  }
+  .folio {
+    position: absolute;
+    bottom: 8mm;
+    left: 16mm;
+    right: 16mm;
+    font-size: 7.4pt;
+    color: #6b6458;
+    display: flex;
+    justify-content: space-between;
+  }
+  h1 { font-size: 18pt; line-height: 1.15; margin: 0 0 3mm; font-weight: 650; letter-spacing: -0.02em; }
+  h2 { font-size: 13pt; margin: 0 0 3.5mm; font-weight: 650; letter-spacing: -0.015em; }
+  h3 { font-size: 10.4pt; margin: 4mm 0 1.6mm; font-weight: 650; }
+  p { margin: 0 0 2.6mm; }
+  .lede { font-size: 11pt; color: #3a342c; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+  .rule { height: 0; border: 0; border-top: 0.6pt solid #1c1914; margin: 3mm 0 4mm; }
+  .rule-soft { border-top: 0.4pt solid #ddd4c4; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 2mm 0 3.5mm; }
+  th, td { border-bottom: 0.4pt solid #ddd4c4; padding: 1.6mm 2mm 1.6mm 0; text-align: left; vertical-align: top; }
+  th { color: #6b6458; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 7.2pt; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; }
+  .caption { font-size: 8pt; color: #6b6458; margin: 1.4mm 0 4mm; }
+  .shot { width:100%; max-height:92mm; object-fit:contain; object-position:top center; border:0.4pt solid #c8bfae; border-radius:2mm; background:#121614; }
+  .caption strong { color: #1c1914; font-weight: 650; }
+  .note {
+    border-left: 2.2pt solid #0f5c4c;
+    padding: 2mm 0 2mm 3.2mm;
+    margin: 3mm 0;
+    color: #3a342c;
+  }
+  .kicker { font-size: 7.6pt; letter-spacing: 0.16em; text-transform: uppercase; color: #0f5c4c; margin: 0 0 2mm; }
+  .cover .kicker { color: #9fc4b8; }
+  .mark {
+    width: 11mm; height: 11mm; border-radius: 2.4mm; background: #17352e;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stat { border-top: 0.6pt solid #1c1914; padding-top: 2mm; }
+  .stat b { display: block; font-size: 16pt; letter-spacing: -0.03em; }
+  .stat span { font-size: 8pt; color: #6b6458; }
+  .cover .stat span { color: #9fc4b8; }
+  .cover .stat { border-top-color: rgba(255,255,255,0.22); }
+  .chip { display: inline-block; border: 0.4pt solid #c8bfae; padding: 0.4mm 2mm; font-size: 7.6pt; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 1mm 1mm 0; }
+  .win {
+    border: 0.6pt solid #2c3833;
+    border-radius: 3mm;
+    overflow: hidden;
+    background: #121614;
+    color: #e8efe9;
+    box-shadow: 0 1.2mm 4mm rgba(28,25,20,0.16);
+  }
+  .win-bar {
+    background: #0b1613;
+    padding: 1.6mm 2.4mm;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+    font-size: 7.4pt;
+    color: #8fb8ac;
+  }
+  .dots { display: flex; gap: 1mm; }
+  .dots i { width: 2mm; height: 2mm; border-radius: 50%; display: block; background: #3a4a44; }
+  .eclipse { background: #1e1f22; color: #d4d4d4; }
+  .eclipse .win-bar { background: #2b2d30; color: #9aa0a6; }
+  .postman { background: #212121; }
+  .postman .win-bar { background: #1a1a1a; color: #ff6c37; }
+  .besser { background: #1b1b1f; }
+  .md { background: #f7f3ea; color: #1c1914; }
+  .md .win-bar { background: #3d4f63; color: #e8eef4; }
+  .code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.3pt;
+    line-height: 1.38;
+    white-space: pre;
+    margin: 0;
+    padding: 2.4mm 3mm;
+  }
+  .kw { color: #c792ea; }
+  .ecl-kw { color: #cc7832; }
+  .str { color: #6a8759; }
+  .cm { color: #808080; }
+  .num { color: #6897bb; }
+  .cls { color: #ffc66d; }
+  .tree { font-family: Consolas, monospace; font-size: 7.2pt; line-height: 1.45; padding: 2mm 2.4mm; }
+  .tree .on { background: #2e4369; color: #fff; display: block; margin: 0 -2.4mm; padding: 0.4mm 2.4mm; }
+  .hub-app { font-family: "Segoe UI", sans-serif; }
+  .hub-top {
+    background: #0b1613; color: #edf6f2; padding: 2mm 2.6mm;
+    display: flex; align-items: center; gap: 2mm; font-size: 7.6pt;
+  }
+  .hub-tab { padding: 0.8mm 2.2mm; border-radius: 8mm; color: #8fb8ac; }
+  .hub-tab.on { background: rgba(255,255,255,0.12); color: #edf6f2; }
+  .hub-body { display: grid; grid-template-columns: 28mm 1fr; min-height: 58mm; }
+  .hub-side { background: #12201c; padding: 2.4mm 2mm; font-size: 7.2pt; color: #edf6f2; }
+  .hub-nav { padding: 1.1mm 1.6mm; border-radius: 1.4mm; margin-bottom: 0.6mm; color: #c5ddd6; }
+  .hub-nav.on { background: rgba(255,255,255,0.1); color: #fff; }
+  .hub-main { background: #121614; padding: 2.6mm 3mm; }
+  .hub-main h4 { margin: 0 0 0.6mm; font-size: 11pt; font-weight: 650; color: #e8efe9; }
+  .hub-main .sub { color: #9aa79e; font-size: 7.2pt; margin-bottom: 2mm; }
+  .hub-table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .hub-table th { color: #9aa79e; text-transform: uppercase; letter-spacing: 0.04em; font-size: 6.2pt; border-bottom: 0.4pt solid #2c3833; padding: 1.1mm 1.4mm; }
+  .hub-table td { border-bottom: 0.4pt solid #2c3833; padding: 1.2mm 1.4mm; color: #e8efe9; }
+  .pill { display: inline-block; background: #1e3a33; color: #3dba9a; padding: 0.2mm 1.4mm; border-radius: 6mm; font-size: 6.6pt; }
+  .pill.bad { background: #3a2222; color: #f0a0a0; }
+  .pill.ok { background: #1e3a33; color: #3dba9a; }
+  .pm-split { display: grid; grid-template-columns: 32mm 1fr; min-height: 62mm; }
+  .pm-left { background: #262626; padding: 2mm; font-size: 7pt; }
+  .pm-left .g { color: #aaa; margin: 1.2mm 0 0.6mm; font-size: 6.6pt; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pm-req { padding: 0.7mm 1mm; color: #ddd; }
+  .pm-req.on { background: #3d2a22; color: #fff; }
+  .m { display: inline-block; width: 7mm; font-weight: 700; font-size: 6.6pt; }
+  .m.get { color: #6bdc8c; }
+  .m.post { color: #ffb86b; }
+  .pm-right { background: #2a2a2a; padding: 2.4mm 3mm; }
+  .status { color: #6bdc8c; font-weight: 700; font-size: 8pt; }
+  .status.err { color: #f0a0a0; }
+  .json { font-family: Consolas, monospace; font-size: 6.8pt; line-height: 1.35; color: #d4d4d4; white-space: pre; }
+  .uml {
+    background: #f7f3ea;
+    border: 0.6pt solid #c8bfae;
+    padding: 3mm;
+  }
+  .box {
+    border: 0.7pt solid #1c1914;
+    background: #fffdf8;
+    font-size: 7pt;
+    min-width: 28mm;
+  }
+  .box h5 { margin: 0; padding: 1mm 1.6mm; background: #17352e; color: #edf6f2; font-size: 7.4pt; font-weight: 650; }
+  .box .st { font-weight: 400; opacity: 0.75; }
+  .box ul { margin: 0; padding: 1.2mm 1.6mm 1.6mm 4.2mm; }
+  .pipe {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin-top: 2mm;
+  }
+  .pipe .cell {
+    border: 0.6pt solid #1c1914;
+    padding: 2.4mm 2.2mm;
+    min-height: 28mm;
+  }
+  .pipe .n { font-size: 7pt; letter-spacing: 0.1em; text-transform: uppercase; color: #0f5c4c; margin-bottom: 1mm; }
+  .pipe b { display: block; font-size: 9.4pt; margin-bottom: 1.2mm; }
+  .pipe span { font-size: 7.6pt; color: #3a342c; }
+  .toc a { color: inherit; text-decoration: none; }
+  .toc-row { display: flex; justify-content: space-between; border-bottom: 0.4pt dotted #c8bfae; padding: 1.6mm 0; }
+  .small { font-size: 8.4pt; color: #3a342c; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; height: 297mm; }
+  }
+
+
+  .quote {
+    margin: 3mm 0 4mm;
+    padding: 3mm 4mm;
+    background: #efe8d8;
+    border-left: 2.2pt solid #0f5c4c;
+    font-size: 9.6pt;
+    color: #2a261f;
+  }
+  .ocl {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.4pt;
+    background: #1e1f22;
+    color: #d4d4d4;
+    padding: 2mm 2.6mm;
+    margin: 0 0 2mm;
+    white-space: pre-wrap;
+  }
+  .dir {
+    font-family: Consolas, monospace;
+    font-size: 7.4pt;
+    line-height: 1.42;
+    background: #1e1f22;
+    color: #c8cdc8;
+    padding: 3mm 3.4mm;
+  }
+  .dir .d { color: #9fc4b8; }
+  .mm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+  }
+  .seq {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2mm;
+    margin: 2mm 0 3mm;
+  }
+  .seq .s {
+    border: 0.6pt solid #1c1914;
+    padding: 2mm 1.8mm;
+    min-height: 22mm;
+  }
+  .seq .n { font-size: 6.8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #0f5c4c; }
+  .seq b { display: block; font-size: 8.6pt; margin: 0.8mm 0; }
+  .seq span { font-size: 7.2pt; color: #3a342c; }
+
+</style>
+</head>
+<body>
+<section class="page cover">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <div class="kicker">Faculty of Technical Sciences · Novi Sad</div>
+      <div style="font-size:9pt;color:#9fc4b8;margin-top:1mm;">Methodologies of Rapid Software Development · master, semester 1 · 2025/2026</div>
+    </div>
+    <img src="images/logo.png" alt="AdminGen" width="48" height="48" style="border-radius:8px;">
+  </div>
+  <div style="margin-top:34mm;">
+    <div class="kicker">Full technical dossier</div>
+    <div style="font-size:34pt;line-height:0.95;letter-spacing:-0.035em;font-weight:650;margin:3mm 0 4mm;">AdminGen</div>
+    <p style="max-width:142mm;font-size:12pt;color:#d7ebe4;margin:0;">Model-driven generator of CRUD administration. Input is a UML profile, portable XML, or B-UML. Output is Spring Boot, React, and SQL. Hand-written code remains one hook per case study.</p>
+  </div>
+  <div style="position:absolute;bottom:18mm;left:18mm;right:18mm;">
+    <hr class="rule" style="border-color:rgba(255,255,255,0.2);">
+    <div class="cols" style="grid-template-columns:1.4fr 1fr 1fr;">
+      <div class="stat"><b>Laslo Uri</b><span>E2-163/2023</span></div>
+      <div class="stat"><b>Denis Dautović</b><span>E2-166/2023</span></div>
+      <div class="stat"><b>September 2026</b><span>48 pages · technical dossier</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Contents</span></div>
+  <div class="kicker" style="margin-top:8mm;">Overview</div>
+  <h1>Contents</h1>
+  <p class="lede">A full record of what was built. The demo goes through <span class="mono">AdminGen.bat</span>: MagicDraw, Eclipse, BESSER, React UI. Screenshots are from the running desktop window and the three generated apps. The same chrome, the same seed.</p>
+  <hr class="rule">
+  <div class="toc">
+    <div class="toc-row"><span>01 &nbsp; Motivation and goal</span><span>4</span></div>
+    <div class="toc-row"><span>02 &nbsp; Scope and structure</span><span>8</span></div>
+    <div class="toc-row"><span>03 &nbsp; Generation pipeline</span><span>10</span></div>
+    <div class="toc-row"><span>04 &nbsp; Project organisation</span><span>12</span></div>
+    <div class="toc-row"><span>05 &nbsp; UML profile and metamodel</span><span>13</span></div>
+    <div class="toc-row"><span>06 &nbsp; Static semantics</span><span>16</span></div>
+    <div class="toc-row"><span>07 &nbsp; Case study: Library</span><span>17</span></div>
+    <div class="toc-row"><span>08 &nbsp; Case studies: office and events</span><span>19</span></div>
+    <div class="toc-row"><span>09 &nbsp; Generator and templates</span><span>21</span></div>
+    <div class="toc-row"><span>10 &nbsp; Generation Gap</span><span>24</span></div>
+    <div class="toc-row"><span>11 &nbsp; Eclipse and MagicDraw plugin</span><span>26</span></div>
+    <div class="toc-row"><span>12 &nbsp; Execution</span><span>28</span></div>
+    <div class="toc-row"><span>13 &nbsp; Mapping stereotypes to code</span><span>30</span></div>
+    <div class="toc-row"><span>14 &nbsp; BESSER / B-UML</span><span>31</span></div>
+    <div class="toc-row"><span>15 &nbsp; Postman</span><span>33</span></div>
+    <div class="toc-row"><span>16 &nbsp; Console</span><span>35</span></div>
+    <div class="toc-row"><span>17 &nbsp; Checks</span><span>37</span></div>
+    <div class="toc-row"><span>18 &nbsp; What changes, what is overwritten</span><span>38</span></div>
+    <div class="toc-row"><span>19 &nbsp; Demonstration at consultations</span><span>39</span></div>
+    <div class="toc-row"><span>&nbsp;&nbsp;&nbsp;&nbsp; Screenshots (desktop + generated UI)</span><span>3a</span></div>
+  </div>
+  <div class="folio"><span>MBRS · FTN</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>How to read</span></div>
+  <div class="kicker" style="margin-top:8mm;">Note</div>
+  <h1>What this dossier is</h1>
+  <p class="lede">A technical record next to the code in the repository. The topic is the generator, not a business application.</p>
+  <hr class="rule">
+  <div class="cols">
+    <div>
+      <h3>What is not the topic</h3>
+      <p class="small">We did not build a library information system, a student office, or a ticket shop. The domain is a case study. The supervisor confirmed this: do not spend the semester building a business system by hand.</p>
+    </div>
+    <div>
+      <h3>What it is</h3>
+      <p class="small">A language (lightweight UML profile), an analyser, two template series, a MagicDraw plugin, a BESSER generator, and a rule for how hand-written code survives regeneration.</p>
+    </div>
+  </div>
+  <div class="cols-3" style="margin-top:8mm;">
+    <div class="stat"><b>3</b><span>inputs: MagicDraw, XML, B-UML</span></div>
+    <div class="stat"><b>2</b><span>engines: FreeMarker, Jinja</span></div>
+    <div class="stat"><b>6</b><span>backends compile</span></div>
+  </div>
+  <div class="cols-3" style="margin-top:4mm;">
+    <div class="stat"><b>58 / 0</b><span>tests passed / failed</span></div>
+    <div class="stat"><b>3</b><span>hand-written beforeSave hooks</span></div>
+    <div class="stat"><b>1</b><span>console, port 5100</span></div>
+  </div>
+  <div class="note" style="margin-top:8mm;">CRUD lives in the generated React UI: list, search, create, edit, delete. Postman collections are optional (<span class="mono">legacy/postman/</span>). They are not the defence path.</div>
+  <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Desktop launcher</h1>
+  <p class="lede"><span class="mono">AdminGen.bat</span> is a WPF window: Eclipse, BESSER, About. Generate runs in PowerShell. Warp is optional. Neither Eclipse nor MagicDraw starts the APIs.</p>
+  <img src="images/desktop-eclipse.png" alt="Desktop Eclipse" class="shot">
+  <p class="caption"><strong>Figure D1.</strong> Eclipse page. Open MagicDraw loads <span class="mono">Biblioteka.mdzip</span>. Open Eclipse shows the plugin and generated Library Java. Generate is the MagicDraw menu, or <span class="mono">generate.ps1</span>.</p>
+  <img src="images/desktop-besser.png" alt="Desktop BESSER" class="shot">
+  <p class="caption"><strong>Figure D2.</strong> BESSER page. Check the models to write. Student office is on by default (:8081). Generate writes Spring Boot and React, then starts them.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3a</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>About, then the same chrome</h1>
+  <p class="lede">The About page states the contract. The React views that follow are generated from three models. Sidebar, search, table, New form. Only the model changes.</p>
+  <img src="images/desktop-about.png" alt="Desktop About" class="shot">
+  <p class="caption"><strong>Figure D3.</strong> About. AdminGen is a generator, not a library app. Hub after <span class="mono">run.ps1</span>: 127.0.0.1:5100. Library :8080, student office :8081, event ticketing :8082. One hand-written hook per showcase.</p>
+  <img src="images/ui-student-office-departments.png" alt="Departments" class="shot">
+  <p class="caption"><strong>Figure D4.</strong> Student office, Departments. <span class="mono">name</span> is DisplayName, <span class="mono">code</span> is unique. Seed: E2 Computing and Control, E1 Power Engineering.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3b</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Student office</h1>
+  <p class="lede">Five entities from model StudentOffice. Seed carries our index numbers and the course MBRS. Hook: EnrollmentService.</p>
+  <img src="images/ui-student-office-students.png" alt="Students" class="shot">
+  <p class="caption"><strong>Figure D5.</strong> Students. Searchable indexNumber. Seed is the team: E2-163/2023 Laslo Uri, E2-166/2023 Denis Dautovic.</p>
+  <img src="images/ui-student-office-professors.png" alt="Professors" class="shot">
+  <p class="caption"><strong>Figure D6.</strong> Professors. lastName is DisplayName. Department is ManyToOne; the select shows the department display name.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3c</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Courses and enrollments</h1>
+  <img src="images/ui-student-office-courses.png" alt="Courses" class="shot">
+  <p class="caption"><strong>Figure D7.</strong> Courses. Title, unique code, ESPB, lecturer. MBRS (6 ESPB) is in the seed so the demo is visibly ours.</p>
+  <img src="images/ui-student-office-enrollments.png" alt="Enrollments" class="shot">
+  <p class="caption"><strong>Figure D8.</strong> Enrollments. Date, optional grade, status enum, Student + Course. Oral test: PASSED without a grade must 400; PASSED + 8 must stay.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3d</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Library</h1>
+  <p class="lede">Four entities from model Library / Biblioteka. Seed: Orwell, Le Guin, Calvino. Hook: LoanService.</p>
+  <img src="images/ui-library-authors.png" alt="Authors" class="shot">
+  <p class="caption"><strong>Figure D9.</strong> Authors. lastName is DisplayName. Many-to-many with Book.</p>
+  <img src="images/ui-library-books.png" alt="Books" class="shot">
+  <p class="caption"><strong>Figure D10.</strong> Books. title is DisplayName, isbn is unique. Same rows in H2 and in GET /api/book.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3e</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Members and loans</h1>
+  <img src="images/ui-library-members.png" alt="Members" class="shot">
+  <p class="caption"><strong>Figure D11.</strong> Members. Card number, full name, optional email, MembershipStatus enumeration as a combo box (ACTIVE / EXPIRED).</p>
+  <img src="images/ui-library-loans.png" alt="Loans" class="shot">
+  <p class="caption"><strong>Figure D12.</strong> Loans. Dates plus ManyToOne to Book and Member. Oral test: due date before loan date must 400.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3f</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Event ticketing</h1>
+  <p class="lede">Five entities from model EventTicketing. Same chrome. Hook: TicketService (PAID needs purchasedAt; price must not undersell Event.basePrice).</p>
+  <img src="images/ui-event-venues.png" alt="Venues" class="shot">
+  <p class="caption"><strong>Figure D13.</strong> Venues. name is DisplayName. Seed is local: Spens Hall, Studio M (Novi Sad).</p>
+  <img src="images/ui-event-artists.png" alt="Artists" class="shot">
+  <p class="caption"><strong>Figure D14.</strong> Artists. Display name plus optional genre. Events link artists many-to-many (event_performer).</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3g</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Customers, events, tickets</h1>
+  <img src="images/ui-event-customers.png" alt="Customers" class="shot">
+  <p class="caption"><strong>Figure D15.</strong> Customers. fullName is DisplayName, email is unique, phone is optional.</p>
+  <img src="images/ui-event-events.png" alt="Events" class="shot">
+  <p class="caption"><strong>Figure D16.</strong> Events. Title, startsAt, basePrice, ManyToOne Venue. TicketService refuses a price below this base.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>3h</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>Display</span></div>
+  <div class="kicker" style="margin-top:8mm;">Display</div>
+  <h1>Tickets</h1>
+  <img src="images/ui-event-tickets.png" alt="Tickets" class="shot">
+  <p class="caption"><strong>Figure D17.</strong> Tickets. Seat label, price, status enum (RESERVED / PAID / CANCELLED / USED), optional purchasedAt, Event + Customer. Oral test: PAID without a timestamp, or a price under Event.basePrice, must 400. The generator still does not know this is a concert.</p>
+  <div class="note">The three apps share one React chrome. Language EN/SR and dark/light are generated once. The sidebar is the entity list from the model. There is no hand-typed menu.</div>
+  <div class="folio"><span>MBRS · FTN</span><span>3i</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>01 Motivation</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>What the course is for</h1>
+  
+  <p class="lede">MBRS is not a course in which one more business application is written by hand. It deals with ways to describe software at a useful level of abstraction and then derive it, so that a change in the business description does not mean rewriting the same layers again.</p>
+  <p>The lectures start from a practical fact: companies work in a market that changes faster than typical code. Competition, new technology, and a change in how work is done all demand software that can follow the firm. If every new entity means another week of repositories, controllers, forms, and SQL, the information system becomes the bottleneck.</p>
+  <p>Two families of answers appear in the course. One is agile process: short cycles, feedback. The other, and the centre of this project, is model-driven engineering. The system is described in a language a machine can read, then the repetitive part is generated.</p>
+  <p>The course definition of a model is stricter than “a diagram for the slide”.</p>
+  <div class="quote">A model is a simplified representation of a real system, created for a definite purpose. In MDE it is a description of a system, or part of a system, written in a well-defined language that supports automatic interpretation by a computer.</div>
+  <p>The last sentence is the point. A sketch that only humans understand is documentation. A model that a generator can walk is an engineering artefact. The same lectures insist on high abstraction: one notion from the problem - Book, Loan, Enrollment - should be one model element, not a pile of Java files the author already had in mind. If the model is just the code drawn as boxes, nothing was gained.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>4</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>01 Motivation</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>Why a generator, not a domain</h1>
+  
+  <p class="lede">An administrative CRUD application always has the same shape: registers, catalogues, search, links between records. Writing it three times teaches little.</p>
+  <p>Building a language and a generator that emit that shape from a model is exactly what the laboratories train: a UML profile as a lightweight DSL, an analyser that reads MagicDraw, FreeMarker templates, and a rule for mixing generated and hand-written code.</p>
+  <p>The topic is the code generator. The domain - library, student office, events - is only a case study. If the same generator takes a student-office model and still produces Spring Boot, the claim is proved.</p>
+  <p>That is why AdminGen is the product. The three generated applications are the evidence.</p>
+  <h3>MDA, without pretence</h3>
+  <p>MDA is one standardised way to do this: CIM, PIM, PSM, then code. We are not a full MDA chain. We take the useful core: a platform-independent description of the domain, and a generator that produces a platform-specific stack - Spring Boot, JPA, REST, React, H2.</p>
+  <p>Stahl and Völter in <em>Model-Driven Software Development</em> say it openly: models are not an extra document beside the system; they are the artefact from which the system is obtained. Kleppe, Warmer and Bast in <em>MDA Explained</em> make the same bet: raise the abstraction, keep the description formal enough to transform.</p>
+  <div class="note">On the oral: the PIM is the model. The PSM and the code are Spring and React. We are not a CIM-PIM-PSM toolkit.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>01 Motivation</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>What we actually did</h1>
+  
+  <p class="lede">A small language for administrative applications was defined. Stereotypes Entity, PersistentProperty, Searchable, DisplayName, and the usual association ends.</p>
+  <p>That is the lightweight path from the profile lectures: adapt UML instead of inventing a new language and a new editor. Static rules - exactly one display name, consistent associations, a valid seed - live in the analyser. They are the same kind of constraints that the OCL lectures put on a metamodel. We check them in the parser so the portable path does not depend on MagicDraw.</p>
+  <p>Three equally valid inputs feed one intermediate model:</p>
+  <table>
+    <thead><tr><th>Input</th><th>Why it exists</th></tr></thead>
+    <tbody>
+      <tr><td>MagicDraw project with the profile</td><td>the laboratory path</td></tr>
+      <tr><td>Portable XML instance</td><td>the generator runs without a licence and without the plugin</td></tr>
+      <tr><td>B-UML class model</td><td>the BESSER path</td></tr>
+    </tbody>
+  </table>
+  <p>From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land under <span class="mono">legacy/postman/</span>. Shared UI is written once and copied. Only what depends on the model goes through templates. That is the lecture advice: what is the same for every element goes into a small framework; the generator makes only what differs.</p>
+  <p>Hand-written code is the exception, not the application. Those lectures exist because regeneration that wipes the programmer’s work kills the method. We use controlled inheritance. The generator always overwrites Abstract*Service and never touches a concrete *Service that already exists.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>01 Motivation</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>Why this is worth doing</h1>
+  
+  <p>First as engineering. The important decisions - what is an entity, what is searched, how records are linked - sit in one place. The Java and TypeScript that follow are a consequence. When the domain grows, you extend the model and regenerate. You do not hunt through controllers for a missed column.</p>
+  <p>Second as course work. The project is one thread through metamodelling, profiles, constraints, code generation, MagicDraw OpenAPI, templates, and joining generated and hand-written code. The oral can follow that thread, instead of defending a hand-written ticket system that was never the assignment.</p>
+  <p>Third as honesty about scope. We generate CRUD administration, not an arbitrary information system. Rules that stereotypes cannot say stay in the hand-written hook. That is not a failure of the generator. That is the split the lectures ask for. The point of MBRS here is to know where the machine stops and the programmer starts.</p>
+  <h3>One rule per case study</h3>
+  <table>
+    <thead><tr><th>Case study</th><th>Class</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Library</td><td>LoanService</td><td>dueDate is not before loanDate</td></tr>
+      <tr><td>Student office</td><td>EnrollmentService</td><td>PASSED needs a grade 6-10; an unfinished enrollment has no grade</td></tr>
+      <tr><td>Event ticketing</td><td>TicketService</td><td>PAID needs purchasedAt; the price is not below basePrice</td></tr>
+    </tbody>
+  </table>
+  <p>That is “one small function that fits the generated code”. Three domains and one console exist to show that the generator does not know and does not care which business is in the model. Change the model, run the same scripts, get another admin application.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>7</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>02 Scope</span></div>
+  <div class="kicker" style="margin-top:8mm;">02</div>
+  <h1>What enters the project</h1>
+  
+  <table>
+    <thead><tr><th>Component</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>UML profile and Biblioteka .mdzip</td><td>metamodel/</td></tr>
+      <tr><td>XML demonstration models</td><td>models/ - library, student-office, event-ticketing</td></tr>
+      <tr><td>B-UML models + Jinja generator</td><td>besser/</td></tr>
+      <tr><td>Static validation</td><td>ModelParser.validate / admingen_besser.analyzer</td></tr>
+      <tr><td>FreeMarker generator and templates</td><td>src/admingen/, templates/</td></tr>
+      <tr><td>Generated applications</td><td>generated/, generated-besser/</td></tr>
+      <tr><td>Optional Postman collections</td><td>legacy/postman/</td></tr>
+      <tr><td>Hand-written integration</td><td>handwritten/ - Loan, Enrollment, Ticket</td></tr>
+      <tr><td>MagicDraw plugin</td><td>plugin/ → after deploy, plugins/admingen</td></tr>
+    </tbody>
+  </table>
+  <p>The idea presentation is a separate artefact. The OCL assignment is a separate course homework and is not part of this generator. The same kind of rules live in the generator, in the parser.</p>
+  <div class="pipe">
+    <div class="cell"><div class="n">language</div><b>Profile</b><span>AdminGenProfile on a UML class, property, enumeration.</span></div>
+    <div class="cell"><div class="n">check</div><b>Analyzer</b><span>Well-formedness before templates. Fails with IllegalStateException.</span></div>
+    <div class="cell"><div class="n">derivation</div><b>M2T</b><span>FreeMarker or Jinja. The same intermediate model.</span></div>
+    <div class="cell"><div class="n">exception</div><b>Hook</b><span>beforeSave in the concrete service. kept.</span></div>
+  </div>
+  <p class="caption"><strong>Figure 1.</strong> Four things the project actually delivers. The rest is a case study.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>8</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>02 Scope</span></div>
+  <div class="kicker" style="margin-top:8mm;">02</div>
+  <h1>The generator boundary</h1>
+  
+  <h3>What is generated</h3>
+  <table>
+    <thead><tr><th>Layer</th><th>Artefact</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td>JPA entity, repository, Abstract*Service, REST, CORS, 400 handler</td><td>template</td></tr>
+      <tr><td>Data</td><td>H2 schema, seed, application.properties</td><td>template</td></tr>
+      <tr><td>Frontend</td><td>React list, search, create, edit, delete, EN/SR, dark/light</td><td>template + static chrome</td></tr>
+      <tr><td>Check</td><td>optional Postman collection per model</td><td>template, legacy/postman/</td></tr>
+      <tr><td>Rule</td><td>LoanService, EnrollmentService, TicketService</td><td>hand-written, kept</td></tr>
+    </tbody>
+  </table>
+  <h3>What is not generated</h3>
+  <p>An arbitrary information system. Authentication. Workflow. Reports. Business rules that a stereotype cannot say. Those stay in the hook or outside this project.</p>
+  <div class="note">Shared UI is written once and copied. Only what depends on the model goes through templates. The framework holds what is the same. The generator makes the difference.</div>
+  <p>The generated user interface supports list, search, create, edit, and delete. Update is also on REST, PUT. The React pages have an edit form. That is the state of the output.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>9</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>03 Pipeline</span></div>
+  <div class="kicker" style="margin-top:8mm;">03</div>
+  <h1>Three inputs, one intermediate model</h1>
+  
+  <p>The analyser reduces MagicDraw, XML, and B-UML to the same AdminGen model. From there FreeMarker or Jinja write the same application shape. BESSER is not a second project. It is only a second front end.</p>
+  <div class="pipe">
+    <div class="cell"><div class="n">01 input</div><b>Model</b><span>MagicDraw + AdminGenProfile. Portable XML. B-UML in BESSER.</span></div>
+    <div class="cell"><div class="n">02 check</div><b>Analyzer</b><span>Exactly one display name. Unique tableName. mappedBy. joinTable. Property type.</span></div>
+    <div class="cell"><div class="n">03 template</div><b>M2T</b><span>FreeMarker on the laboratory path. Jinja on the BESSER path. The same intermediate model.</span></div>
+    <div class="cell"><div class="n">04 output</div><b>Application</b><span>Spring Boot 3, JPA, REST, H2, React. Optional Postman. Hub with three tabs.</span></div>
+  </div>
+  <p class="caption"><strong>Figure 2.</strong> Generation flow. A change of domain means a change of model, not a change of generator.</p>
+  <table>
+    <thead><tr><th>Input</th><th>Where it is seen</th><th>Engine</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>MagicDraw .mdzip</td><td>menu AdminGen → Generate</td><td>FreeMarker</td><td>generated / from-magicdraw</td></tr>
+      <tr><td>XML instance</td><td>generate.ps1</td><td>FreeMarker</td><td>generated / library, student-office, event-ticketing</td></tr>
+      <tr><td>B-UML DomainModel</td><td>besser / generate.ps1</td><td>Jinja</td><td>generated-besser / the same slugs</td></tr>
+    </tbody>
+  </table>
+  <p>XML exists because MagicDraw is not always at hand. The same content as the Biblioteka diagram. The BESSER path answers the question from the email: if you model a student office there, do you still get Spring Boot. Yes.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>10</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>03 Pipeline</span></div>
+  <div class="kicker" style="margin-top:8mm;">03</div>
+  <h1>Entry points</h1>
+  
+  <table>
+    <thead><tr><th>Entry point</th><th>Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td>Terminal</td><td>generate.ps1 [library | student-office | event-ticketing | all] compiles src/ and runs admingen.Generator</td></tr>
+      <tr><td>MagicDraw</td><td>AdminGen → Generate exports models/from-magicdraw.xml, then the same script</td></tr>
+      <tr><td>BESSER</td><td>besser/generate.ps1 [showcase] runs AdminGenSpringBootGenerator (Jinja)</td></tr>
+    </tbody>
+  </table>
+  <div class="seq">
+    <div class="s"><div class="n">1</div><b>javac</b><span>src/admingen</span></div>
+    <div class="s"><div class="n">2</div><b>parse</b><span>XML or B-UML → Model</span></div>
+    <div class="s"><div class="n">3</div><b>validate</b><span>or IllegalStateException</span></div>
+    <div class="s"><div class="n">4</div><b>render</b><span>FreeMarker / Jinja</span></div>
+    <div class="s"><div class="n">5</div><b>keep</b><span>concrete *Service</span></div>
+  </div>
+  <p class="caption"><strong>Figure 3.</strong> Portable path. MagicDraw Generate does the first step (XML), then enters the same sequence.</p>
+  <p>MagicDraw 17 ships Java 8. The generator needs 17+. That is why Generate calls an external JDK, not the tool’s bundled JRE. HubGenerator scans models/*.xml and emits generated/hub/: one console, a tab per showcase.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>11</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>04 Organisation</span></div>
+  <div class="kicker" style="margin-top:8mm;">04</div>
+  <h1>What stands in team-project</h1>
+  
+  <div class="dir"><span class="d">team-project/</span>
+  ├── AdminGen.bat              demo window
+  ├── generate.ps1              FreeMarker path
+  ├── run.ps1                   three APIs + hub :5100
+  ├── src/admingen/             Generator, parser, hub
+  ├── templates/                FreeMarker + static React
+  ├── models/                   library, student-office, event-ticketing, from-magicdraw
+  ├── handwritten/              Generation Gap services
+  ├── metamodel/                AdminGenProfile, Biblioteka.mdzip
+  ├── plugin/                   MagicDraw OpenAPI
+  ├── besser/                   B-UML + Jinja
+  ├── tools/                    launcher, env
+  ├── tests/                    live REST + tsc
+  ├── legacy/postman/           optional collections
+  ├── generated/                FreeMarker output (not in git)
+  └── generated-besser/         Jinja output (not in git)</div>
+  <p class="caption"><strong>Figure 4.</strong> generated/ and generated-besser/ are made by scripts. Git receives the model, the templates, the hand-written services, and the plugin.</p>
+  <table>
+    <thead><tr><th>Folder</th><th>Free to change</th></tr></thead>
+    <tbody>
+      <tr><td>models/, besser/models/</td><td>yes - that is the input</td></tr>
+      <tr><td>templates/, src/, besser/admingen_besser/</td><td>yes - that is the generator</td></tr>
+      <tr><td>handwritten/</td><td>yes - that is the hook</td></tr>
+      <tr><td>generated/, generated-besser/</td><td>no, except a concrete *Service that is already kept</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>12</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>05 Profile</span></div>
+  <div class="kicker" style="margin-top:8mm;">05</div>
+  <h1>Lightweight DSL: AdminGenProfile</h1>
+  
+  <p>The profile does not introduce new metaclasses. It attaches to Class, Property, and Enumeration. That is the lightweight path from the UML 2 profile lectures. Specialisation goes through stereotypes, tags, and constraints. Existing UML is not cancelled.</p>
+  <table>
+    <thead><tr><th>Stereotype</th><th>On what</th><th>Tags</th><th>What the generator does</th></tr></thead>
+    <tbody>
+      <tr><td>Entity</td><td>Class</td><td>tableName, labelSr, labelEn, pluralLabel</td><td>JPA + table + REST + page</td></tr>
+      <tr><td>PersistentProperty</td><td>Property</td><td>columnName, unique, nullable, length</td><td>column</td></tr>
+      <tr><td>Searchable</td><td>Property</td><td>marker</td><td>filter and search endpoint</td></tr>
+      <tr><td>DisplayName</td><td>Property</td><td>marker</td><td>label; exactly one per entity</td></tr>
+      <tr><td>ManyToOne</td><td>association end</td><td>fetchType, cascade, joinColumn, nullable</td><td>FK, dropdown</td></tr>
+      <tr><td>OneToMany</td><td>end</td><td>mappedBy, fetchType, cascade</td><td>inverse collection</td></tr>
+      <tr><td>ManyToMany</td><td>end</td><td>mappedBy, joinTable, fetchType</td><td>join table</td></tr>
+      <tr><td>Enumeration</td><td>Enumeration</td><td>labelSr</td><td>Java enum and combo</td></tr>
+    </tbody>
+  </table>
+  <p>Navigation in the profile OCL rules, if they were evaluated in MagicDraw: from the stereotype to the metaclass <span class="mono">self.base_Class</span>, from the metaclass to the stereotype <span class="mono">self.extension_Entity</span>. We execute those rules in the parser, so the XML and BESSER paths do not depend on the tool.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>13</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>05 Profile</span></div>
+  <div class="kicker" style="margin-top:8mm;">05</div>
+  <h1>Intermediate-model classes</h1>
+  
+  <p>The intermediate model is what the parser builds. MagicDraw, XML, and B-UML all end here.</p>
+  <div class="mm">
+    <div class="box"><h5>Model</h5><ul><li>name</li><li>basePackage</li><li>entities 0..*</li><li>enumerations 0..*</li></ul></div>
+    <div class="box"><h5>Entity</h5><ul><li>name, tableName</li><li>labelSr / labelEn</li><li>pluralLabel</li><li>properties 1..*</li><li>references 0..*</li></ul></div>
+    <div class="box"><h5>Property</h5><ul><li>name, type, columnName</li><li>nullable, unique, length</li><li>searchable</li><li>displayName</li></ul></div>
+    <div class="box"><h5>Reference</h5><ul><li>name, target, kind</li><li>mappedBy, fetch, cascade</li><li>joinColumn, joinTable</li><li>kind: ManyToOne | OneToMany | ManyToMany</li></ul></div>
+  </div>
+  <p class="caption" style="margin-top:3mm;"><strong>Figure 5.</strong> A property type is String, Integer, Long, Boolean, LocalDate, LocalDateTime, BigDecimal, or the name of an existing enumeration.</p>
+  <table>
+    <thead><tr><th>Intermediate model</th><th>UML profile</th></tr></thead>
+    <tbody>
+      <tr><td>Entity</td><td>«Entity» on Class</td></tr>
+      <tr><td>Property</td><td>«PersistentProperty» + optionally «Searchable» / «DisplayName»</td></tr>
+      <tr><td>Reference.kind</td><td>«ManyToOne» / «OneToMany» / «ManyToMany»</td></tr>
+      <tr><td>Enumeration</td><td>«Enumeration» on UML Enumeration</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>14</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>05 Profile</span></div>
+  <div class="kicker" style="margin-top:8mm;">05</div>
+  <h1>Principal Java types of the generator</h1>
+  
+  <p>The generator consumes Model. ModelParser builds it from XML. The MagicDraw path first exports XML. The BESSER analyser builds the same Model from a DomainModel.</p>
+  <div class="win eclipse">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> src/admingen · types</div>
+    <pre class="code">Generator.main → generate(model, templates, out)
+ModelParser.parse(file) → Model
+ModelParser.validate(model)
+
+Model { name, basePackage, entities, enumerations }
+Entity *-- Property
+Entity *-- Reference
+Model  *-- Enumeration
+
+ModelSource
+  XmlModelSource
+  MagicDrawModelAnalyzer   <span class="cm">// portable reader</span>
+MagicDrawOpenApiAnalyzer   <span class="cm">// plugin, live model</span></pre>
+  </div>
+  <p class="caption"><strong>Figure 6.</strong> The same Model goes into FreeMarker. The BESSER analyser builds the same shape, then hands it to Jinja.</p>
+  <p>XmlModelSource and the MagicDraw path share the parser. The plugin does not implement a second generator. It exports XML and calls generate.ps1.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>15</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>06 Semantics</span></div>
+  <div class="kicker" style="margin-top:8mm;">06</div>
+  <h1>Rules before generation</h1>
+  
+  <p>Full OCL evaluation is not executed inside MagicDraw in this project. Equivalent constraints are in ModelParser.validate. The separate OCL assignment concerns the lecture metamodel and is not part of this generator.</p>
+  <div class="ocl">context Entity inv oneDisplayName:
+  self.properties->select(displayName)->size() = 1
+
+context Reference inv targetExists:
+  self.model.entities->includes(self.target)
+
+context Reference inv oneToManyInverse:
+  self.kind = RefKind::OneToMany implies self.mappedBy &lt;&gt; null
+
+context Model inv uniqueNames:
+  self.entities->isUnique(name) and self.entities->isUnique(tableName)
+
+context Property inv validType:
+  primitiveTypes->includes(self.type)
+  or self.model.enumerations->exists(e | e.name = self.type)</div>
+  <p class="caption"><strong>Figure 7.</strong> The same kind of invariants as on P03. If they fail, generation does not start.</p>
+  <p>Additionally, on an owning ManyToMany: joinTable must exist. A seed may refer only to existing identifiers. The BESSER analyser does the same check before the Jinja render.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>16</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>07 Library</span></div>
+  <div class="kicker" style="margin-top:8mm;">07</div>
+  <h1>The main demonstration model</h1>
+  
+  <p>Package Biblioteka: Author, Book, Member, Loan, MembershipStatus. Diagram Biblioteka Domain. Profile AdminGenProfile applied to the model. The same content lives in XML and in the B-UML file.</p>
+  <div class="uml">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:3mm;">
+      <div class="box"><h5>Author <span class="st">«Entity»</span></h5><ul><li>firstName</li><li>lastName «DisplayName»</li><li>birthYear</li></ul></div>
+      <div class="box"><h5>Book <span class="st">«Entity»</span></h5><ul><li>title «DisplayName»</li><li>isbn unique</li><li>publishedYear</li><li>pageCount</li></ul></div>
+      <div class="box"><h5>Member <span class="st">«Entity»</span></h5><ul><li>cardNumber</li><li>fullName «DisplayName»</li><li>status: MembershipStatus</li></ul></div>
+      <div class="box"><h5>Loan <span class="st">«Entity»</span></h5><ul><li>loanDate</li><li>dueDate</li><li>returnDate</li></ul></div>
+    </div>
+    <p style="margin:3mm 0 0;font-size:7.6pt;color:#3a342c;">Author n-n Book (join book_author). Book 1-* Loan. Member 1-* Loan. MembershipStatus: ACTIVE, EXPIRED, BANNED.</p>
+  </div>
+  <p class="caption"><strong>Figure 8.</strong> Library domain. ManyToMany, OneToMany/ManyToOne, and an enumeration in one model.</p>
+  <table>
+    <thead><tr><th>Link</th><th>Kind</th><th>Generated</th></tr></thead>
+    <tbody>
+      <tr><td>Book.authors / Author.books</td><td>ManyToMany, join book_author</td><td>join table, multi-author dropdown</td></tr>
+      <tr><td>Loan.book</td><td>ManyToOne EAGER</td><td>FK book_id</td></tr>
+      <tr><td>Loan.member</td><td>ManyToOne LAZY</td><td>FK member_id</td></tr>
+      <tr><td>Member.status</td><td>enumeration</td><td>Java enum + combo</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>17</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>07 Library</span></div>
+  <div class="kicker" style="margin-top:8mm;">07</div>
+  <h1>Portable XML instance</h1>
+  
+  <p>models/library.xml encodes the same content. generate.ps1 without arguments generates all three showcases. The B-UML counterpart is besser/models/library.py.</p>
+  <div class="win besser">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> models/library.xml</div>
+    <pre class="code">&lt;model name="Library" basePackage="com.ftn.library"&gt;
+  &lt;entity name="Book" tableName="book" label="Book" pluralLabel="Books"&gt;
+    &lt;property name="title" type="String" searchable="true" displayName="true"/&gt;
+    &lt;property name="isbn" type="String" unique="true" searchable="true"/&gt;
+    &lt;reference name="authors" target="Author" kind="ManyToMany"
+               joinTable="book_author"/&gt;
+    &lt;seed&gt;
+      &lt;row title="Nineteen Eighty-Four" isbn="978-0-452-28423-4"/&gt;
+    &lt;/seed&gt;
+  &lt;/entity&gt;
+&lt;/model&gt;</pre>
+  </div>
+  <p class="caption"><strong>Figure 9.</strong> The seed travels with the model. The same rows appear in H2, in the UI, and in GET /api/book.</p>
+  <p>Seed: Orwell, Le Guin, Calvino; three books; members Anna Peterson, Mark Johnson, Elena Nikolic; two loans. That is not decoration. It is part of the model, so the demo does not start with an empty database.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>18</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>08 Other studies</span></div>
+  <div class="kicker" style="margin-top:8mm;">08</div>
+  <h1>Student office</h1>
+  
+  <p>This is the example from the supervisor’s email. If we model an office in BESSER, do we still get Spring Boot. Yes. The generator does not change. The model changes.</p>
+  <div class="uml">
+    <div style="display:flex;justify-content:space-between;gap:3mm;">
+      <div class="box"><h5>Department</h5><ul><li>name «DisplayName»</li><li>code unique</li></ul></div>
+      <div class="box"><h5>Professor</h5><ul><li>firstName</li><li>lastName «DisplayName»</li><li>email</li></ul></div>
+      <div class="box"><h5>Course</h5><ul><li>title «DisplayName»</li><li>code, espb</li></ul></div>
+      <div class="box"><h5>Student</h5><ul><li>indexNumber</li><li>fullName «DisplayName»</li><li>studyYear</li></ul></div>
+      <div class="box"><h5>Enrollment</h5><ul><li>enrolledOn</li><li>grade</li><li>status</li></ul></div>
+    </div>
+    <p style="margin:3mm 0 0;font-size:7.6pt;">Professor → Department. Course → lecturer Professor. Course n-n assistants. Enrollment → Student, Course. Status: ENROLLED, PASSED, FAILED, WITHDRAWN.</p>
+  </div>
+  <p class="caption"><strong>Figure 10.</strong> The seed deliberately carries our index numbers and the course MBRS. So it is visible that this is our example.</p>
+  <table>
+    <thead><tr><th>Field</th><th>Rule in EnrollmentService</th></tr></thead>
+    <tbody>
+      <tr><td>status = PASSED</td><td>the grade must be 6-10</td></tr>
+      <tr><td>status = ENROLLED or WITHDRAWN</td><td>the grade must be empty</td></tr>
+    </tbody>
+  </table>
+  <p>API :8081. The same shape as Library. Entities: /api/department, /professor, /course, /student, /enrollment.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>19</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>08 Other studies</span></div>
+  <div class="kicker" style="margin-top:8mm;">08</div>
+  <h1>Ticket sales</h1>
+  
+  <p>The domain from the idea proposal. It remains a case study. We do not implement an event system by hand.</p>
+  <div class="uml">
+    <div style="display:flex;justify-content:space-between;gap:3mm;">
+      <div class="box"><h5>Venue</h5><ul><li>name «DisplayName»</li><li>city, capacity</li></ul></div>
+      <div class="box"><h5>Artist</h5><ul><li>name «DisplayName»</li><li>genre</li></ul></div>
+      <div class="box"><h5>Event</h5><ul><li>title «DisplayName»</li><li>startsAt, basePrice</li></ul></div>
+      <div class="box"><h5>Customer</h5><ul><li>fullName «DisplayName»</li><li>email unique</li></ul></div>
+      <div class="box"><h5>Ticket</h5><ul><li>seatLabel</li><li>price, status</li><li>purchasedAt</li></ul></div>
+    </div>
+    <p style="margin:3mm 0 0;font-size:7.6pt;">Event → Venue. Event n-n Artist (event_performer). Ticket → Event, Customer. Status: RESERVED, PAID, CANCELLED, USED.</p>
+  </div>
+  <p class="caption"><strong>Figure 11.</strong> TicketService: PAID must have purchasedAt. The price must not fall below Event.basePrice.</p>
+  <table>
+    <thead><tr><th>Case study</th><th>Entities</th><th>Port</th><th>Hand-written</th></tr></thead>
+    <tbody>
+      <tr><td>Library</td><td>4 + enum</td><td>8080</td><td>LoanService</td></tr>
+      <tr><td>Student office</td><td>5 + enum</td><td>8081</td><td>EnrollmentService</td></tr>
+      <tr><td>Event ticketing</td><td>5 + enum</td><td>8082</td><td>TicketService</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>20</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>09 Generator</span></div>
+  <div class="kicker" style="margin-top:8mm;">09</div>
+  <h1>Templates</h1>
+  
+  <p>Under templates/ there are about 24 FreeMarker templates. Shared chrome is in templates/frontend/static/ and is copied: language EN/SR, dark theme by default, hamburger on a narrow window.</p>
+  <table>
+    <thead><tr><th>Group</th><th>Templates</th></tr></thead>
+    <tbody>
+      <tr><td>Backend skeleton</td><td>pom, application, application_properties, cors_config, rest_exception_handler</td></tr>
+      <tr><td>Per entity</td><td>entity, enumeration, repository, service_abstract, service_concrete, controller</td></tr>
+      <tr><td>Data</td><td>schema, data_sql</td></tr>
+      <tr><td>Frontend</td><td>package.json, vite, index, App, config + static EntityPage, api, ui, styles</td></tr>
+      <tr><td>Hub</td><td>hub/App, config, index, package, vite</td></tr>
+      <tr><td>Check</td><td>optional postman_collection under legacy/postman/</td></tr>
+    </tbody>
+  </table>
+  <p>The Jinja series in besser/admingen_besser/templates/ covers the same set of artefacts. That is why FreeMarker and BESSER output look the same over HTTP.</p>
+  <div class="note">service_concrete.ftl is used only when the target file does not yet exist. If a handwritten or already generated concrete service exists, the generator writes kept.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>21</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>09 Generator</span></div>
+  <div class="kicker" style="margin-top:8mm;">09</div>
+  <h1>What one entity produces</h1>
+  
+  <div class="seq">
+    <div class="s"><div class="n">model</div><b>Book</b><span>«Entity»</span></div>
+    <div class="s"><div class="n">jpa</div><b>Book.java</b><span>columns, links</span></div>
+    <div class="s"><div class="n">layer</div><b>Repository</b><span>AbstractBookService</span></div>
+    <div class="s"><div class="n">http</div><b>BookController</b><span>CRUD + search</span></div>
+    <div class="s"><div class="n">ui</div><b>EntityPage</b><span>list, search, create, edit, delete</span></div>
+  </div>
+  <p class="caption"><strong>Figure 12.</strong> One notion in the model, five artefacts. Plus an SQL column and an optional Postman folder.</p>
+  <p>The controller offers a paginated list, get by id, create, update, delete, and search on every Searchable field. RestExceptionHandler maps Bean Validation and IllegalArgumentException from beforeSave to HTTP 400.</p>
+  <p>Shared artefacts per showcase: Spring Boot application class, CORS, H2, schema.sql, data.sql. An optional Postman JSON may be written under legacy/postman/.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>22</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>09 Generator</span></div>
+  <div class="kicker" style="margin-top:8mm;">09</div>
+  <h1>The REST the template actually writes</h1>
+  
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td>/api/{table}?page=&amp;size=</td><td>list, pagination</td></tr>
+      <tr><td>GET</td><td>/api/{table}/{id}</td><td>one record</td></tr>
+      <tr><td>GET</td><td>/api/{table}/search/by-{column}?value=</td><td>Searchable</td></tr>
+      <tr><td>POST</td><td>/api/{table}</td><td>create; beforeSave</td></tr>
+      <tr><td>PUT</td><td>/api/{table}/{id}</td><td>update; beforeSave; React edit form</td></tr>
+      <tr><td>DELETE</td><td>/api/{table}/{id}</td><td>beforeDelete / afterDelete</td></tr>
+    </tbody>
+  </table>
+  <p>The optional Postman collection also makes a “Create (missing required)” request so that 400 from validation is seen separately from 400 from the hand-written hook.</p>
+  <p>basePackage goes into Java packages. tableName goes into the URL and into SQL. label/pluralLabel go into the UI and into folder names in the collection. None of that is typed twice.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>23</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>10 Generation Gap</span></div>
+  <div class="kicker" style="margin-top:8mm;">10</div>
+  <h1>What is overwritten, what remains</h1>
+  
+  <p>Regeneration that wipes hand-written work kills the method. Two common strategies: protected regions in the same file, or physical separation. AdminGen uses physical separation with Template Method. It does not use protected regions in the same file.</p>
+  <div class="cols">
+    <div class="win eclipse">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> AbstractLoanService.java · generated</div>
+      <pre class="code"><span class="cm">/* GENERATED - do not edit */</span>
+<span class="ecl-kw">public abstract class</span> <span class="cls">AbstractLoanService</span> {
+
+    <span class="ecl-kw">public final</span> Loan save(Loan entity) {
+        beforeSave(entity);
+        Loan saved = repository.save(entity);
+        afterSave(saved);
+        <span class="ecl-kw">return</span> saved;
+    }
+
+    <span class="ecl-kw">protected void</span> beforeSave(Loan entity) { }
+}</pre>
+    </div>
+    <div class="win eclipse">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> LoanService.java · handwritten</div>
+      <pre class="code"><span class="ecl-kw">@Service</span>
+<span class="ecl-kw">public class</span> <span class="cls">LoanService</span>
+        <span class="ecl-kw">extends</span> AbstractLoanService {
+
+    <span class="ecl-kw">@Override</span>
+    <span class="ecl-kw">protected void</span> beforeSave(Loan entity) {
+        <span class="ecl-kw">if</span> (dueDate != <span class="ecl-kw">null</span>
+                &amp;&amp; dueDate.isBefore(loanDate)) {
+            <span class="ecl-kw">throw new</span> IllegalArgumentException(
+                <span class="str">"dueDate must not be before loanDate."</span>);
+        }
+    }
+}</pre>
+    </div>
+  </div>
+  <p class="caption"><strong>Figure 13.</strong> save is final. The hook is empty in the abstract class, filled in LoanService.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>24</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>10 Generation Gap</span></div>
+  <div class="kicker" style="margin-top:8mm;">10</div>
+  <h1>Regeneration flow</h1>
+  
+  <div class="seq">
+    <div class="s"><div class="n">1</div><b>write Abstract</b><span>always overwrite</span></div>
+    <div class="s"><div class="n">2</div><b>is there a concrete</b><span>handwritten or output</span></div>
+    <div class="s"><div class="n">3a</div><b>no</b><span>stub from service_concrete</span></div>
+    <div class="s"><div class="n">3b</div><b>yes</b><span>kept</span></div>
+    <div class="s"><div class="n">4</div><b>console</b><span>kept ... LoanService</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Class</th><th>Rule</th><th>HTTP</th></tr></thead>
+    <tbody>
+      <tr><td>LoanService</td><td>due date is not before the loan date</td><td>400</td></tr>
+      <tr><td>EnrollmentService</td><td>PASSED 6-10; ENROLLED/WITHDRAWN without a grade</td><td>400</td></tr>
+      <tr><td>TicketService</td><td>PAID + purchasedAt; price ≥ basePrice</td><td>400</td></tr>
+    </tbody>
+  </table>
+  <p>The same split on the BESSER path. Jinja respects the same handwritten folder. That is why the same rule is visible after generate.ps1 and after besser generate.ps1, in the React UI and in the optional collection.</p>
+  <p>Hooks beside beforeSave also exist and are empty: afterSave, beforeDelete, afterDelete. For the demo, beforeSave is enough.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>25</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>11 Eclipse</span></div>
+  <div class="kicker" style="margin-top:8mm;">11</div>
+  <h1>Plugin and generated project</h1>
+  
+  <p>The plugin is developed in Eclipse, as in the laboratories. OpenAPI, Ant, a menu in MagicDraw. The generated Spring Boot project is imported so that what the template writes can be seen. It is not Eclipse Modeling. It is not xText.</p>
+  <div class="win eclipse">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Eclipse IDE - AdminGen · Java</div>
+    <div style="display:grid;grid-template-columns:40mm 1fr;min-height:68mm;">
+      <div class="tree" style="border-right:0.4pt solid #323438;background:#252629;">
+        <div style="color:#9aa0a6;margin-bottom:1mm;">PACKAGE EXPLORER</div>
+        ▾ plugin<br>
+        &nbsp;&nbsp;▾ src/admingen/md<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;AdminGenPlugin<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;MainMenuConfigurator<br>
+        <span class="on">AdminGenGenerateAction</span>
+        &nbsp;&nbsp;&nbsp;&nbsp;CreateDemoModelAction<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;ShowClassDiagramAction<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;MagicDrawOpenApiAnalyzer<br>
+        ▾ generated/library/backend<br>
+        &nbsp;&nbsp;▾ com.ftn.library<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;model/Book<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;controller/BookController<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;service/generated/AbstractLoanService<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;service/LoanService
+      </div>
+      <pre class="code"><span class="ecl-kw">public class</span> <span class="cls">AdminGenGenerateAction</span>
+        <span class="ecl-kw">extends</span> MDAction {
+    <span class="ecl-kw">public void</span> actionPerformed(ActionEvent e) {
+        File xml = <span class="ecl-kw">new</span> File(root,
+            <span class="str">"models/from-magicdraw.xml"</span>);
+        MagicDrawOpenApiAnalyzer.exportXml(project, xml);
+        runGenerate(xml, outDir, slug);
+    }
+}</pre>
+    </div>
+  </div>
+  <p class="caption"><strong>Figure 14.</strong> Left: plugin and output. Right: Generate: export the model, then the same generator as from the console.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>26</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>11 Eclipse</span></div>
+  <div class="kicker" style="margin-top:8mm;">11</div>
+  <h1>AdminGen menu and deploy</h1>
+  
+  <table>
+    <thead><tr><th>Action</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td>Create Demo Biblioteka Model</td><td>Profile + Biblioteka content, saves .mdzip</td></tr>
+      <tr><td>Show Class Diagram</td><td>Redraws Biblioteka Domain</td></tr>
+      <tr><td>Generate AdminGen app</td><td>XML export, then generate.ps1</td></tr>
+    </tbody>
+  </table>
+  <p>Classes: AdminGenPlugin, MainMenuConfigurator, three actions, MagicDrawOpenApiAnalyzer, SeedMerger. Generate reads ADMINGEN_HOME to find generate.ps1. Deploy: plugin/deploy.ps1, then restart MagicDraw. If the tool shows a licence dialogue, Agree / OK.</p>
+  <p>An Eclipse rebuild is optional. Import plugin/, external JARs from MagicDraw lib, compliance 1.7. It is not needed for consultations. The plugin is already deployed. In Eclipse the source and the generated backend are shown.</p>
+  <div class="note">If Eclipse does not see the MagicDraw JAR, the demo still stands. You show the code and the output, not a live plugin build.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>27</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>12 Execution</span></div>
+  <div class="kicker" style="margin-top:8mm;">12</div>
+  <h1>Tools and order</h1>
+  
+  <table>
+    <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>JDK 17+ (21 used here)</td><td>generate.ps1, Spring Boot</td></tr>
+      <tr><td>Maven 3.9+</td><td>backend</td></tr>
+      <tr><td>Node.js, npm</td><td>frontend, hub</td></tr>
+      <tr><td>MagicDraw 17.0.3</td><td>laboratory modelling; academic licence</td></tr>
+      <tr><td>Python 3.12 + besser</td><td>B-UML path, besser/.venv</td></tr>
+      <tr><td>Eclipse IDE for Java</td><td>plugin + review of generated code</td></tr>
+      <tr><td>AdminGen.bat</td><td>desktop window: Eclipse, BESSER, About</td></tr>
+      <tr><td>Postman</td><td>optional collections under legacy/postman/</td></tr>
+    </tbody>
+  </table>
+  <div class="seq">
+    <div class="s"><div class="n">1</div><b>AdminGen.bat</b><span>Eclipse / BESSER / About</span></div>
+    <div class="s"><div class="n">2</div><b>generate.ps1</b><span>three showcases + hub</span></div>
+    <div class="s"><div class="n">3</div><b>run.ps1</b><span>8080-8082 + 5100</span></div>
+    <div class="s"><div class="n">4</div><b>React UI</b><span>list, edit, 400, save</span></div>
+    <div class="s"><div class="n">5</div><b>BESSER</b><span>1-3 models, React UI</span></div>
+  </div>
+  <p>ADMINGEN_HOME points to the team root (the folder with generate.ps1). deploy.ps1 configures that as well. The JDK for MagicDraw remains the bundled JRE 8. The JDK for the generator is external. Warp is optional.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>28</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>12 Execution</span></div>
+  <div class="kicker" style="margin-top:8mm;">12</div>
+  <h1>Addresses</h1>
+  
+  <table>
+    <thead><tr><th>Surface</th><th>Address</th></tr></thead>
+    <tbody>
+      <tr><td>AdminGen hub</td><td>http://127.0.0.1:5100/</td></tr>
+      <tr><td>Library API</td><td>http://127.0.0.1:8080/api/…</td></tr>
+      <tr><td>Student office API</td><td>http://127.0.0.1:8081/api/…</td></tr>
+      <tr><td>Event ticketing API</td><td>http://127.0.0.1:8082/api/…</td></tr>
+      <tr><td>Library UI standalone</td><td>:5173 - run.ps1 library</td></tr>
+      <tr><td>Student office UI</td><td>:5174</td></tr>
+      <tr><td>Event ticketing UI</td><td>:5175</td></tr>
+    </tbody>
+  </table>
+  <h3>BESSER execution</h3>
+  <p>AdminGen.bat: mark the models (at least one, at most three), Generate. The same by hand: cd besser; generate.ps1 student-office. The first time it builds a venv. Output generated-besser/student-office. Port 8081, the same as the FreeMarker path. Do not raise both backends on the same port at the same time.</p>
+  <p>If something is already running: hub Vite is 5100. An old Java on 8080 collides. Close the old windows, then run.ps1 again.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>29</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>13 Mapping</span></div>
+  <div class="kicker" style="margin-top:8mm;">13</div>
+  <h1>From stereotype to code</h1>
+  
+  <table>
+    <thead><tr><th>Model element</th><th>Generated artefact</th></tr></thead>
+    <tbody>
+      <tr><td>«Entity» Book</td><td>Book.java, repository, services, BookController, UI page</td></tr>
+      <tr><td>«PersistentProperty» title</td><td>column and form field</td></tr>
+      <tr><td>«Searchable»</td><td>filter on the list, GET .../search/by-title</td></tr>
+      <tr><td>«DisplayName»</td><td>label in the table and in the select</td></tr>
+      <tr><td>«ManyToOne» book on Loan</td><td>FK and dropdown</td></tr>
+      <tr><td>«ManyToMany» Author-Book</td><td>join table book_author</td></tr>
+      <tr><td>«Enumeration» MembershipStatus</td><td>Java enum and combo</td></tr>
+    </tbody>
+  </table>
+  <p>The information sits in one place. A change of labelSr changes the UI. A change of searchable changes both the frontend and the controller. A change of joinTable changes JPA and SQL. That is the single source of information from the generator lectures.</p>
+  <div class="note">If the model says that isbn is unique and searchable, the template does not guess. It writes the column, the unique constraint, and the search endpoint.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>30</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>14 BESSER</span></div>
+  <div class="kicker" style="margin-top:8mm;">14</div>
+  <h1>B-UML input, the same Spring Boot</h1>
+  
+  <p>BESSER has no generator for this stack. AdminGenSpringBootGenerator implements GeneratorInterface, walks the DomainModel, and hands the intermediate model to Jinja templates. Student office is the example from the email.</p>
+  <div class="win besser">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> student_office.py · B-UML</div>
+    <pre class="code"><span class="kw">from</span> besser.BUML.metamodel.structural <span class="kw">import</span> (
+    Class, DomainModel, Enumeration, Property
+)
+student = Class(name=<span class="str">"Student"</span>, attributes={
+    index_number, full_name, email, study_year
+})
+MODEL = DomainModel(name=<span class="str">"StudentOffice"</span>, types={...})
+PROFILE = AdminGenProfile(
+    display_names={<span class="str">"Student"</span>: <span class="str">"fullName"</span>},
+    searchable={<span class="str">"Student"</span>: [<span class="str">"indexNumber"</span>, <span class="str">"fullName"</span>]},
+)</pre>
+  </div>
+  <p class="caption"><strong>Figure 15.</strong> B-UML does not carry AdminGen tags. PROFILE fills them in: display name, searchable, lengths, many-to-many owner, seed.</p>
+  <p>Three B-UML files: library.py, student_office.py, event_ticketing.py. Optional: generate.ps1 library --Backend xml builds a bridge to FreeMarker XML.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>31</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>14 BESSER</span></div>
+  <div class="kicker" style="margin-top:8mm;">14</div>
+  <h1>What is run, what is said</h1>
+  
+  <div class="cols">
+    <div>
+      <h3>Launch</h3>
+      <p class="small">From the besser folder: generate.ps1 student-office. First time: venv and the besser package. Output generated-besser/student-office. API on 8081, the same shape as the FreeMarker path.</p>
+    </div>
+    <div>
+      <h3>What that shows</h3>
+      <p class="small">“If you modelled a student office in BESSER, the generator would still give Spring Boot for it.” Yes. The model changes. The generator does not.</p>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Part</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>besser/models/*.py</td><td>B-UML + AdminGenProfile tags</td></tr>
+      <tr><td>admingen_besser/analyzer.py</td><td>B-UML → intermediate model</td></tr>
+      <tr><td>admingen_besser/generator.py</td><td>GeneratorInterface</td></tr>
+      <tr><td>admingen_besser/templates/</td><td>Jinja M2T</td></tr>
+      <tr><td>admingen_besser/xml_writer.py</td><td>optional bridge to models/*.xml</td></tr>
+    </tbody>
+  </table>
+  <p>EnrollmentService still comes from handwritten/. Jinja does not overwrite it. Generation Gap holds on both paths.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>32</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>15 Postman</span></div>
+  <div class="kicker" style="margin-top:8mm;">15</div>
+  <h1>A collection from the model, not from the hand</h1>
+  
+  <p>Each generate.ps1 can write a Postman Collection v2.1. A folder per entity. Variables baseUrl and id. Import the JSON, then Send. That is evidence that REST is not only a slide. The collections are optional. They live under <span class="mono">legacy/postman/</span>. The oral and the demo use the React UI as the main path.</p>
+  <div class="win postman">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
+    <div class="pm-split">
+      <div class="pm-left">
+        <div class="g">Books</div>
+        <div class="pm-req"><span class="m get">GET</span> List</div>
+        <div class="pm-req"><span class="m get">GET</span> Search title</div>
+        <div class="g">Loans</div>
+        <div class="pm-req on"><span class="m post">POST</span> Create Loan</div>
+        <div class="pm-req"><span class="m get">GET</span> List Loans</div>
+      </div>
+      <div class="pm-right">
+        <div style="font-size:7.4pt;color:#bbb;margin-bottom:1.5mm;">POST &nbsp; {{baseUrl}}/api/loan</div>
+        <div class="status err">400 Bad Request</div>
+        <div class="json" style="margin-top:2mm;">{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "dueDate must not be before loanDate."
+}</div>
+        <div style="margin-top:2.4mm;font-size:7pt;color:#aaa;">body: loanDate 2026-03-10, dueDate 2026-03-01</div>
+      </div>
+    </div>
+  </div>
+  <p class="caption"><strong>Figure 16.</strong> 400 does not come from the template. It comes from LoanService.beforeSave.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>33</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>15 Postman</span></div>
+  <div class="kicker" style="margin-top:8mm;">15</div>
+  <h1>What to send first</h1>
+  
+  <div class="win postman">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> GET /api/book</div>
+    <div style="padding:2.4mm 3mm;">
+      <div class="status">200 OK</div>
+      <div class="json" style="margin-top:1.6mm;">content: [
+  { id: 1, title: "Nineteen Eighty-Four", isbn: "978-0-452-28423-4" },
+  { id: 2, title: "The Dispossessed",     isbn: "978-0-06-051275-4" },
+  { id: 3, title: "Invisible Cities",     isbn: "978-0-15-645380-8" }
+]</div>
+    </div>
+  </div>
+  <p class="caption"><strong>Figure 17.</strong> Seed from the model. The same rows stand in the XML and in the B-UML seed block.</p>
+  <table>
+    <thead><tr><th>Collection</th><th>baseUrl</th><th>First</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Library</td><td>:8080</td><td>List Books</td><td>bad Create Loan → 400</td></tr>
+      <tr><td>Student office</td><td>:8081</td><td>List Students</td><td>PASSED without a grade → 400</td></tr>
+      <tr><td>Event ticketing</td><td>:8082</td><td>List Events</td><td>PAID without purchasedAt → 400</td></tr>
+    </tbody>
+  </table>
+  <p>Optional BESSER collections sit under legacy/postman/generated/. The same request names. Another folder, the same contract. They are not required for the oral.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>34</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>16 Console</span></div>
+  <div class="kicker" style="margin-top:8mm;">16</div>
+  <h1>One console, three case studies</h1>
+  
+  <p>run.ps1 raises three APIs and the hub. Tabs switch the model. The sidebar is the entity list. Language EN/SR. Dark theme is the default. The screenshot is the running Library UI, not a reconstruction.</p>
+  <img src="images/ui-library-books.png" alt="Library Books" class="shot">
+  <p class="caption"><strong>Figure 18.</strong> Library, Books. Same chrome for office and events. Only the model changes. See Display pages 3a–3i for every entity.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>35</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>16 Console</span></div>
+  <div class="kicker" style="margin-top:8mm;">16</div>
+  <h1>The same generator, another tab</h1>
+  
+  <p>HubGenerator reads models/*.xml and builds the tabs. There is no hand-typed menu. Event ticketing is the same pattern: Venue, Artist, Event, Customer, Ticket. The generator still does not know that this is a concert.</p>
+  <img src="images/ui-student-office-students.png" alt="Students" class="shot">
+  <p class="caption"><strong>Figure 19.</strong> Student office, Students. Seed with our index numbers. Same chrome as Library and Event Ticketing.</p>
+  <img src="images/ui-event-tickets.png" alt="Tickets" class="shot">
+  <p class="caption"><strong>Figure 20.</strong> Event ticketing, Tickets. Spens Hall, Winter Jazz Night, seat A-12. TicketService is the hook: PAID needs purchasedAt; price must not undersell Event.basePrice.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>36</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>17 Checks</span></div>
+  <div class="kicker" style="margin-top:8mm;">17</div>
+  <h1>What passed</h1>
+  
+  <p>Re-run on 1 September 2026. These are not slides. They are compilation, live REST, and tsc.</p>
+  <table>
+    <thead><tr><th>Check</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>generate.ps1, all three FreeMarker showcases</td><td>OK; concrete services kept</td></tr>
+      <tr><td>besser generate, all three B-UML models</td><td>OK; the same kept</td></tr>
+      <tr><td>mvn compile on all six backends</td><td>OK</td></tr>
+      <tr><td>test-showcases.ps1 (list, search, 400, create, tsc)</td><td>58 passed, 0 failed</td></tr>
+      <tr><td>Live REST of student office on 8081 (BESSER)</td><td>seed student / course / enrollment</td></tr>
+      <tr><td>Hub on 5100</td><td>from generate.ps1, raised by run.ps1</td></tr>
+      <tr><td>MagicDraw plugin + Biblioteka Domain</td><td>opens with the profile</td></tr>
+    </tbody>
+  </table>
+  <h3>Mapping onto the course</h3>
+  <table>
+    <thead><tr><th>Lecture topic</th><th>Where it is in the project</th></tr></thead>
+    <tbody>
+      <tr><td>MDE, model as machine input</td><td>the whole pipeline</td></tr>
+      <tr><td>Metamodel / lightweight DSL</td><td>AdminGenProfile</td></tr>
+      <tr><td>Static semantics</td><td>analyser, the same kind of rules as the OCL assignment</td></tr>
+      <tr><td>Code generation</td><td>FreeMarker, Jinja</td></tr>
+      <tr><td>MagicDraw OpenAPI</td><td>plugin, Eclipse project</td></tr>
+      <tr><td>Integration of hand-written code</td><td>Generation Gap, beforeSave</td></tr>
+      <tr><td>BESSER / B-UML</td><td>the same generator, another input</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>37</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>18 Artefacts</span></div>
+  <div class="kicker" style="margin-top:8mm;">18</div>
+  <h1>What to change, what not to touch</h1>
+  
+  <table>
+    <thead><tr><th>Free</th><th>Overwrite on generate</th></tr></thead>
+    <tbody>
+      <tr><td>models/*.xml</td><td>generated entities</td></tr>
+      <tr><td>besser/models/*.py</td><td>controllers</td></tr>
+      <tr><td>templates (ftl / jinja)</td><td>Abstract*Service</td></tr>
+      <tr><td>src/admingen, besser/admingen_besser</td><td>most frontend files</td></tr>
+      <tr><td>handwritten/*Service</td><td>schema.sql, data.sql, optional Postman JSON</td></tr>
+      <tr><td>Biblioteka.mdzip through the MagicDraw UI</td><td>generated/hub chrome</td></tr>
+    </tbody>
+  </table>
+  <p>A concrete service in generated/ remains because the generator sees that the file already exists. The source of truth for that rule is handwritten/. If you delete LoanService from the output and leave handwritten, the next generate puts it back. If you delete both, you get an empty stub.</p>
+  <p>The OCL assignment and the idea slides are not part of this root. They do not mix into generate.ps1.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>38</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>19 Demonstration</span></div>
+  <div class="kicker" style="margin-top:8mm;">19</div>
+  <h1>Order in front of the screen</h1>
+  
+  <p>Eight to ten minutes. <span class="mono">AdminGen.bat</span>: MagicDraw or Eclipse, then BESSER and the React UI. Hub if time remains. Postman is optional and is not the defence path.</p>
+  <table>
+    <thead><tr><th>#</th><th>Where</th><th>What is seen</th><th>What is said</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Eclipse button</td><td>AdminGenGenerateAction, LoanService</td><td>Laboratory path. Menu. XML. Same generator. Generation Gap.</td></tr>
+      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>Another input, the same output.</td></tr>
+      <tr><td>3</td><td>React UI</td><td>list, bad save 400, good save, edit</td><td>CRUD from the model. The rule is hand-written.</td></tr>
+      <tr><td>4</td><td>Hub 5100</td><td>tabs Library / office / events</td><td>Same chrome, other model.</td></tr>
+    </tbody>
+  </table>
+  <h3>If asked</h3>
+  <table>
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>What is the DSL?</td><td>The profile. Lightweight path. We do not build a new editor.</td></tr>
+      <tr><td>Where is OCL?</td><td>The assignment is separate. The same kind of rules is in the analyser.</td></tr>
+      <tr><td>Why three domains?</td><td>To show that the generator does not know the business.</td></tr>
+      <tr><td>Why XML?</td><td>So it runs without a MagicDraw licence.</td></tr>
+      <tr><td>Is CRUD hand-written?</td><td>No. Hand-written work is three beforeSave methods.</td></tr>
+      <tr><td>MDA?</td><td>The PIM is the model. The PSM and the code are Spring and React. We are not a full chain.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>39</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · technical dossier</span><span>End</span></div>
+  <div class="kicker" style="margin-top:8mm;">Closing</div>
+  <h1>One sentence</h1>
+  <p class="lede">The generator is the topic. MagicDraw and FreeMarker are the laboratories. BESSER is the same generator over a B-UML model. Hand-written is one function. The domain is only proof that the generator does not know the business.</p>
+  <hr class="rule">
+  <div class="cols">
+    <div>
+      <div class="kicker">Team</div>
+      <p style="margin:0;">Laslo Uri, E2-163/2023<br>Denis Dautović, E2-166/2023</p>
+    </div>
+    <div>
+      <div class="kicker">Course</div>
+      <p style="margin:0;">MBRS, master semester 1<br>Faculty of Technical Sciences, Novi Sad</p>
+    </div>
+  </div>
+  <p class="caption" style="margin-top:10mm;">Full technical dossier, September 2026. The submission is the generator, not this HTML.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>40</span></div>
+</section>
+</body>
+</html>

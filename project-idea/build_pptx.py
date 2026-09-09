@@ -13,7 +13,7 @@ SLIDES = [
         "AdminGen",
         [
             "Model-driven generator full-stack CRUD administracije",
-            "MBRS — Metodologije brzog razvoja softvera",
+            "MBRS - Metodologije brzog razvoja softvera",
             "FTN Novi Sad · Master · 2025/2026",
             "Student: Laslo Uri, E2-163/2023",
             "(Dopuniti članove tima pre predaje)",
@@ -56,7 +56,7 @@ SLIDES = [
         ],
     ),
     (
-        "Demo scenario — Biblioteka",
+        "Demo scenario - Biblioteka",
         [
             "Entiteti: Author, Book, Member, Loan + enum MembershipStatus",
             "Veze: Book↔Author (M:N), Loan→Book/Member (N:1)",
@@ -67,9 +67,9 @@ SLIDES = [
     (
         "Plan rada i podela",
         [
-            "1) Profil + demo model u MagicDraw (.mdzip) — na labu",
-            "2) Šabloni backend/frontend — urađeno u team-project/",
-            "3) Integracija ručnog koda (P06) — urađeno (Template Method)",
+            "1) Profil + demo model u MagicDraw (.mdzip) - na labu",
+            "2) Šabloni backend/frontend - urađeno u team-project/",
+            "3) Integracija ručnog koda (P06) - urađeno (Template Method)",
             "4) (Opciono) MagicDraw plugin OpenAPI binding",
             "Rizik: MagicDraw dostupan samo na labu → XML pipeline je portable fallback",
         ],

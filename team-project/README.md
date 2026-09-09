@@ -1,54 +1,72 @@
-# AdminGen
+<p align="center">
+  <img src="docs/images/logo.png" alt="AdminGen" width="88" height="88">
+</p>
 
-Model-driven generator of CRUD administration apps.
+<h1 align="center">AdminGen</h1>
 
-**Docs:** [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md) |
-[Demo](docs/DEMO.md) |
-[Dossier (SR)](docs/dossier.html) |
-[Srpski](docs/README.sr.md) |
-[Magyar](docs/README.hu.md)
+<p align="center">
+  Generator for CRUD administration apps ·
+  <a href="docs/DOCUMENTATION.md">Documentation</a> ·
+  <a href="docs/DOCUMENTATION.sr.md">Srpski</a> ·
+  <a href="docs/DOCUMENTATION.hu.md">Magyar</a> ·
+  <a href="docs/AdminGen-en.pdf">PDF</a>
+</p>
 
-## Idea
+A profiled UML, XML, or B-UML model is validated and emitted as Spring Boot,
+React, and SQL. Three showcases (library, student office, event ticketing)
+show the generator does not know the domain.
 
-Draw a domain (profiled UML, XML, or B-UML). AdminGen validates it and emits
-Spring Boot + React + SQL. Three showcases prove the generator is domain-independent:
-library, student office, event ticketing.
+<p align="center">
+  <img src="docs/images/desktop-eclipse.png" alt="Desktop launcher, Eclipse page" width="680">
+</p>
+<p align="center"><em>Eclipse page — MagicDraw and plugin source. Neither starts the APIs.</em></p>
 
-## Layout
+<p align="center">
+  <img src="docs/images/desktop-besser.png" alt="Desktop launcher, BESSER page" width="680">
+</p>
+<p align="center"><em>BESSER page — check models, then Generate.</em></p>
+
+<p align="center">
+  <img src="docs/images/ui-student-office-students.png" alt="Generated Student office UI" width="680">
+</p>
+<p align="center"><em>Generated React UI — Student office, Students. Seed is the team.</em></p>
 
 ```text
 team-project/
-├── AdminGen.bat          demo window (Eclipse / BESSER / About)
-├── generate.ps1          FreeMarker path (XML / MagicDraw)
-├── run.ps1               three APIs + hub http://127.0.0.1:5100/
-├── src/admingen/         Java generator + parser + hub
-├── templates/            FreeMarker + shared React static files
+├── AdminGen.bat          desktop launcher
+├── generate.ps1          FreeMarker (XML / MagicDraw)
+├── run.ps1               XML/MagicDraw APIs + hub :5100
+├── run-besser.ps1        BESSER API + Vite UI
+├── src/admingen/         Java generator and parser
+├── templates/            FreeMarker + shared React
 ├── models/               XML showcases
-├── handwritten/          Generation Gap services (one per showcase)
-├── metamodel/            AdminGenProfile + Biblioteka.mdzip
+├── handwritten/          Generation Gap services
+├── metamodel/            AdminGenProfile, Biblioteka.mdzip
 ├── plugin/               MagicDraw OpenAPI plugin
-├── besser/               B-UML models + Jinja generator
-├── tests/                live API + tsc runner
-├── docs/                 DOCUMENTATION (EN / SR / HU), DEMO, dossier
+├── besser/               B-UML models + Jinja
+├── tests/
+├── docs/
+├── legacy/postman/       optional REST collections
 ├── lib/                  FreeMarker JAR
-└── tools/                env, launcher, Warp helpers, PDF export
+└── tools/                env, launcher, helpers
 ```
 
-`generated/` and `generated-besser/` appear after you run a generator. They are gitignored.
+`generated/` and `generated-besser/` are created by the scripts and are gitignored.
 
-## Demo window
+## Launcher
 
 ```powershell
 .\AdminGen.bat
 ```
 
-| Button | Role |
+| | |
 |---|---|
-| Eclipse | MagicDraw plugin + generated Library Java |
-| BESSER (Warp) + Postman | Check 1–3 models. Warp runs the B-UML generator. Postman opens. |
-| About | What the window is for |
+| Open MagicDraw | `metamodel/Biblioteka.mdzip` |
+| Open Eclipse | plugin + generated Library Java |
+| BESSER | check models → Generate writes them, then starts Spring Boot and Vite |
+| Open React UI | starts the BESSER stack if it is down |
 
-Student office is on by default. Eclipse does not run BESSER. Details: [`docs/DEMO.md`](docs/DEMO.md).
+Generate runs in **PowerShell**. Warp is optional.
 
 ## Generate and run
 
@@ -57,27 +75,23 @@ Student office is on by default. Eclipse does not run BESSER. Details: [`docs/DE
 .\run.ps1
 ```
 
-Open **http://127.0.0.1:5100/**. One console with tabs for Library, Student office, and Event ticketing. Dark theme by default; language EN / SR.
+http://127.0.0.1:5100/
 
-| Showcase | Standalone UI | API |
+| Showcase | UI | API |
 |---|---|---|
-| AdminGen hub | http://127.0.0.1:5100/ | proxies all three |
-| Library | http://127.0.0.1:5173/ | 8080 |
-| Student office | http://127.0.0.1:5174/ | 8081 |
-| Event ticketing | http://127.0.0.1:5175/ | 8082 |
+| Hub | :5100 | all three |
+| Library | :5173 | :8080 |
+| Student office | :5174 | :8081 |
+| Event ticketing | :5175 | :8082 |
 
-JDK 17+ for the generator. Output: `generated/{showcase}/` plus `generated/hub/`.
-
-## BESSER
-
-From the window, or:
+BESSER:
 
 ```powershell
 cd besser
 .\generate.ps1 student-office
+cd ..
+.\run-besser.ps1
 ```
-
-Output: `generated-besser/`. See [`besser/README.md`](besser/README.md).
 
 ## Tests
 
@@ -85,30 +99,20 @@ Output: `generated-besser/`. See [`besser/README.md`](besser/README.md).
 .\tests\test-showcases.ps1
 ```
 
-Parser checks, headless MagicDraw Generate (export XML + seed merge + `generate.ps1`), then live REST + `tsc` on FreeMarker, BESSER, and the MagicDraw-path Library app.
-
-## Postman
-
-`.\generate.ps1` writes a collection per showcase under `generated/{showcase}/postman/`.  
-BESSER: `generated-besser/{showcase}/postman/`.  
-Import notes: [`docs/postman/README.md`](docs/postman/README.md).
-
 ## MagicDraw
 
-1. Start MagicDraw 17.
-2. Open `metamodel/Biblioteka.mdzip`.
-3. **AdminGen → Generate AdminGen app**.
+1. Open `metamodel/Biblioteka.mdzip` (or use the launcher).
+2. **AdminGen → Generate AdminGen app**.
+3. Redeploy: `plugin\deploy.ps1`.
 
-Redeploy: `plugin\deploy.ps1`.
+## Course map
 
-## Course mapping
-
-| Requirement | Where |
+| | |
 |---|---|
-| Metamodel / profile | `metamodel/` |
-| Static semantics | `src/admingen/parser/ModelParser.java` |
-| FreeMarker generator | `templates/` + `generate.ps1` |
-| MagicDraw plugin | `plugin/` |
-| BESSER / B-UML | `besser/` |
-| Hand-written integration | `handwritten/{showcase}/` |
-| Idea PPT | `../project-idea/` |
+| Profile | `metamodel/` |
+| Validation | `src/admingen/parser/ModelParser.java` |
+| FreeMarker | `templates/` + `generate.ps1` |
+| Plugin | `plugin/` |
+| BESSER | `besser/` |
+| Hand-written | `handwritten/{showcase}/` |
+| Idea deck | `../project-idea/` |

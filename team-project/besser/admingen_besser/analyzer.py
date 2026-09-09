@@ -1,10 +1,4 @@
-"""B-UML analyzer: turns a BESSER ``DomainModel`` into the intermediate AdminGen model.
-
-This is the BESSER counterpart of ``MagicDrawModelAnalyzer``: it walks a class model and
-reads the extra administration details AdminGen needs. MagicDraw keeps those details in
-stereotype tags of ``AdminGenProfile``; B-UML has no such profile, so they come from
-conventions plus an explicit :class:`AdminGenProfile` declared next to the model.
-"""
+"""Walk a BESSER DomainModel and build the intermediate AdminGen model."""
 
 from __future__ import annotations
 

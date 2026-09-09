@@ -1,4 +1,4 @@
-# MBRS — Ideja za timski projekat
+# MBRS - Ideja za timski projekat
 
 > Predaja: **`AdminGen-project-idea.pptx`** (7 slajdova).  
 > Regeneracija PPT: `python build_pptx.py`.  
@@ -8,7 +8,7 @@
 
 ## 1. Naslov
 
-**AdminGen — model-driven generator full-stack CRUD administracije**
+**AdminGen - model-driven generator full-stack CRUD administracije**
 (MagicDraw UML model + Eclipse/MagicDraw plugin sa FreeMarker generatorom)
 
 ## 2. Domen i motivacija
@@ -18,14 +18,14 @@ ručnog prepisivanja istih slojeva. Timski projekat zato nije „aplikacija bibl
 karata“, nego **jezik + generator**. Domen (biblioteka, služba, događaji) je samo studija slučaja
 kojima se dokazuje da je generator nezavisan od posla.
 
-Administrativne (back-office) aplikacije — evidencije, šifarnici, CRUD pregledi sa pretragom i
-vezama među entitetima — čine veliki deo poslovnog softvera i pišu se uvek po istoj šemi. Ideja
+Administrativne (back-office) aplikacije - evidencije, šifarnici, CRUD pregledi sa pretragom i
+vezama među entitetima - čine veliki deo poslovnog softvera i pišu se uvek po istoj šemi. Ideja
 projekta: poslovni model se crta kao UML dijagram klasa sa stereotipima (laki DSL preko UML
 profila), analyzer ga proveri, a šabloni (FreeMarker na vežbama, Jinja na BESSER putu) daju
 odmah pokretljivu aplikaciju (backend + frontend). Ručno ostaje samo ono što se u modelu ne
-može reći — jedna mala funkcija uz generisani servis, kako predavanja o integraciji koda traže.
+može reći - jedna mala funkcija uz generisani servis, kako predavanja o integraciji koda traže.
 
-## 3. Skica metamodela (UML profil — ključni koncepti)
+## 3. Skica metamodela (UML profil - ključni koncepti)
 
 Profil `AdminGenProfile` nad UML dijagramom klasa:
 
@@ -40,7 +40,7 @@ Profil `AdminGenProfile` nad UML dijagramom klasa:
 | `«CrudPermissions»` | Class | koje operacije (C/R/U/D) su dozvoljene po ulozi |
 
 Statička semantika profila proverava se OCL pravilima (npr. svaki `«Entity»` ima tačno jedan
-`«DisplayName»`; `«Searchable»` samo na perzistentnim atributima) — nadovezuje se na Assignment 1.
+`«DisplayName»`; `«Searchable»` samo na perzistentnim atributima) - nadovezuje se na Assignment 1.
 
 ## 4. Šta se generiše
 
@@ -67,24 +67,24 @@ Iz jednog modela generator proizvodi:
 
 ## 6. Nacrt PPT prezentacije (7 slajdova)
 
-1. **Naslov i tim** — naziv projekta, članovi tima, predmet/školska godina.
-2. **Problem i motivacija** — repetitivnost CRUD administracije; zašto MDE pristup.
-3. **Pregled rešenja** — pipeline slika: MagicDraw model → plugin (analiza + validacija) →
+1. **Naslov i tim** - naziv projekta, članovi tima, predmet/školska godina.
+2. **Problem i motivacija** - repetitivnost CRUD administracije; zašto MDE pristup.
+3. **Pregled rešenja** - pipeline slika: MagicDraw model → plugin (analiza + validacija) →
    FreeMarker → generisana aplikacija.
-4. **Metamodel / UML profil** — dijagram profila sa stereotipima i tag definicijama; primer OCL
+4. **Metamodel / UML profil** - dijagram profila sa stereotipima i tag definicijama; primer OCL
    pravila statičke semantike.
-5. **Šta se generiše** — spisak artefakata (backend, frontend, šema baze) + primer šablona i
+5. **Šta se generiše** - spisak artefakata (backend, frontend, šema baze) + primer šablona i
    generisanog koda jedan-pored-drugog.
-6. **Demo scenario** — mali model (npr. Biblioteka: Knjiga, Autor, Član, Pozajmica) i screenshot
+6. **Demo scenario** - mali model (npr. Biblioteka: Knjiga, Autor, Član, Pozajmica) i screenshot
    generisane aplikacije.
-7. **Plan rada i podela zadataka** — faze (profil → analiza → šabloni backend → šabloni frontend →
+7. **Plan rada i podela zadataka** - faze (profil → analiza → šabloni backend → šabloni frontend →
    integracija ručnog koda), ko šta radi, rizici.
 
 *(Po potrebi 8. slajd: pitanja / diskusija.)*
 
 ## 7. Zašto je ideja odbranjiva
 
-- Tačno prati arhitekturu sa vežbi (MagicDraw plugin + FreeMarker) — nema tehnološkog rizika.
+- Tačno prati arhitekturu sa vežbi (MagicDraw plugin + FreeMarker) - nema tehnološkog rizika.
 - Jasna veza sa svim temama kursa: metamodel/profil (P02, P04), OCL (P03), generisanje koda (P05),
   integracija generisanog i ručnog koda (P06).
 - Obim se lako skalira: minimalna verzija = backend CRUD; proširenja = frontend, permisije,

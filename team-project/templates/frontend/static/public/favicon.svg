@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="AdminGen">
-  <rect width="32" height="32" rx="7" fill="#17352e"/>
-  <path d="M8 24 L16 8 L24 24 M11.2 18 H20.8" fill="none" stroke="#d7ebe4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="32" height="32" rx="6" fill="#121614"/>
+  <text x="16" y="24.4" text-anchor="middle"
+        font-family="Segoe UI, Arial, Helvetica, sans-serif"
+        font-weight="800" font-size="20" fill="#3DBA9A"
+        letter-spacing="-1.4">AG</text>
 </svg>

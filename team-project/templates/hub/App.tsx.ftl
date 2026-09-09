@@ -67,8 +67,11 @@ export default function App() {
       sidebar={(
         <>
           <div className="brand">
-            <strong>{showcase.title}</strong>
-            <span>{t('generatedFrom', { name: showcase.name })}</span>
+            <img className="logo" src="/favicon.svg" alt="" />
+            <div>
+              <strong>{showcase.title}</strong>
+              <span>{t('generatedFrom', { name: showcase.name })}</span>
+            </div>
           </div>
           <nav>
             {showcase.entities.map(e => (

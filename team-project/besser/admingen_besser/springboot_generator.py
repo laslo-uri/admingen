@@ -1,10 +1,4 @@
-"""Native BESSER back-end: renders Spring Boot + React from Jinja templates.
-
-This is the "write your own code generator" path of BESSER: the B-UML model is analyzed
-into the AdminGen model and Jinja templates produce the same application the FreeMarker
-generator produces. The model-independent React files are copied from
-``templates/frontend/static``, the single source shared with the FreeMarker generator.
-"""
+"""Jinja renderer for Spring Boot + React. Shared React files live in templates/frontend/static."""
 
 from __future__ import annotations
 
@@ -12,17 +6,22 @@ import json
 import shutil
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import ChoiceLoader, Environment, FileSystemLoader, StrictUndefined
 
 from .model import AgModel
 from .seed import seed_columns, seed_link_groups, seed_rows
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
+TEAM_ROOT = Path(__file__).resolve().parents[2]
+LEGACY_POSTMAN = TEAM_ROOT / "legacy" / "postman"
 
 
 def build_environment() -> Environment:
     env = Environment(
-        loader=FileSystemLoader(TEMPLATE_DIR),
+        loader=ChoiceLoader([
+            FileSystemLoader(TEMPLATE_DIR),
+            FileSystemLoader(LEGACY_POSTMAN / "templates"),
+        ]),
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=True,
@@ -89,7 +88,7 @@ def generate(model: AgModel, output_dir: Path, static_frontend: Path,
         **context,
         "create_body": lambda entity, omit=None: _create_body(entity, model, omit),
         "first_required": _first_required,
-    }, output_dir / f"postman/{model.slug}.postman_collection.json")
+    }, LEGACY_POSTMAN / "generated" / f"besser-{model.slug}.postman_collection.json")
 
     print("Generation finished successfully.")
 

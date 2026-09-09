@@ -115,8 +115,7 @@ public class Generator {
         copyStaticFiles(new File(templateDir, "frontend/static"), frontendRoot);
         render(cfg, "frontend/vite.config.ts.ftl", modelData, new File(frontendRoot, "vite.config.ts"), true);
         render(cfg, "frontend/config.ts.ftl", modelData, new File(frontendRoot, "src/config.ts"), true);
-        render(cfg, "postman_collection.ftl", modelData,
-                new File(outputDir, "postman/" + model.getSlug() + ".postman_collection.json"), true);
+        writeLegacyPostman(templateDir, modelData, model.getSlug() + ".postman_collection.json");
 
         System.out.println("Generation finished successfully.");
         System.out.println("Next:");
@@ -180,6 +179,22 @@ public class Generator {
                 System.out.println("  handwritten  " + target.getPath() + " (Generation Gap)");
             }
         }
+    }
+
+    /** Writes a Postman collection under {@code legacy/postman/generated/}. */
+    private static void writeLegacyPostman(File templateDir, Map<String, Object> modelData, String fileName)
+            throws Exception {
+        File legacyTemplates = new File(templateDir.getParentFile(), "legacy/postman/templates");
+        File dest = new File(templateDir.getParentFile(), "legacy/postman/generated/" + fileName);
+        if (!legacyTemplates.isDirectory()) {
+            System.out.println("  skipped   Postman (no legacy/postman/templates)");
+            return;
+        }
+        Configuration postmanCfg = new Configuration(Configuration.VERSION_2_3_32);
+        postmanCfg.setDirectoryForTemplateLoading(legacyTemplates);
+        postmanCfg.setDefaultEncoding("UTF-8");
+        postmanCfg.setNumberFormat("computer");
+        render(postmanCfg, "postman_collection.ftl", modelData, dest, true);
     }
 
     /** When {@code overwrite} is false, an existing target file is left unchanged. */

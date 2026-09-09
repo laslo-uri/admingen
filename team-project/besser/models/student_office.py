@@ -1,8 +1,4 @@
-"""Showcase B - Student Office, defined with the B-UML metamodel (BESSER).
-
-This is literally the check the professor asked about: model a student office in BESSER and
-let the generator produce its Spring Boot backend.
-"""
+"""Student office showcase as a B-UML DomainModel."""
 
 from besser.BUML.metamodel.structural import (
     BinaryAssociation,

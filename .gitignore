@@ -1,25 +1,22 @@
-# --- separate course homework (not AdminGen) ---
 ocl-assignment/
 
-# --- generated apps (recreate with generate.ps1 / besser/generate.ps1) ---
 team-project/generated/
 team-project/generated-besser/
+team-project/legacy/postman/generated/
 team-project/out/
 team-project/besser/out/
-
-# --- local toolchains ---
 team-project/besser/.venv/
 team-project/docs-export/
 team-project/docs/konsultacije/
+team-project/docs/_local/
 team-project/docs/*.pdf
-team-project/docs/DEFENSE.md
-team-project/docs/DEFENSE.sr.md
-team-project/docs/DEFENSE.hu.md
+!team-project/docs/AdminGen-en.pdf
+!team-project/docs/AdminGen-sr.pdf
+!team-project/docs/AdminGen-hu.pdf
 **/node_modules/
 **/target/
 **/.vite/
 
-# --- MagicDraw plugin build junk ---
 team-project/plugin/bin/
 team-project/plugin/dist/
 team-project/plugin/build.properties
@@ -27,12 +24,10 @@ team-project/models/from-magicdraw.xml
 team-project/metamodel/*.done
 team-project/plugin/*.flag
 
-# --- Python ---
 **/__pycache__/
 *.py[cod]
 *.egg-info/
 
-# --- local Eclipse / BESSER IDE files (machine JRE, MagicDraw JARs) ---
 team-project/plugin/.classpath
 team-project/plugin/.project
 team-project/plugin/.settings/
@@ -40,13 +35,10 @@ team-project/besser/.project
 team-project/besser/.settings/
 team-project/.settings/org.eclipse.core.resources.prefs
 
-# --- OS / IDE ---
 .DS_Store
 Thumbs.db
 .idea/
 *.iml
-# Eclipse/Cursor: keep Java LS on the generator only (src + tests + FreeMarker JAR).
-# Do not import plugin / generated Spring apps / handwritten snippets as Java projects.
 .vscode/*
 !.vscode/settings.json
 !team-project/.vscode/

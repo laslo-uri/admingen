@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AdminGen generate.sh — same as generate.ps1 for Git Bash / macOS / Linux.
+# AdminGen generate.sh - same as generate.ps1 for Git Bash / macOS / Linux.
 set -euo pipefail
 cd "$(dirname "$0")"
 
