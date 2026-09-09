@@ -10,7 +10,7 @@
 1. [Motivacija i cilj](#1-motivacija-i-cilj)
 2. [Obuhvat i struktura projekta](#2-obuhvat-i-struktura-projekta)
 3. [Pipeline generisanja](#3-pipeline-generisanja)
-4. [Organizacija direktorijuma (`team-project/`)](#4-organizacija-direktorijuma-team-project)
+4. [Organizacija direktorijuma](#4-organizacija-direktorijuma)
 5. [UML profil: AdminGenProfile](#5-uml-profil-admingenprofile)
 6. [Demonstracioni model: Biblioteka](#6-demonstracioni-model-biblioteka)
 7. [Generator](#7-generator)
@@ -19,7 +19,7 @@
 10. [Izvršavanje](#10-izvršavanje)
 11. [Mapiranje stereotipa na generisani kod](#11-mapiranje-stereotipa-na-generisani-kod)
 12. [Izvršene provere](#12-izvršene-provere)
-13. [Okvir za usmenu odbranu](#13-okvir-za-usmenu-odbranu)
+13. [Postupak demonstracije](#13-postupak-demonstracije)
 14. [Putanje i okruženje na tipičnom računaru](#14-putanje-i-okruženje-na-tipičnom-računaru)
 15. [Artefakti za izmenu i artefakti koji se regenerišu](#15-artefakti-za-izmenu-i-artefakti-koji-se-regenerišu)
 16. [BESSER / B-UML put](#16-besser--b-uml-put)
@@ -70,7 +70,7 @@ Tri domena (biblioteka, studentska služba, prodaja karata) i jedna konzola-hab 
 
 Prvo kao **inženjerstvo**: bitne odluke (šta je entitet, šta se pretražuje, kako se zapisi vezuju) stoje na jednom mestu. Java i TypeScript koji sledi jesu posledica. Kad domen poraste, proširiš model i regenerišeš; ne juriš po kontrolerima propuštenu kolonu.
 
-Drugo kao **rad na predmetu**: projekat je jedna nit kroz metamodeliranje, profile, ograničenja, generisanje koda, MagicDraw OpenAPI, šablone i spajanje generisanog i ručnog koda. Usmena odbrana može da prati tu nit, umesto da brani ručno napisan sistem karata koji nikad nije bio zadatak.
+Drugo kao **rad na predmetu**: projekat je jedna nit kroz metamodeliranje, profile, ograničenja, generisanje koda, MagicDraw OpenAPI, šablone i spajanje generisanog i ručnog koda. Svako poglavlje ovog dokumenta mapira se na jednu od tih tema predmeta.
 
 Treće kao **iskrenost o obimu**. Generišemo CRUD administraciju, ne proizvoljan informacioni sistem. Pravila koja se stereotipima ne mogu reći ostaju u ručnoj kuki. To nije pad generatora; to je podela koju predavanja traže. Poenta MBRS-a ovde je da se zna gde mašina staje, a gde programer počinje.
 
@@ -163,11 +163,11 @@ Ovakva organizacija usklađena je sa laboratorijskom vežbom V2: UML profil je f
 
 ---
 
-## 4. Organizacija direktorijuma (`team-project/`)
+## 4. Organizacija direktorijuma
 
 ```mermaid
 flowchart TB
-  TP[team-project/]
+  TP[koren repozitorijuma]
   TP --> GENPS[generate.ps1]
   TP --> LIB[lib/ freemarker]
   TP --> META[metamodel/]
@@ -192,7 +192,7 @@ flowchart TB
 ```
 
 ```
-team-project/
+.
 ├── AdminGen.bat            demo prozor (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 tri API-ja + hub konzola
@@ -467,7 +467,7 @@ Entiteti: Department, Professor, Course, Student, Enrollment. Status: ENROLLED, 
 
 ![Student office, Enrollments. Datum, opciona ocena, status, student, predmet.](images/ui-student-office-enrollments.png)
 
-*Enrollments — usmeni test: PASSED bez ocene mora 400; PASSED + 8 ostaje.*
+*Enrollments — validacija: PASSED bez ocene se odbija sa 400; PASSED sa ocenom 8 se prihvata.*
 
 ### Prodaja karata
 
@@ -495,7 +495,7 @@ Entiteti: Venue, Artist, Event, Customer, Ticket. Status: RESERVED, PAID, CANCEL
 
 ![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
 
-*Tickets — sedište, cena, status enum, opciono `purchasedAt`. PAID bez vremena, ili cena ispod `basePrice`, mora 400.*
+*Tickets — sedište, cena, status enum, opciono `purchasedAt`. PAID bez vremena, ili cena ispod `basePrice`, odbija se sa 400.*
 
 | Showcase | Entiteti | Port | Ručna kuka |
 |---|---|---|---|
@@ -664,7 +664,7 @@ Naknadno generisanje prijavljuje `kept ... (hand-written / already present)`.
 ## 9. MagicDraw plugin
 
 Izvorni kod nalazi se u `plugin/`. Posle `deploy.ps1`, plugin se instalira u MagicDraw direktorijum `plugins/admingen`.  
-Promenljiva okruženja `ADMINGEN_HOME` mora ukazivati na direktorijum `team-project`, kako bi Generate mogao da pronađe šablone i `generate.ps1`.
+Promenljiva okruženja `ADMINGEN_HOME` mora ukazivati na koren repozitorijuma, kako bi Generate mogao da pronađe šablone i `generate.ps1`.
 
 ### Meni AdminGen
 
@@ -733,7 +733,7 @@ Postaviti `ADMINGEN_HOME` na apsolutnu putanju ovog AdminGen korena, kako bi Mag
 ### A0) Demo prozor
 
 ```powershell
-cd path\to\team-project
+cd path\to\admingen
 .\AdminGen.bat
 ```
 
@@ -780,7 +780,7 @@ sequenceDiagram
 ### A) Demo jednom komandom (preporučeno)
 
 ```powershell
-cd path\to\team-project
+cd path\to\admingen
 .\generate.ps1
 .\run.ps1
 ```
@@ -802,7 +802,7 @@ JDK 17+ i Maven 3.9+ se uzimaju iz `JAVA_HOME` / PATH (ili `ADMINGEN_JAVA_HOME` 
 ### A2) Izvršavanje iz BESSER-a (Jinja)
 
 ```powershell
-cd path\to\team-project\besser
+cd path\to\admingen\besser
 .\generate.ps1 student-office
 
 cd ..\generated-besser\student-office\backend
@@ -897,11 +897,11 @@ Mapiranje na predmet:
 
 ---
 
-## 13. Okvir za usmenu odbranu
+## 13. Postupak demonstracije
 
-Korak-po-korak skripta (šta klikneš, šta kažeš, koji fajl pokažeš) nije u javnom stablu. Na računaru za usmenu je u `docs/_local/`.
+Sistem se demonstrira kroz desktop launcher `AdminGen.bat`: prvo stranica MagicDraw / Eclipse, zatim BESSER stranica i React UI. Hub konzola objedinjuje sve tri studije.
 
-Preporučeni redosled: MagicDraw i Eclipse → isti UI test na Library → BESSER generate → isti UI test na službi → kod tog puta.
+Preporučeni redosled: MagicDraw i Eclipse → UI test na Library → BESSER generate → isti UI test na službi → kod tog puta.
 
 ```mermaid
 flowchart LR
@@ -925,7 +925,7 @@ flowchart LR
 
 | Stavka | Lokacija |
 |---|---|
-| Timski projekat | ovaj `team-project/` direktorijum |
+| Koren projekta | koren repozitorijuma |
 | MagicDraw | instalacija MagicDraw 17 na hostu (na lab računarima često `MagicDraw1703`) |
 | Deploy-ovani plugin | `<MagicDraw>/plugins/admingen` (nakon `deploy.ps1`) |
 | `ADMINGEN_HOME` | apsolutna putanja do ovog AdminGen korena (neophodno za MagicDraw Generate) |

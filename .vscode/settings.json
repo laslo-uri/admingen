@@ -4,26 +4,26 @@
     "**/.metadata/**",
     "**/archetype-resources/**",
     "**/META-INF/maven/**",
-    "**/team-project/plugin/**",
-    "**/team-project/generated/**",
-    "**/team-project/generated-besser/**",
-    "**/team-project/handwritten/**"
+    "**/plugin/**",
+    "**/generated/**",
+    "**/generated-besser/**",
+    "**/handwritten/**"
   ],
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.import.maven.enabled": true,
   "python.analysis.exclude": [
     "**/node_modules",
-    "**/team-project/besser/.venv",
-    "**/team-project/generated",
-    "**/team-project/generated-besser"
+    "**/besser/.venv",
+    "**/generated",
+    "**/generated-besser"
   ],
   "python.analysis.ignore": [
-    "**/team-project/besser/.venv/**"
+    "**/besser/.venv/**"
   ],
   "files.watcherExclude": {
-    "**/team-project/generated/**/node_modules/**": true,
-    "**/team-project/generated-besser/**/node_modules/**": true,
-    "**/team-project/besser/.venv/**": true,
+    "**/generated/**/node_modules/**": true,
+    "**/generated-besser/**/node_modules/**": true,
+    "**/besser/.venv/**": true,
     "**/target/**": true
   }
 }

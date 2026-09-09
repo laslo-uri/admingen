@@ -6,7 +6,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches, Pt
 
-OUT = Path(__file__).resolve().parent / "AdminGen-project-idea.pptx"
+OUT = Path(__file__).resolve().parent.parent / "docs" / "AdminGen-project-idea.pptx"
 
 SLIDES = [
     (
@@ -15,8 +15,8 @@ SLIDES = [
             "Model-driven generator full-stack CRUD administracije",
             "MBRS - Metodologije brzog razvoja softvera",
             "FTN Novi Sad · Master · 2025/2026",
-            "Student: Laslo Uri, E2-163/2023",
-            "(Dopuniti članove tima pre predaje)",
+            "Laslo Uri, E2-163/2023",
+            "Denis Dautović, E2-166/2023",
         ],
     ),
     (
@@ -25,53 +25,53 @@ SLIDES = [
             "Back-office CRUD (evidencije, šifarnici, veze, pretraga) se piše po istoj šemi.",
             "Ručno ponavljanje → greške, spora evolucija, divergencija UI/API/šeme.",
             "MDE pristup: jedan poslovni model → backend + frontend + SQL.",
-            "Direktna veza sa vežbama: UML profil + FreeMarker (+ MagicDraw plugin na labu).",
+            "Direktna veza sa vežbama: UML profil + FreeMarker + MagicDraw plugin.",
         ],
     ),
     (
         "Pregled rešenja",
         [
-            "Pipeline: Model (XML / MagicDraw) → parser/analiza + OCL validacija",
-            "→ FreeMarker šabloni → Spring Boot + React + schema.sql",
-            "In-memory metamodel (Entity, Property, Reference, Enumeration) je stabilan API.",
-            "XmlModelSource danas; MagicDrawModelAnalyzer stub za OpenAPI na labu.",
+            "Tri ulaza: MagicDraw (UML profil), prenosivi XML, BESSER / B-UML.",
+            "Analyzer + statička validacija → zajednički međumodel",
+            "(Entity, Property, Reference, Enumeration).",
+            "FreeMarker (lab put) / Jinja (BESSER put) → Spring Boot + React + schema.sql.",
         ],
     ),
     (
         "Metamodel / UML profil",
         [
-            "Profil AdminGenProfile: «Entity», «PersistentProperty», «Searchable», «DisplayName»",
-            "«Enumeration», «ManyToOne» / «OneToMany» / «ManyToMany»",
-            "OCL / statička semantika: tačno 1 DisplayName, unique tableName, mappedBy…",
-            "Spec: metamodel/metamodel.md + PROFILE.md (+ .profile.uml)",
+            "Profil AdminGenProfile: «Entity», «PersistentProperty», «Searchable», «DisplayName», «Enumeration»",
+            "Veze: standardni UML krajevi asocijacija (multiplicitet, mappedBy, joinTable).",
+            "Statička semantika u stilu OCL-a: tačno 1 DisplayName, unique tableName, mappedBy…",
+            "Invarijante rade u parseru i BESSER analyzeru - prenosivi put ne zavisi od MagicDraw-a.",
         ],
     ),
     (
         "Šta se generiše",
         [
-            "Backend: JPA, Spring Data, Abstract*Service + *Service, REST, H2, CORS",
-            "Frontend: React + Vite + TypeScript (liste, pretraga, forme)",
-            "SQL: DDL šema + demo seed (Biblioteka)",
-            "P06: konkretni *Service se ne pregaze; LoanService demo (dueDate ≥ loanDate)",
+            "Backend: JPA, Spring Data, Abstract*Service + *Service, REST (CRUD, pretraga, paginacija), H2 + seed",
+            "Frontend: React + Vite + TypeScript (liste, pretraga, create/edit/delete forme)",
+            "Hub konzola (:5100) objedinjuje sve generisane aplikacije.",
+            "P06 / Generation Gap: konkretni *Service se ne pregaze; jedna beforeSave kuka po studiji.",
         ],
     ),
     (
-        "Demo scenario - Biblioteka",
+        "Demo scenario - tri studije slučaja",
         [
-            "Entiteti: Author, Book, Member, Loan + enum MembershipStatus",
-            "Veze: Book↔Author (M:N), Loan→Book/Member (N:1)",
-            "Pokretanje: .\\generate.ps1 → mvn spring-boot:run + npm run dev",
-            "API: /api/book, /api/author, /api/member, /api/loan (+ search)",
+            "Biblioteka (MagicDraw put): Author, Book, Member, Loan + enum MembershipStatus.",
+            "Studentska služba (BESSER put) i Prodaja karata (XML put): isti generator, drugi modeli.",
+            "Pokretanje: .\\generate.ps1 + .\\run.ps1; BESSER: .\\besser\\generate.ps1 + .\\run-besser.ps1.",
+            "UI test pravila: loš save se odbija sa 400 (ručna kuka), dobar save prolazi.",
         ],
     ),
     (
-        "Plan rada i podela",
+        "Realizacija i podela",
         [
-            "1) Profil + demo model u MagicDraw (.mdzip) - na labu",
-            "2) Šabloni backend/frontend - urađeno u team-project/",
-            "3) Integracija ručnog koda (P06) - urađeno (Template Method)",
-            "4) (Opciono) MagicDraw plugin OpenAPI binding",
-            "Rizik: MagicDraw dostupan samo na labu → XML pipeline je portable fallback",
+            "1) Profil + model u MagicDraw (.mdzip) - urađeno",
+            "2) Parser, validacija i FreeMarker šabloni - urađeno",
+            "3) MagicDraw plugin (OpenAPI meni Generate) - urađeno",
+            "4) BESSER / B-UML generator (Jinja) + hub + testovi - urađeno",
+            "Rizik pokriven: XML pipeline radi bez MagicDraw licence na svakoj mašini.",
         ],
     ),
 ]

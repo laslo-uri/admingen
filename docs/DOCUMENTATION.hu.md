@@ -10,7 +10,7 @@
 1. [Motiváció és cél](#1-motiváció-és-cél)
 2. [A projekt hatóköre és szerkezete](#2-a-projekt-hatóköre-és-szerkezete)
 3. [Generálási pipeline](#3-generálási-pipeline)
-4. [Könyvtárszerkezet (`team-project/`)](#4-könyvtárszerkezet-team-project)
+4. [Könyvtárszerkezet](#4-könyvtárszerkezet)
 5. [UML profil: AdminGenProfile](#5-uml-profil-admingenprofile)
 6. [Demonstrációs modell: Biblioteka](#6-demonstrációs-modell-biblioteka)
 7. [Generátor](#7-generátor)
@@ -19,7 +19,7 @@
 10. [Futtatás](#10-futtatás)
 11. [Sztereotípiák leképezése a generált kódra](#11-sztereotípiák-leképezése-a-generált-kódra)
 12. [Elvégzett ellenőrzések](#12-elvégzett-ellenőrzések)
-13. [Vázlat a szóbeli vizsgához](#13-vázlat-a-szóbeli-vizsgához)
+13. [A demonstráció menete](#13-a-demonstráció-menete)
 14. [Útvonalak és környezet tipikus gépen](#14-útvonalak-és-környezet-tipikus-gépen)
 15. [Szerkeszthető és újragenerált artefaktumok](#15-szerkeszthető-és-újragenerált-artefaktumok)
 16. [BESSER / B-UML út](#16-besser--b-uml-út)
@@ -70,7 +70,7 @@ Három domain (könyvtár, hallgatói ügyintézés, jegyeladás) és egy hub-ko
 
 Először **mérnöki** okból: a lényeges döntések (mi az entitás, mi kereshető, hogyan kapcsolódnak a rekordok) egy helyen vannak. A Java és a TypeScript, ami utána jön, következmény. Ha a domain nő, a modellt bővíted és újragenerálsz; nem vadászol controllerekben egy kihagyott oszlopot.
 
-Másodszor **tárgyi munkaként**: a projekt egy szál a metamodellezésen, a profilokon, a megkötéseken, a kódgeneráláson, a MagicDraw OpenAPI-n, a sablonmotorokon és a generált-kézi integráción keresztül. A szóbeli ezt a szálat tudja követni, ahelyett hogy egy kézzel írt jegyrendszert védenénk, amely soha nem volt a feladat.
+Másodszor **tárgyi munkaként**: a projekt egy szál a metamodellezésen, a profilokon, a megkötéseken, a kódgeneráláson, a MagicDraw OpenAPI-n, a sablonmotorokon és a generált-kézi integráción keresztül. A dokumentum minden fejezete a tárgy egy-egy témájára képeződik le.
 
 Harmadszor **őszinteség a hatókörrel**. CRUD adminisztrációt generálunk, nem tetszőleges információs rendszert. A sztereotípiákkal ki nem mondható üzleti szabály a kézi hookban marad. Ez nem a generátor kudarca; ez az a felosztás, amelyet az előadások kérnek. Az MBRS lényege itt az, hogy tudjuk, hol áll meg a gép, és hol kezd a programozó.
 
@@ -163,11 +163,11 @@ Ez a felépítés összhangban van a V2 laboratóriumi gyakorlattal: az UML prof
 
 ---
 
-## 4. Könyvtárszerkezet (`team-project/`)
+## 4. Könyvtárszerkezet
 
 ```mermaid
 flowchart TB
-  TP[team-project/]
+  TP[repó gyökere]
   TP --> GENPS[generate.ps1]
   TP --> LIB[lib/ freemarker]
   TP --> META[metamodel/]
@@ -192,7 +192,7 @@ flowchart TB
 ```
 
 ```
-team-project/
+.
 ├── AdminGen.bat            demo ablak (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 három API + hub konzol
@@ -467,7 +467,7 @@ Entitások: Department, Professor, Course, Student, Enrollment. Státusz: ENROLL
 
 ![Student office, Enrollments. Dátum, opcionális jegy, státusz, hallgató, tárgy.](images/ui-student-office-enrollments.png)
 
-*Enrollments — szóbeli teszt: PASSED jegy nélkül 400; PASSED + 8 megmarad.*
+*Enrollments — validáció: PASSED jegy nélkül 400-zal elutasítva; PASSED 8-as jeggyel elfogadva.*
 
 ### Jegyértékesítés
 
@@ -664,7 +664,7 @@ A következő generálás ezt jelzi: `kept ... (hand-written / already present)`
 ## 9. MagicDraw plugin
 
 A forráskód a `plugin/` könyvtárban található. A `deploy.ps1` futtatása után a plugin a MagicDraw `plugins/admingen` könyvtárába kerül.  
-Az `ADMINGEN_HOME` környezeti változónak a `team-project` könyvtárra kell mutatnia, hogy a Generate megtalálja a sablonokat és a `generate.ps1`-et.
+Az `ADMINGEN_HOME` környezeti változónak a repó gyökerére kell mutatnia, hogy a Generate megtalálja a sablonokat és a `generate.ps1`-et.
 
 ### AdminGen menü
 
@@ -733,7 +733,7 @@ Az `ADMINGEN_HOME` értékét ennek az AdminGen gyökérnek az abszolút útjár
 ### A0) Demo ablak
 
 ```powershell
-cd path\to\team-project
+cd path\to\admingen
 .\AdminGen.bat
 ```
 
@@ -780,7 +780,7 @@ sequenceDiagram
 ### A) Egyparancsos demo (ajánlott)
 
 ```powershell
-cd path\to\team-project
+cd path\to\admingen
 .\generate.ps1
 .\run.ps1
 ```
@@ -802,7 +802,7 @@ A JDK 17+ és a Maven 3.9+ a `JAVA_HOME` / PATH-ból jön (vagy `ADMINGEN_JAVA_H
 ### A2) Futtatás BESSER-ből (Jinja)
 
 ```powershell
-cd path\to\team-project\besser
+cd path\to\admingen\besser
 .\generate.ps1 student-office
 
 cd ..\generated-besser\student-office\backend
@@ -897,11 +897,11 @@ Leképezés a tárgyra:
 
 ---
 
-## 13. Vázlat a szóbeli vizsgához
+## 13. A demonstráció menete
 
-A kattintásos jegyzet (mit nyitsz, mit mondasz, melyik fájlra mutatsz) nincs a nyilvános fában. A szóbeli gépén: `docs/_local/`.
+A rendszer az `AdminGen.bat` asztali indítón keresztül demonstrálható: először a MagicDraw / Eclipse oldal, aztán a BESSER oldal és a React UI. A hub konzol mindhárom esettanulmányt egyesíti.
 
-Ajánlott sorrend: MagicDraw és Eclipse → ugyanaz a UI teszt Library-n → BESSER generate → ugyanaz a teszt a student office-on → annak a útnak a kódja.
+Ajánlott sorrend: MagicDraw és Eclipse → UI teszt a Library-n → BESSER generate → ugyanaz a teszt a student office-on → annak az útnak a kódja.
 
 ```mermaid
 flowchart LR
@@ -925,7 +925,7 @@ flowchart LR
 
 | Elem | Helyszín |
 |---|---|
-| Csapatprojekt | ez a `team-project/` könyvtár |
+| A projekt gyökere | a repó gyökere |
 | MagicDraw | MagicDraw 17 telepítés a gépen (laboron gyakran `MagicDraw1703`) |
 | Telepített plugin | `<MagicDraw>/plugins/admingen` (`deploy.ps1` után) |
 | `ADMINGEN_HOME` | abszolút út ehhez az AdminGen gyökérhez (szükséges a MagicDraw Generate-hez) |

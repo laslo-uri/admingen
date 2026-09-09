@@ -299,7 +299,7 @@
     <div class="toc-row"><span>16 &nbsp; Konzola</span><span>35</span></div>
     <div class="toc-row"><span>17 &nbsp; Provere</span><span>37</span></div>
     <div class="toc-row"><span>18 &nbsp; Šta se menja, šta se prepisuje</span><span>38</span></div>
-    <div class="toc-row"><span>19 &nbsp; Demonstracija na konsultacijama</span><span>39</span></div>
+    <div class="toc-row"><span>19 &nbsp; Postupak demonstracije</span><span>39</span></div>
     <div class="toc-row"><span>&nbsp;&nbsp;&nbsp;&nbsp; Slike ekrana (desktop + generisani UI)</span><span>3a</span></div>
   </div>
   <div class="folio"><span>MBRS · FTN</span><span>2</span></div>
@@ -331,7 +331,7 @@
     <div class="stat"><b>3</b><span>ručne beforeSave kuke</span></div>
     <div class="stat"><b>1</b><span>konzola, port 5100</span></div>
   </div>
-  <div class="note" style="margin-top:8mm;">CRUD je u generisanom React UI: lista, pretraga, create, edit, delete. Postman kolekcije su opcione (`legacy/postman/`), nisu put odbrane.</div>
+  <div class="note" style="margin-top:8mm;">CRUD je u generisanom React UI: lista, pretraga, create, edit, delete. Postman kolekcije su opcione (`legacy/postman/`) i nisu deo standardne demonstracije.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
 </section>
 
@@ -378,7 +378,7 @@
   <img src="images/ui-student-office-courses.png" alt="Courses" class="shot">
   <p class="caption"><strong>Slika D7.</strong> Courses. Naslov, unique kod, ESPB, predavač. MBRS (6 ESPB) je u seedu da demo bude naš.</p>
   <img src="images/ui-student-office-enrollments.png" alt="Enrollments" class="shot">
-  <p class="caption"><strong>Slika D8.</strong> Enrollments. Datum, opciona ocena, status enum, Student + Course. Usmeni test: PASSED bez ocene mora 400; PASSED + 8 ostaje.</p>
+  <p class="caption"><strong>Slika D8.</strong> Enrollments. Datum, opciona ocena, status enum, Student + Course. Validacija: PASSED bez ocene se odbija sa 400; PASSED sa ocenom 8 se prihvata.</p>
   <div class="folio"><span>MBRS · FTN</span><span>3d</span></div>
 </section>
 
@@ -401,7 +401,7 @@
   <img src="images/ui-library-members.png" alt="Members" class="shot">
   <p class="caption"><strong>Slika D11.</strong> Members. Broj kartice, ime, opcioni email, enumeracija MembershipStatus kao combo (ACTIVE / EXPIRED).</p>
   <img src="images/ui-library-loans.png" alt="Loans" class="shot">
-  <p class="caption"><strong>Slika D12.</strong> Loans. Datumi plus ManyToOne na Book i Member. Usmeni test: rok pre datuma pozajmice mora 400.</p>
+  <p class="caption"><strong>Slika D12.</strong> Loans. Datumi plus ManyToOne na Book i Member. Validacija: rok pre datuma pozajmice se odbija sa 400.</p>
   <div class="folio"><span>MBRS · FTN</span><span>3f</span></div>
 </section>
 
@@ -433,7 +433,7 @@
   <div class="kicker" style="margin-top:8mm;">Prikaz</div>
   <h1>Karte</h1>
   <img src="images/ui-event-tickets.png" alt="Tickets" class="shot">
-  <p class="caption"><strong>Slika D17.</strong> Tickets. Sedište, cena, status enum (RESERVED / PAID / CANCELLED / USED), opciono purchasedAt, Event + Customer. Usmeni test: PAID bez vremena, ili cena ispod Event.basePrice, mora 400. Generator i dalje ne zna da je to koncert.</p>
+  <p class="caption"><strong>Slika D17.</strong> Tickets. Sedište, cena, status enum (RESERVED / PAID / CANCELLED / USED), opciono purchasedAt, Event + Customer. Validacija: PAID bez vremena, ili cena ispod Event.basePrice, odbija se sa 400. Generator i dalje ne zna da je to koncert.</p>
   <div class="note">Tri aplikacije dele jedan React chrome. Jezik EN/SR i tamna/svetla tema se generišu jednom. Sidebar je lista entiteta iz modela. Nema ručno kucanog menija.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3i</span></div>
 </section>
@@ -465,7 +465,7 @@
   <h3>MDA, ali bez pretvaranja</h3>
   <p>MDA je jedan standardizovan način da se ovo uradi: CIM, PIM, PSM, pa kod. Nismo pun MDA lanac. Uzimamo korisno jezgro: opis domena nezavisan od platforme, i generator koji daje stek vezan za platformu - Spring Boot, JPA, REST, React, H2.</p>
   <p>Stahl i Völter u <em>Model-Driven Software Development</em> kažu otvoreno: modeli nisu dodatak pored sistema; oni su artefakt iz koga se sistem dobija. Kleppe, Warmer i Bast u <em>MDA Explained</em> prave isti ulog: podigni apstrakciju, zadrži opis dovoljno formalnim da se može transformisati.</p>
-  <div class="note">Na usmenom: PIM je model. PSM i kod su Spring i React. Nismo CIM–PIM–PSM toolkit.</div>
+  <div class="note">U terminima MDA, model je PIM; generisani Spring i React kod odgovara nivoima PSM i koda. Projekat implementira jezgro ovog transformacionog lanca, ne kompletan CIM-PIM-PSM alat.</div>
 
   <div class="folio"><span>MBRS · FTN</span><span>5</span></div>
 </section>
@@ -498,7 +498,7 @@
   <h1>Zašto ovo ima smisla</h1>
   
   <p>Prvo kao inženjerstvo. Bitne odluke - šta je entitet, šta se pretražuje, kako se zapisi vezuju - stoje na jednom mestu. Java i TypeScript koji sledi jesu posledica. Kad domen poraste, proširiš model i regenerišeš. Ne juriš po kontrolerima propuštenu kolonu.</p>
-  <p>Drugo kao rad na predmetu. Projekat je jedna nit kroz metamodeliranje, profile, ograničenja, generisanje koda, MagicDraw OpenAPI, šablone i spajanje generisanog i ručnog koda. Usmena može da prati tu nit, umesto da brani ručno napisan sistem karata koji nikad nije bio zadatak.</p>
+  <p>Drugo kao rad na predmetu. Projekat je jedna nit kroz metamodeliranje, profile, ograničenja, generisanje koda, MagicDraw OpenAPI, šablone i spajanje generisanog i ručnog koda. Svako poglavlje ovog dosijea mapira se na jednu od tih tema predmeta.</p>
   <p>Treće kao iskrenost o obimu. Generišemo CRUD administraciju, ne proizvoljan informacioni sistem. Pravila koja se stereotipima ne mogu reći ostaju u ručnoj kuki. To nije pad generatora. To je podela koju predavanja traže. Poenta MBRS-a ovde je da se zna gde mašina staje, a gde programer počinje.</p>
   <h3>Jedno pravilo po studiji</h3>
   <table>
@@ -624,9 +624,9 @@
 <section class="page">
   <div class="running"><span>AdminGen · tehnički dosije</span><span>04 Organizacija</span></div>
   <div class="kicker" style="margin-top:8mm;">04</div>
-  <h1>Šta stoji u team-project</h1>
+  <h1>Struktura repozitorijuma</h1>
   
-  <div class="dir"><span class="d">team-project/</span>
+  <div class="dir"><span class="d">admingen/</span>
   ├── AdminGen.bat              demo prozor
   ├── generate.ps1              FreeMarker put
   ├── run.ps1                   tri API-ja + hub :5100
@@ -1064,7 +1064,7 @@ context Property inv validType:
   </table>
   <p>Klase: AdminGenPlugin, MainMenuConfigurator, tri akcije, MagicDrawOpenApiAnalyzer, SeedMerger. Generate čita ADMINGEN_HOME da nađe generate.ps1. Deploy: plugin/deploy.ps1, pa restart MagicDraw-a. Ako alat pokaže dijalog licence, Agree / OK.</p>
   <p>Eclipse rebuild je opcion. Import plugin/, external JAR-ovi iz MagicDraw lib, compliance 1.7. Za konsultacije nije potrebno. Plugin je već deploy-ovan. U Eclipseu se pokazuje izvor i generisani backend.</p>
-  <div class="note">Ako Eclipse ne vidi MagicDraw JAR, demo i dalje stoji. Pokazuješ kod i izlaz, ne build plugina uživo.</div>
+  <div class="note">Eclipse radni prostor služi samo za čitanje izvornog koda; plugin se prevodi i postavlja skriptom, pa classpath u IDE-u ne utiče ni na generator ni na generisane aplikacije.</div>
 
   <div class="folio"><span>MBRS · FTN</span><span>27</span></div>
 </section>
@@ -1207,7 +1207,7 @@ PROFILE = AdminGenProfile(
   <div class="kicker" style="margin-top:8mm;">15</div>
   <h1>Kolekcija iz modela, ne iz ruke</h1>
   
-  <p>Generator ume da napiše Postman Collection v2.1: folder po entitetu, promenljive baseUrl i id. Kolekcije su opcione i žive u legacy/postman/. Odbrana ide kroz React UI; kolekcija je dodatni dokaz da REST nije samo slajd.</p>
+  <p>Generator ume da napiše Postman Collection v2.1: folder po entitetu, promenljive baseUrl i id. Kolekcije su opcione, mašinski čitljiv opis REST ugovora, i žive u legacy/postman/. React UI je primarni klijent generisanog API-ja.</p>
   <div class="win postman">
     <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
     <div class="pm-split">
@@ -1261,7 +1261,7 @@ PROFILE = AdminGenProfile(
       <tr><td>Event ticketing</td><td>:8082</td><td>List Events</td><td>PAID bez purchasedAt → 400</td></tr>
     </tbody>
   </table>
-  <p>Opcione BESSER kolekcije su u legacy/postman/generated/. Ista imena zahteva. Drugi folder, isti ugovor. Za usmenu nisu potrebne.</p>
+  <p>Opcione BESSER kolekcije su u legacy/postman/generated/. Ista imena zahteva. Drugi folder, isti ugovor. Opcione su.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>34</span></div>
 </section>
@@ -1352,28 +1352,28 @@ PROFILE = AdminGenProfile(
 <section class="page">
   <div class="running"><span>AdminGen · tehnički dosije</span><span>19 Demonstracija</span></div>
   <div class="kicker" style="margin-top:8mm;">19</div>
-  <h1>Redosled pred ekranom</h1>
+  <h1>Postupak demonstracije</h1>
   
-  <p>Osam do deset minuta. <span class="mono">AdminGen.bat</span>: MagicDraw ili Eclipse, zatim BESSER i React UI. Hub ako ostane vremena.</p>
+  <p>Sistem se demonstrira za osam do deset minuta kroz desktop launcher <span class="mono">AdminGen.bat</span>: prvo stranica MagicDraw ili Eclipse, zatim BESSER stranica i React UI. Hub konzola objedinjuje sve tri studije. Postman kolekcije su opcione i nisu deo standardnog postupka.</p>
   <table>
-    <thead><tr><th>#</th><th>Gde</th><th>Šta se vidi</th><th>Šta se kaže</th></tr></thead>
+    <thead><tr><th>#</th><th>Korak</th><th>Prikazana komponenta</th><th>Svrha</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Dugme Eclipse</td><td>AdminGenGenerateAction, LoanService</td><td>MagicDraw / Eclipse put. Meni. XML. Isti generator. Generation Gap.</td></tr>
-      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>Drugi ulaz, isti izlaz.</td></tr>
-      <tr><td>3</td><td>React UI</td><td>lista, loš save 400, dobar save</td><td>CRUD iz modela. Pravilo je ručno.</td></tr>
-      <tr><td>4</td><td>Hub 5100</td><td>tabovi Library / služba / događaji</td><td>Isti chrome, drugi model.</td></tr>
+      <tr><td>1</td><td>Stranica Eclipse</td><td>AdminGenGenerateAction, LoanService</td><td>Laboratorijski put: MagicDraw meni, XML izvoz, zajednički generator i obrazac Generation Gap.</td></tr>
+      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>Drugi, nezavisni ulaz koji daje istu klasu izlaza.</td></tr>
+      <tr><td>3</td><td>React UI</td><td>lista, odbijen save (400), prihvaćen save, edit</td><td>Generisani CRUD; poslovno pravilo koje odbija save je ručno pisana kuka.</td></tr>
+      <tr><td>4</td><td>Hub :5100</td><td>tabovi Library / Studentska služba / Prodaja karata</td><td>Jedna zajednička UI ljuska nad tri nezavisna modela.</td></tr>
     </tbody>
   </table>
-  <h3>Ako pita</h3>
+  <h3>Pregled projektnih odluka</h3>
   <table>
-    <thead><tr><th>Pitanje</th><th>Odgovor</th></tr></thead>
+    <thead><tr><th>Odluka</th><th>Obrazloženje</th></tr></thead>
     <tbody>
-      <tr><td>Šta je DSL?</td><td>Profil. Laki put. Ne pravimo novi editor.</td></tr>
-      <tr><td>Gde je OCL?</td><td>Zadatak je poseban. Ista vrsta pravila je u analyzeru.</td></tr>
-      <tr><td>Zašto tri domena?</td><td>Da se vidi da generator ne zna posao.</td></tr>
-      <tr><td>Zašto XML?</td><td>Da radi bez MagicDraw licence.</td></tr>
-      <tr><td>Da li je CRUD ručan?</td><td>Ne. Ručno su tri beforeSave metode.</td></tr>
-      <tr><td>MDA?</td><td>PIM je model. PSM i kod su Spring i React. Nismo pun lanac.</td></tr>
+      <tr><td>DSL kao UML profil</td><td>Laki put proširenja: koristi se standardni UML alat umesto izgradnje novog jezika i editora.</td></tr>
+      <tr><td>Provera ograničenja u analyzeru</td><td>Invarijante u stilu OCL-a izvršavaju se u parseru i BESSER analyzeru, pa prenosivi put ne zavisi od MagicDraw-a.</td></tr>
+      <tr><td>Tri aplikaciona domena</td><td>Pokazuje da generator ne sadrži znanje o domenu: jedan generator, tri modela, tri aplikacije.</td></tr>
+      <tr><td>Prenosivi XML ulaz</td><td>Generisanje radi na svakoj mašini bez MagicDraw licence; MagicDraw plugin izvozi isti XML.</td></tr>
+      <tr><td>Obim ručnog koda</td><td>Sav CRUD kod je generisan; ručni kod je ograničen na tri beforeSave metode.</td></tr>
+      <tr><td>Pozicija u MDA</td><td>Model je PIM; Spring i React su nivo PSM i koda. Projekat implementira jezgro transformacije, ne pun CIM-PIM-PSM lanac.</td></tr>
     </tbody>
   </table>
 
@@ -1383,7 +1383,7 @@ PROFILE = AdminGenProfile(
 <section class="page">
   <div class="running"><span>AdminGen · tehnički dosije</span><span>Kraj</span></div>
   <div class="kicker" style="margin-top:8mm;">Zatvaranje</div>
-  <h1>Jedna rečenica</h1>
+  <h1>Sažetak</h1>
   <p class="lede">Generator je tema. MagicDraw i FreeMarker su vežbe. BESSER je isti generator nad B-UML modelom. Ručno je jedna funkcija. Domen je samo dokaz da generator ne zna posao.</p>
   <hr class="rule">
   <div class="cols">
@@ -1396,7 +1396,7 @@ PROFILE = AdminGenProfile(
       <p style="margin:0;">MBRS, master 1. semestar<br>Fakultet tehničkih nauka, Novi Sad</p>
     </div>
   </div>
-  <p class="caption" style="margin-top:10mm;">Puni tehnički dosije, septembar 2026. Predaja je generator, ne ovaj HTML.</p>
+  <p class="caption" style="margin-top:10mm;">Puni tehnički dosije, septembar 2026. Primarni artefakt projekta je generator; ovaj dokument ga opisuje.</p>
   <div class="folio"><span>MBRS · FTN</span><span>40</span></div>
 </section>
 </body>

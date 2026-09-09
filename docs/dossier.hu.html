@@ -299,7 +299,7 @@
     <div class="toc-row"><span>16 &nbsp; Konzol</span><span>35</span></div>
     <div class="toc-row"><span>17 &nbsp; Ellenőrzések</span><span>37</span></div>
     <div class="toc-row"><span>18 &nbsp; Mi módosítható, mi íródik felül</span><span>38</span></div>
-    <div class="toc-row"><span>19 &nbsp; Demonstráció a konzultáción</span><span>39</span></div>
+    <div class="toc-row"><span>19 &nbsp; A demonstráció menete</span><span>39</span></div>
     <div class="toc-row"><span>&nbsp;&nbsp;&nbsp;&nbsp; Képernyőképek (desktop + generált UI)</span><span>3a</span></div>
   </div>
   <div class="folio"><span>MBRS · FTN</span><span>2</span></div>
@@ -331,7 +331,7 @@
     <div class="stat"><b>3</b><span>kézi beforeSave hook</span></div>
     <div class="stat"><b>1</b><span>konzol, 5100-as port</span></div>
   </div>
-  <div class="note" style="margin-top:8mm;">A CRUD a generált React UI-ban van: lista, keresés, create, edit, delete. A Postman-gyűjtemények opcionálisak (`legacy/postman/`), nem a védés útja.</div>
+  <div class="note" style="margin-top:8mm;">A CRUD a generált React UI-ban van: lista, keresés, create, edit, delete. A Postman-gyűjtemények opcionálisak (`legacy/postman/`), nem részei a szokásos demonstrációnak.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
 </section>
 
@@ -378,7 +378,7 @@
   <img src="images/ui-student-office-courses.png" alt="Courses" class="shot">
   <p class="caption"><strong>D7. kép.</strong> Courses. Cím, unique kód, ESPB, előadó. Az MBRS (6 ESPB) a seedben van, hogy a demo a miénk legyen.</p>
   <img src="images/ui-student-office-enrollments.png" alt="Enrollments" class="shot">
-  <p class="caption"><strong>D8. kép.</strong> Enrollments. Dátum, opcionális jegy, státusz enum, Student + Course. Szóbeli teszt: PASSED jegy nélkül 400; PASSED + 8 megmarad.</p>
+  <p class="caption"><strong>D8. kép.</strong> Enrollments. Dátum, opcionális jegy, státusz enum, Student + Course. Validáció: PASSED jegy nélkül 400-zal elutasítva; PASSED 8-as jeggyel elfogadva.</p>
   <div class="folio"><span>MBRS · FTN</span><span>3d</span></div>
 </section>
 
@@ -401,7 +401,7 @@
   <img src="images/ui-library-members.png" alt="Members" class="shot">
   <p class="caption"><strong>D11. kép.</strong> Members. Kártyaszám, teljes név, opcionális email, MembershipStatus enumeráció mint combo (ACTIVE / EXPIRED).</p>
   <img src="images/ui-library-loans.png" alt="Loans" class="shot">
-  <p class="caption"><strong>D12. kép.</strong> Loans. Dátumok plusz ManyToOne Bookra és Memberre. Szóbeli teszt: határidő a kölcsönzés előtt 400.</p>
+  <p class="caption"><strong>D12. kép.</strong> Loans. Dátumok plusz ManyToOne Bookra és Memberre. Validáció: a kölcsönzés előtti határidő 400-zal elutasítva.</p>
   <div class="folio"><span>MBRS · FTN</span><span>3f</span></div>
 </section>
 
@@ -433,7 +433,7 @@
   <div class="kicker" style="margin-top:8mm;">Megjelenés</div>
   <h1>Jegyek</h1>
   <img src="images/ui-event-tickets.png" alt="Tickets" class="shot">
-  <p class="caption"><strong>D17. kép.</strong> Tickets. Szék, ár, státusz enum (RESERVED / PAID / CANCELLED / USED), opcionális purchasedAt, Event + Customer. Szóbeli teszt: PAID időbélyeg nélkül, vagy basePrice alatti ár, 400. A generátor továbbra sem tudja, hogy ez koncert.</p>
+  <p class="caption"><strong>D17. kép.</strong> Tickets. Szék, ár, státusz enum (RESERVED / PAID / CANCELLED / USED), opcionális purchasedAt, Event + Customer. Validáció: PAID időbélyeg nélkül, vagy basePrice alatti ár, 400-zal elutasítva. A generátor továbbra sem tudja, hogy ez koncert.</p>
   <div class="note">A három alkalmazás egy React chrome-ot oszt. Az EN/SR nyelv és a sötét/világos téma egyszer készül. Az oldalsáv az entitáslista a modellből. Nincs kézzel gépelt menü.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3i</span></div>
 </section>
@@ -465,7 +465,7 @@
   <h3>MDA, de színlelés nélkül</h3>
   <p>Az MDA ennek egy szabványosított útja: CIM, PIM, PSM, aztán kód. Nem építettünk teljes MDA-láncot. A hasznos magot vesszük: platformfüggetlen domain-leírás, és egy generátor, amely platformspecifikus stacket ad - Spring Boot, JPA, REST, React, H2.</p>
   <p>Stahl és Völter a <em>Model-Driven Software Development</em>-ben nyíltan fogalmaznak: a modellek nem melléklet a rendszer mellett; ők az artefaktum, amelyből a rendszer származik. Kleppe, Warmer és Bast az <em>MDA Explained</em>-ben ugyanerre tesznek: emeld az absztrakciót, tartsd a leírást elég formalizáltnak ahhoz, hogy transzformálható legyen.</p>
-  <div class="note">A szóbelin: a PIM a modell. A PSM és a kód a Spring és a React. Nem CIM-PIM-PSM eszköztárat építettünk.</div>
+  <div class="note">Az MDA fogalmaival: a modell a PIM; a generált Spring és React kód a PSM- és kódszintnek felel meg. A projekt e transzformációs lánc magját valósítja meg, nem teljes CIM-PIM-PSM eszköztárat.</div>
 
   <div class="folio"><span>MBRS · FTN</span><span>5</span></div>
 </section>
@@ -498,7 +498,7 @@
   <h1>Miért éri meg</h1>
   
   <p>Először mérnöki okból. A lényeges döntések - mi az entitás, mi kereshető, hogyan kapcsolódnak a rekordok - egy helyen vannak. A Java és a TypeScript, ami utána jön, következmény. Ha a domain nő, a modellt bővíted és újragenerálsz. Nem vadászol controllerekben egy kihagyott oszlopot.</p>
-  <p>Másodszor tárgyi munkaként. A projekt egy szál a metamodellezésen, a profilokon, a megkötéseken, a kódgeneráláson, a MagicDraw OpenAPI-n, a sablonokon és a generált-kézi integráción keresztül. A szóbeli ezt a szálat tudja követni, ahelyett hogy egy kézzel írt jegyrendszert védenénk, amely soha nem volt a feladat.</p>
+  <p>Másodszor tárgyi munkaként. A projekt egy szál a metamodellezésen, a profilokon, a megkötéseken, a kódgeneráláson, a MagicDraw OpenAPI-n, a sablonokon és a generált-kézi integráción keresztül. A dosszié minden fejezete a tárgy egy-egy témájára képeződik le.</p>
   <p>Harmadszor őszinteség a hatókörrel. CRUD adminisztrációt generálunk, nem tetszőleges információs rendszert. A sztereotípiákkal ki nem mondható üzleti szabály a kézi hookban marad. Ez nem a generátor kudarca. Ez az a felosztás, amelyet az előadások kérnek. Az MBRS lényege itt az, hogy tudjuk, hol áll meg a gép, és hol kezd a programozó.</p>
   <h3>Egy szabály esettanulmányonként</h3>
   <table>
@@ -623,9 +623,9 @@
 <section class="page">
   <div class="running"><span>AdminGen · műszaki dosszié</span><span>04 Szervezés</span></div>
   <div class="kicker" style="margin-top:8mm;">04</div>
-  <h1>Mi van a team-projectben</h1>
+  <h1>A repó szerkezete</h1>
   
-  <div class="dir"><span class="d">team-project/</span>
+  <div class="dir"><span class="d">admingen/</span>
   ├── AdminGen.bat              demo ablak
   ├── generate.ps1              FreeMarker út
   ├── run.ps1                   három API + hub :5100
@@ -1063,7 +1063,7 @@ context Property inv validType:
   </table>
   <p>Osztályok: AdminGenPlugin, MainMenuConfigurator, három művelet, MagicDrawOpenApiAnalyzer, SeedMerger. A Generate az ADMINGEN_HOME-ot olvassa, hogy megtalálja a generate.ps1-et. Telepítés: plugin/deploy.ps1, majd MagicDraw újraindítás. Ha az eszköz licencablakot mutat, Agree / OK.</p>
   <p>Az Eclipse rebuild opcionális. Import plugin/, külső JAR-ok a MagicDraw lib-ből, compliance 1.7. A konzultációhoz nem kell. A plugin már telepítve van. Az Eclipse-ben a forrás és a generált backend látszik.</p>
-  <div class="note">Ha az Eclipse nem látja a MagicDraw JAR-t, a demo akkor is áll. A kódot és a kimenetet mutatod, nem a plugin élő buildjét.</div>
+  <div class="note">Az Eclipse munkaterület csak a forráskód olvasására szolgál; a plugint szkript fordítja és telepíti, így az IDE classpath-ja sem a generátorra, sem a generált alkalmazásokra nincs hatással.</div>
 
   <div class="folio"><span>MBRS · FTN</span><span>27</span></div>
 </section>
@@ -1207,7 +1207,7 @@ PROFILE = AdminGenProfile(
   <div class="kicker" style="margin-top:8mm;">15</div>
   <h1>Gyűjtemény a modellből, nem kézzel</h1>
   
-  <p>A Postman opcionális és legacy. A gyűjtemények a <span class="mono">legacy/postman/</span> alatt vannak. A demo a React UI-t használja. A generátor Collection v2.1 JSON-t is tud írni: mappa entitásonként, baseUrl és id változók. Ez annak a bizonyítéka, hogy a REST nem csak dia, de nem a védés útja.</p>
+  <p>Minden generate.ps1 tud Postman Collection v2.1 JSON-t írni: mappa entitásonként, baseUrl és id változókkal. A gyűjtemények a REST-szerződés opcionális, géppel olvasható leírásai, és a <span class="mono">legacy/postman/</span> alatt élnek. A generált API elsődleges kliense a React UI.</p>
   <div class="win postman">
     <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
     <div class="pm-split">
@@ -1352,28 +1352,28 @@ PROFILE = AdminGenProfile(
 <section class="page">
   <div class="running"><span>AdminGen · műszaki dosszié</span><span>19 Demonstráció</span></div>
   <div class="kicker" style="margin-top:8mm;">19</div>
-  <h1>Sorrend a képernyő előtt</h1>
+  <h1>A demonstráció menete</h1>
   
-  <p>Nyolc-tíz perc. <span class="mono">AdminGen.bat</span>: MagicDraw vagy Eclipse, aztán BESSER és React UI. Hub, ha marad idő. A Postman nem a védés útja.</p>
+  <p>A rendszer nyolc-tíz perc alatt demonstrálható az <span class="mono">AdminGen.bat</span> asztali indítón keresztül: először a MagicDraw vagy Eclipse oldal, aztán a BESSER oldal és a React UI. A hub konzol mindhárom esettanulmányt egyesíti. A Postman-gyűjtemények opcionálisak, nem részei a szokásos menetnek.</p>
   <table>
-    <thead><tr><th>#</th><th>Hol</th><th>Mi látszik</th><th>Mit mondunk</th></tr></thead>
+    <thead><tr><th>#</th><th>Lépés</th><th>Bemutatott komponens</th><th>Cél</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Eclipse gomb</td><td>AdminGenGenerateAction, LoanService</td><td>Laborút. Menü. XML. Ugyanaz a generátor. Generation Gap.</td></tr>
-      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>Másik bemenet, ugyanaz a kimenet.</td></tr>
-      <tr><td>3</td><td>React UI</td><td>lista, keresés, edit, rossz mentés 400, jó mentés</td><td>CRUD a modellből, beleértve az edit űrlapot. A szabály kézi.</td></tr>
-      <tr><td>4</td><td>Hub 5100</td><td>fülek Library / ügyintézés / események</td><td>Ugyanaz a chrome, másik modell.</td></tr>
+      <tr><td>1</td><td>Eclipse oldal</td><td>AdminGenGenerateAction, LoanService</td><td>A laborút: MagicDraw menü, XML export, a közös generátor és a Generation Gap minta.</td></tr>
+      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>Második, független bemenet, amely ugyanazt a kimeneti osztályt adja.</td></tr>
+      <tr><td>3</td><td>React UI</td><td>lista, elutasított mentés (400), elfogadott mentés, edit</td><td>Generált CRUD; a mentést elutasító üzleti szabály a kézzel írt hook.</td></tr>
+      <tr><td>4</td><td>Hub :5100</td><td>fülek: Library / Student office / Event ticketing</td><td>Egy közös UI-héj három független modell felett.</td></tr>
     </tbody>
   </table>
-  <h3>Ha kérdez</h3>
+  <h3>Tervezési döntések áttekintése</h3>
   <table>
-    <thead><tr><th>Kérdés</th><th>Válasz</th></tr></thead>
+    <thead><tr><th>Döntés</th><th>Indoklás</th></tr></thead>
     <tbody>
-      <tr><td>Mi a DSL?</td><td>A profil. Könnyű út. Nem készítünk új szerkesztőt.</td></tr>
-      <tr><td>Hol van az OCL?</td><td>A feladat külön. Ugyanolyan jellegű szabályok vannak az analyzerben.</td></tr>
-      <tr><td>Miért három domain?</td><td>Hogy látszódjon: a generátor nem ismeri az üzletet.</td></tr>
-      <tr><td>Miért XML?</td><td>Hogy MagicDraw licenc nélkül is fusson.</td></tr>
-      <tr><td>Kézi a CRUD?</td><td>Nem. Kézi a három beforeSave metódus. A React UI lista, keresés, create, edit, delete.</td></tr>
-      <tr><td>MDA?</td><td>A PIM a modell. A PSM és a kód a Spring és a React. Nem teljes lánc.</td></tr>
+      <tr><td>DSL UML profilként</td><td>A könnyűsúlyú kiterjesztési út: a standard UML eszközök újrahasznosulnak, nem épül új nyelv és szerkesztő.</td></tr>
+      <tr><td>Megszorítás-ellenőrzés az analyzerben</td><td>Az OCL-stílusú invariánsok a parserben és a BESSER analyzerben futnak, így a hordozható út nem függ a MagicDraw-tól.</td></tr>
+      <tr><td>Három alkalmazási domain</td><td>Bizonyítja, hogy a generátor nem tartalmaz domain-tudást: egy generátor, három modell, három alkalmazás.</td></tr>
+      <tr><td>Hordozható XML bemenet</td><td>A generálás bármely gépen fut MagicDraw licenc nélkül; a MagicDraw plugin ugyanezt az XML-t exportálja.</td></tr>
+      <tr><td>A kézi kód terjedelme</td><td>Minden CRUD kód generált; a kézi kód három beforeSave metódusra korlátozódik.</td></tr>
+      <tr><td>MDA-pozíció</td><td>A modell a PIM; a Spring és a React a PSM- és kódszint. A projekt a transzformáció magját valósítja meg, nem teljes CIM-PIM-PSM láncot.</td></tr>
     </tbody>
   </table>
 
@@ -1383,7 +1383,7 @@ PROFILE = AdminGenProfile(
 <section class="page">
   <div class="running"><span>AdminGen · műszaki dosszié</span><span>Vége</span></div>
   <div class="kicker" style="margin-top:8mm;">Zárás</div>
-  <h1>Egy mondat</h1>
+  <h1>Összegzés</h1>
   <p class="lede">A generátor a téma. A MagicDraw és a FreeMarker a gyakorlatok. A BESSER ugyanaz a generátor B-UML modell felett. Kézi egy függvény. A domain csak annak a bizonyítéka, hogy a generátor nem ismeri az üzletet.</p>
   <hr class="rule">
   <div class="cols">
@@ -1396,7 +1396,7 @@ PROFILE = AdminGenProfile(
       <p style="margin:0;">A szoftver gyors fejlesztésének módszertanai<br>mester 1. félév, Újvidéki Egyetem, Műszaki Tudományok Kara</p>
     </div>
   </div>
-  <p class="caption" style="margin-top:10mm;">Teljes műszaki dosszié, 2026 szeptember. A beadandó a generátor, nem ez a HTML.</p>
+  <p class="caption" style="margin-top:10mm;">Teljes műszaki dosszié, 2026 szeptember. A projekt elsődleges artefaktuma a generátor; ez a dokumentum azt írja le.</p>
   <div class="folio"><span>MBRS · FTN</span><span>40</span></div>
 </section>
 </body>

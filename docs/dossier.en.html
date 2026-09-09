@@ -299,7 +299,7 @@
     <div class="toc-row"><span>16 &nbsp; Console</span><span>35</span></div>
     <div class="toc-row"><span>17 &nbsp; Checks</span><span>37</span></div>
     <div class="toc-row"><span>18 &nbsp; What changes, what is overwritten</span><span>38</span></div>
-    <div class="toc-row"><span>19 &nbsp; Demonstration at consultations</span><span>39</span></div>
+    <div class="toc-row"><span>19 &nbsp; Demonstration procedure</span><span>39</span></div>
     <div class="toc-row"><span>&nbsp;&nbsp;&nbsp;&nbsp; Screenshots (desktop + generated UI)</span><span>3a</span></div>
   </div>
   <div class="folio"><span>MBRS · FTN</span><span>2</span></div>
@@ -331,7 +331,7 @@
     <div class="stat"><b>3</b><span>hand-written beforeSave hooks</span></div>
     <div class="stat"><b>1</b><span>console, port 5100</span></div>
   </div>
-  <div class="note" style="margin-top:8mm;">CRUD lives in the generated React UI: list, search, create, edit, delete. Postman collections are optional (<span class="mono">legacy/postman/</span>). They are not the defence path.</div>
+  <div class="note" style="margin-top:8mm;">CRUD lives in the generated React UI: list, search, create, edit, delete. Postman collections are optional (<span class="mono">legacy/postman/</span>) and are not part of the standard demonstration.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
 </section>
 
@@ -378,7 +378,7 @@
   <img src="images/ui-student-office-courses.png" alt="Courses" class="shot">
   <p class="caption"><strong>Figure D7.</strong> Courses. Title, unique code, ESPB, lecturer. MBRS (6 ESPB) is in the seed so the demo is visibly ours.</p>
   <img src="images/ui-student-office-enrollments.png" alt="Enrollments" class="shot">
-  <p class="caption"><strong>Figure D8.</strong> Enrollments. Date, optional grade, status enum, Student + Course. Oral test: PASSED without a grade must 400; PASSED + 8 must stay.</p>
+  <p class="caption"><strong>Figure D8.</strong> Enrollments. Date, optional grade, status enum, Student + Course. Validation: PASSED without a grade is rejected with 400; PASSED with grade 8 is accepted.</p>
   <div class="folio"><span>MBRS · FTN</span><span>3d</span></div>
 </section>
 
@@ -401,7 +401,7 @@
   <img src="images/ui-library-members.png" alt="Members" class="shot">
   <p class="caption"><strong>Figure D11.</strong> Members. Card number, full name, optional email, MembershipStatus enumeration as a combo box (ACTIVE / EXPIRED).</p>
   <img src="images/ui-library-loans.png" alt="Loans" class="shot">
-  <p class="caption"><strong>Figure D12.</strong> Loans. Dates plus ManyToOne to Book and Member. Oral test: due date before loan date must 400.</p>
+  <p class="caption"><strong>Figure D12.</strong> Loans. Dates plus ManyToOne to Book and Member. Validation: a due date before the loan date is rejected with 400.</p>
   <div class="folio"><span>MBRS · FTN</span><span>3f</span></div>
 </section>
 
@@ -433,7 +433,7 @@
   <div class="kicker" style="margin-top:8mm;">Display</div>
   <h1>Tickets</h1>
   <img src="images/ui-event-tickets.png" alt="Tickets" class="shot">
-  <p class="caption"><strong>Figure D17.</strong> Tickets. Seat label, price, status enum (RESERVED / PAID / CANCELLED / USED), optional purchasedAt, Event + Customer. Oral test: PAID without a timestamp, or a price under Event.basePrice, must 400. The generator still does not know this is a concert.</p>
+  <p class="caption"><strong>Figure D17.</strong> Tickets. Seat label, price, status enum (RESERVED / PAID / CANCELLED / USED), optional purchasedAt, Event + Customer. Validation: PAID without a timestamp, or a price under Event.basePrice, is rejected with 400. The generator still does not know this is a concert.</p>
   <div class="note">The three apps share one React chrome. Language EN/SR and dark/light are generated once. The sidebar is the entity list from the model. There is no hand-typed menu.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3i</span></div>
 </section>
@@ -465,7 +465,7 @@
   <h3>MDA, without pretence</h3>
   <p>MDA is one standardised way to do this: CIM, PIM, PSM, then code. We are not a full MDA chain. We take the useful core: a platform-independent description of the domain, and a generator that produces a platform-specific stack - Spring Boot, JPA, REST, React, H2.</p>
   <p>Stahl and Völter in <em>Model-Driven Software Development</em> say it openly: models are not an extra document beside the system; they are the artefact from which the system is obtained. Kleppe, Warmer and Bast in <em>MDA Explained</em> make the same bet: raise the abstraction, keep the description formal enough to transform.</p>
-  <div class="note">On the oral: the PIM is the model. The PSM and the code are Spring and React. We are not a CIM-PIM-PSM toolkit.</div>
+  <div class="note">In MDA terms, the model is the PIM; the generated Spring and React code corresponds to the PSM and code levels. The project implements the core of this transformation chain rather than a complete CIM-PIM-PSM toolchain.</div>
 
   <div class="folio"><span>MBRS · FTN</span><span>5</span></div>
 </section>
@@ -498,7 +498,7 @@
   <h1>Why this is worth doing</h1>
   
   <p>First as engineering. The important decisions - what is an entity, what is searched, how records are linked - sit in one place. The Java and TypeScript that follow are a consequence. When the domain grows, you extend the model and regenerate. You do not hunt through controllers for a missed column.</p>
-  <p>Second as course work. The project is one thread through metamodelling, profiles, constraints, code generation, MagicDraw OpenAPI, templates, and joining generated and hand-written code. The oral can follow that thread, instead of defending a hand-written ticket system that was never the assignment.</p>
+  <p>Second as course work. The project is one thread through metamodelling, profiles, constraints, code generation, MagicDraw OpenAPI, templates, and joining generated and hand-written code. Each chapter of this dossier maps onto one of those course topics.</p>
   <p>Third as honesty about scope. We generate CRUD administration, not an arbitrary information system. Rules that stereotypes cannot say stay in the hand-written hook. That is not a failure of the generator. That is the split the lectures ask for. The point of MBRS here is to know where the machine stops and the programmer starts.</p>
   <h3>One rule per case study</h3>
   <table>
@@ -624,9 +624,9 @@
 <section class="page">
   <div class="running"><span>AdminGen · technical dossier</span><span>04 Organisation</span></div>
   <div class="kicker" style="margin-top:8mm;">04</div>
-  <h1>What stands in team-project</h1>
+  <h1>Repository layout</h1>
   
-  <div class="dir"><span class="d">team-project/</span>
+  <div class="dir"><span class="d">admingen/</span>
   ├── AdminGen.bat              demo window
   ├── generate.ps1              FreeMarker path
   ├── run.ps1                   three APIs + hub :5100
@@ -1065,7 +1065,7 @@ context Property inv validType:
   </table>
   <p>Classes: AdminGenPlugin, MainMenuConfigurator, three actions, MagicDrawOpenApiAnalyzer, SeedMerger. Generate reads ADMINGEN_HOME to find generate.ps1. Deploy: plugin/deploy.ps1, then restart MagicDraw. If the tool shows a licence dialogue, Agree / OK.</p>
   <p>An Eclipse rebuild is optional. Import plugin/, external JARs from MagicDraw lib, compliance 1.7. It is not needed for consultations. The plugin is already deployed. In Eclipse the source and the generated backend are shown.</p>
-  <div class="note">If Eclipse does not see the MagicDraw JAR, the demo still stands. You show the code and the output, not a live plugin build.</div>
+  <div class="note">The Eclipse workspace is used for reading source only; the plugin is compiled and deployed by script, so the IDE classpath has no effect on the generator or on the generated applications.</div>
 
   <div class="folio"><span>MBRS · FTN</span><span>27</span></div>
 </section>
@@ -1208,7 +1208,7 @@ PROFILE = AdminGenProfile(
   <div class="kicker" style="margin-top:8mm;">15</div>
   <h1>A collection from the model, not from the hand</h1>
   
-  <p>Each generate.ps1 can write a Postman Collection v2.1. A folder per entity. Variables baseUrl and id. Import the JSON, then Send. That is evidence that REST is not only a slide. The collections are optional. They live under <span class="mono">legacy/postman/</span>. The oral and the demo use the React UI as the main path.</p>
+  <p>Each generate.ps1 can write a Postman Collection v2.1: a folder per entity, with baseUrl and id variables. The collections are an optional, machine-readable description of the REST contract and live under <span class="mono">legacy/postman/</span>. The React UI is the primary client of the generated API.</p>
   <div class="win postman">
     <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
     <div class="pm-split">
@@ -1262,7 +1262,7 @@ PROFILE = AdminGenProfile(
       <tr><td>Event ticketing</td><td>:8082</td><td>List Events</td><td>PAID without purchasedAt → 400</td></tr>
     </tbody>
   </table>
-  <p>Optional BESSER collections sit under legacy/postman/generated/. The same request names. Another folder, the same contract. They are not required for the oral.</p>
+  <p>Optional BESSER collections sit under legacy/postman/generated/. The same request names. Another folder, the same contract. They are optional.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>34</span></div>
 </section>
@@ -1353,28 +1353,28 @@ PROFILE = AdminGenProfile(
 <section class="page">
   <div class="running"><span>AdminGen · technical dossier</span><span>19 Demonstration</span></div>
   <div class="kicker" style="margin-top:8mm;">19</div>
-  <h1>Order in front of the screen</h1>
+  <h1>Demonstration procedure</h1>
   
-  <p>Eight to ten minutes. <span class="mono">AdminGen.bat</span>: MagicDraw or Eclipse, then BESSER and the React UI. Hub if time remains. Postman is optional and is not the defence path.</p>
+  <p>The system is demonstrated in eight to ten minutes through the desktop launcher <span class="mono">AdminGen.bat</span>: the MagicDraw or Eclipse page first, then the BESSER page and the React UI. The hub console aggregates all three showcases. Postman collections are optional and are not part of the standard procedure.</p>
   <table>
-    <thead><tr><th>#</th><th>Where</th><th>What is seen</th><th>What is said</th></tr></thead>
+    <thead><tr><th>#</th><th>Step</th><th>Component shown</th><th>Purpose</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Eclipse button</td><td>AdminGenGenerateAction, LoanService</td><td>Laboratory path. Menu. XML. Same generator. Generation Gap.</td></tr>
-      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>Another input, the same output.</td></tr>
-      <tr><td>3</td><td>React UI</td><td>list, bad save 400, good save, edit</td><td>CRUD from the model. The rule is hand-written.</td></tr>
-      <tr><td>4</td><td>Hub 5100</td><td>tabs Library / office / events</td><td>Same chrome, other model.</td></tr>
+      <tr><td>1</td><td>Eclipse page</td><td>AdminGenGenerateAction, LoanService</td><td>The laboratory path: MagicDraw menu, XML export, the shared generator, and the Generation Gap pattern.</td></tr>
+      <tr><td>2</td><td>BESSER Generate</td><td>student_office, React UI :5174</td><td>A second, independent input producing the same class of output.</td></tr>
+      <tr><td>3</td><td>React UI</td><td>list, rejected save (400), accepted save, edit</td><td>Generated CRUD; the business rule that rejects the save is the hand-written hook.</td></tr>
+      <tr><td>4</td><td>Hub :5100</td><td>tabs Library / Student office / Event ticketing</td><td>One shared UI shell over three independent models.</td></tr>
     </tbody>
   </table>
-  <h3>If asked</h3>
+  <h3>Design decisions in summary</h3>
   <table>
-    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <thead><tr><th>Decision</th><th>Rationale</th></tr></thead>
     <tbody>
-      <tr><td>What is the DSL?</td><td>The profile. Lightweight path. We do not build a new editor.</td></tr>
-      <tr><td>Where is OCL?</td><td>The assignment is separate. The same kind of rules is in the analyser.</td></tr>
-      <tr><td>Why three domains?</td><td>To show that the generator does not know the business.</td></tr>
-      <tr><td>Why XML?</td><td>So it runs without a MagicDraw licence.</td></tr>
-      <tr><td>Is CRUD hand-written?</td><td>No. Hand-written work is three beforeSave methods.</td></tr>
-      <tr><td>MDA?</td><td>The PIM is the model. The PSM and the code are Spring and React. We are not a full chain.</td></tr>
+      <tr><td>DSL as a UML profile</td><td>The lightweight extension path: standard UML tooling is reused instead of building a new language and editor.</td></tr>
+      <tr><td>Constraint checking in the analyzer</td><td>OCL-style invariants are evaluated in the parser and the BESSER analyzer, so the portable path does not depend on MagicDraw.</td></tr>
+      <tr><td>Three application domains</td><td>Demonstrates that the generator contains no domain knowledge: one generator, three models, three applications.</td></tr>
+      <tr><td>Portable XML input</td><td>Generation runs on any machine without a MagicDraw licence; the MagicDraw plugin exports the same XML.</td></tr>
+      <tr><td>Hand-written scope</td><td>All CRUD code is generated; hand-written code is limited to three beforeSave methods.</td></tr>
+      <tr><td>MDA positioning</td><td>The model is the PIM; Spring and React are the PSM and code levels. The project implements the transformation core, not a complete CIM-PIM-PSM chain.</td></tr>
     </tbody>
   </table>
 
@@ -1384,7 +1384,7 @@ PROFILE = AdminGenProfile(
 <section class="page">
   <div class="running"><span>AdminGen · technical dossier</span><span>End</span></div>
   <div class="kicker" style="margin-top:8mm;">Closing</div>
-  <h1>One sentence</h1>
+  <h1>Summary</h1>
   <p class="lede">The generator is the topic. MagicDraw and FreeMarker are the laboratories. BESSER is the same generator over a B-UML model. Hand-written is one function. The domain is only proof that the generator does not know the business.</p>
   <hr class="rule">
   <div class="cols">
@@ -1397,7 +1397,7 @@ PROFILE = AdminGenProfile(
       <p style="margin:0;">MBRS, master semester 1<br>Faculty of Technical Sciences, Novi Sad</p>
     </div>
   </div>
-  <p class="caption" style="margin-top:10mm;">Full technical dossier, September 2026. The submission is the generator, not this HTML.</p>
+  <p class="caption" style="margin-top:10mm;">Full technical dossier, September 2026. The primary artefact of the project is the generator; this document describes it.</p>
   <div class="folio"><span>MBRS · FTN</span><span>40</span></div>
 </section>
 </body>

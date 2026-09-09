@@ -8,7 +8,7 @@
 1. [Motivation and Objective](#1-motivation-and-objective)
 2. [Project Scope and Structure](#2-project-scope-and-structure)
 3. [Generation Pipeline](#3-generation-pipeline)
-4. [Directory Organisation (`team-project/`)](#4-directory-organisation-team-project)
+4. [Directory Organisation](#4-directory-organisation)
 5. [UML Profile: AdminGenProfile](#5-uml-profile-admingenprofile)
 6. [Demonstration Model: Biblioteka](#6-demonstration-model-biblioteka)
 7. [Generator](#7-generator)
@@ -17,7 +17,7 @@
 10. [Execution](#10-execution)
 11. [Mapping from Stereotypes to Generated Code](#11-mapping-from-stereotypes-to-generated-code)
 12. [Verification Performed](#12-verification-performed)
-13. [Oral Examination Outline](#13-oral-examination-outline)
+13. [Demonstration Procedure](#13-demonstration-procedure)
 14. [Paths and Environment on a Typical Host](#14-paths-and-environment-on-a-typical-host)
 15. [Editable versus Regenerated Artefacts](#15-editable-versus-regenerated-artefacts)
 16. [BESSER / B-UML Path](#16-besser--b-uml-path)
@@ -68,7 +68,7 @@ Three domains (library, student office, event ticketing) and one hub console are
 
 It is useful first as **engineering**: the interesting decisions (what is an entity, what can be searched, how records relate) sit in one place. The Java and TypeScript that follow are a consequence. When the domain grows, you extend the model and regenerate; you do not hunt through controllers for a missed column.
 
-It is useful as **course work**: the project is a single thread through metamodelling, profiles, constraints, code generation, MagicDraw OpenAPI, template engines, and integration of generated and manual code. The oral can walk that thread instead of defending a hand-written ticket shop that was never the assignment.
+It is useful as **course work**: the project is a single thread through metamodelling, profiles, constraints, code generation, MagicDraw OpenAPI, template engines, and integration of generated and manual code. Each chapter of this document maps onto one of those course topics.
 
 It is useful as **honesty about scope**. We generate CRUD administration, not an arbitrary information system. Business rules that cannot be said with stereotypes stay in the hand-written hook. That is not a failure of the generator; it is the split the lectures ask for. The point of MBRS here is to know where the machine should stop and the programmer should start.
 
@@ -161,11 +161,11 @@ This organisation is consistent with laboratory exercise V2: the UML profile is 
 
 ---
 
-## 4. Directory Organisation (`team-project/`)
+## 4. Directory Organisation
 
 ```mermaid
 flowchart TB
-  TP[team-project/]
+  TP[repository root]
   TP --> GENPS[generate.ps1]
   TP --> LIB[lib/ freemarker]
   TP --> META[metamodel/]
@@ -190,7 +190,7 @@ flowchart TB
 ```
 
 ```
-team-project/
+.
 ├── AdminGen.bat            desktop launcher (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 three APIs + hub console
@@ -465,7 +465,7 @@ Entities: Department, Professor, Course, Student, Enrollment. Status enumeration
 
 ![Student office, Enrollments. Date, optional grade, status, student, course.](images/ui-student-office-enrollments.png)
 
-*Enrollments — oral test: PASSED without a grade must 400; PASSED + 8 must stay.*
+*Enrollments — validation: PASSED without a grade is rejected with 400; PASSED with grade 8 is accepted.*
 
 ### Event ticketing
 
@@ -493,7 +493,7 @@ Entities: Venue, Artist, Event, Customer, Ticket. Status: RESERVED, PAID, CANCEL
 
 ![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
 
-*Tickets — seat, price, status enum, optional `purchasedAt`. PAID without a timestamp, or a price under `basePrice`, must 400.*
+*Tickets — seat, price, status enum, optional `purchasedAt`. PAID without a timestamp, or a price under `basePrice`, is rejected with 400.*
 
 | Showcase | Entities | Port | Hand-written hook |
 |---|---|---|---|
@@ -662,7 +662,7 @@ A subsequent generation copies `handwritten/` again (that folder is the source o
 ## 9. MagicDraw Plugin
 
 Sources are located in `plugin/`. After `deploy.ps1`, the plugin is installed into MagicDraw’s `plugins/admingen` directory.  
-The environment variable `ADMINGEN_HOME` must reference this AdminGen root (`team-project/`) so that Generate can locate templates and `generate.ps1`.
+The environment variable `ADMINGEN_HOME` must reference the repository root so that Generate can locate templates and `generate.ps1`.
 
 ### AdminGen Menu
 
@@ -732,7 +732,7 @@ Set `ADMINGEN_HOME` to the absolute path of this AdminGen root so that the Magic
 ### A0) Demo window
 
 ```powershell
-cd path\to\team-project
+cd path\to\admingen
 .\AdminGen.bat
 ```
 
@@ -779,7 +779,7 @@ sequenceDiagram
 ### A) One-command demo (recommended)
 
 ```powershell
-cd path\to\team-project
+cd path\to\admingen
 .\generate.ps1
 .\run.ps1
 ```
@@ -801,7 +801,7 @@ JDK 17+ and Maven 3.9+ are resolved from `JAVA_HOME` / PATH (or `ADMINGEN_JAVA_H
 ### A2) Execution from BESSER (Jinja)
 
 ```powershell
-cd path\to\team-project\besser
+cd path\to\admingen\besser
 .\generate.ps1 student-office
 
 cd ..\generated-besser\student-office\backend
@@ -898,11 +898,11 @@ Mapping onto the course:
 
 ---
 
-## 13. Oral Examination Outline
+## 13. Demonstration Procedure
 
-The click-by-click script (what to open, what to say, which file to point at) is kept off the public tree. On the machine used for the oral it lives under `docs/_local/`.
+The system is demonstrated through the desktop launcher `AdminGen.bat`: the MagicDraw / Eclipse page first, then the BESSER page and the React UI. The hub console aggregates all three showcases.
 
-Recommended order: MagicDraw and Eclipse → same UI test on Library → BESSER generate → same UI test on Student office → code for that path.
+Recommended order: MagicDraw and Eclipse → UI test on Library → BESSER generate → the same UI test on Student office → the code of that path.
 
 ```mermaid
 flowchart LR
@@ -926,7 +926,7 @@ flowchart LR
 
 | Item | Location |
 |---|---|
-| Team project | this `team-project/` directory |
+| Project root | the repository root |
 | MagicDraw | MagicDraw 17 install on the host (lab machines often use `MagicDraw1703`) |
 | Deployed plugin | `<MagicDraw>/plugins/admingen` (after `deploy.ps1`) |
 | `ADMINGEN_HOME` | absolute path to this AdminGen root (required for MagicDraw Generate) |
