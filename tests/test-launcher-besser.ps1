@@ -34,7 +34,7 @@ $before = @{
 }
 $started = (Get-Date).ToUniversalTime()
 
-$gen = Join-Path $Root 'tools\warp\generate-besser.ps1'
+$gen = Join-Path $Root 'tools\besser\generate-besser.ps1'
 $p = Start-Process -FilePath 'powershell.exe' -WorkingDirectory (Join-Path $Root 'besser') `
     -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$gen`"", 'student-office') `
     -Wait -PassThru -NoNewWindow

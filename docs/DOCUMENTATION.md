@@ -206,7 +206,7 @@ flowchart TB
 ├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
 ├── legacy/postman/         optional REST collections
 ├── tests/                  live API + tsc runner
-├── tools/                  env, launcher, optional Warp helpers
+├── tools/                  env helper, desktop launcher, BESSER console scripts
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -425,19 +425,19 @@ Seed travels with the model (Orwell, Le Guin, Calvino; members; two loans). The 
 
 ![Library, Authors. Orwell, Le Guin, Calvino with birth year.](images/ui-library-authors.png)
 
-*Authors — `lastName` is `«DisplayName»`. Many-to-many with Book.*
+*Authors - `lastName` is `«DisplayName»`. Many-to-many with Book.*
 
 ![Library, Books. Nineteen Eighty-Four, The Dispossessed, Invisible Cities.](images/ui-library-books.png)
 
-*Books — `title` is `«DisplayName»`, `isbn` is unique. Same seed as `GET /api/book`.*
+*Books - `title` is `«DisplayName»`, `isbn` is unique. Same seed as `GET /api/book`.*
 
 ![Library, Members. LIB-001 Anna Peterson ACTIVE, LIB-003 Elena Nikolic EXPIRED.](images/ui-library-members.png)
 
-*Members — card number, full name, optional email, `MembershipStatus` as a combo box.*
+*Members - card number, full name, optional email, `MembershipStatus` as a combo box.*
 
 ![Library, Loans. Open loan of Nineteen Eighty-Four; returned Dispossessed.](images/ui-library-loans.png)
 
-*Loans — dates plus `«ManyToOne»` to Book and Member. `LoanService` rejects a due date before the loan date.*
+*Loans - dates plus `«ManyToOne»` to Book and Member. `LoanService` rejects a due date before the loan date.*
 
 ### Student office
 
@@ -449,23 +449,23 @@ Entities: Department, Professor, Course, Student, Enrollment. Status enumeration
 
 ![Student office, Departments. Computing and Control (E2), Power Engineering (E1).](images/ui-student-office-departments.png)
 
-*Departments — `name` is `«DisplayName»`, `code` is unique.*
+*Departments - `name` is `«DisplayName»`, `code` is unique.*
 
 ![Student office, Students. Seed includes E2-163/2023 Laslo Uri and E2-166/2023 Denis Dautovic.](images/ui-student-office-students.png)
 
-*Students — searchable `indexNumber`, `fullName` as display name. The seed is the team.*
+*Students - searchable `indexNumber`, `fullName` as display name. The seed is the team.*
 
 ![Student office, Professors. Lecturers linked to a Department.](images/ui-student-office-professors.png)
 
-*Professors — `lastName` is `«DisplayName»`. Department is `«ManyToOne»`.*
+*Professors - `lastName` is `«DisplayName»`. Department is `«ManyToOne»`.*
 
 ![Student office, Courses. MBRS (6 ESPB) is in the seed.](images/ui-student-office-courses.png)
 
-*Courses — title, unique code, ESPB, lecturer.*
+*Courses - title, unique code, ESPB, lecturer.*
 
 ![Student office, Enrollments. Date, optional grade, status, student, course.](images/ui-student-office-enrollments.png)
 
-*Enrollments — validation: PASSED without a grade is rejected with 400; PASSED with grade 8 is accepted.*
+*Enrollments - validation: PASSED without a grade is rejected with 400; PASSED with grade 8 is accepted.*
 
 ### Event ticketing
 
@@ -477,23 +477,23 @@ Entities: Venue, Artist, Event, Customer, Ticket. Status: RESERVED, PAID, CANCEL
 
 ![Event ticketing, Venues. Spens Hall and Studio M, Novi Sad.](images/ui-event-venues.png)
 
-*Venues — `name` is `«DisplayName»`. Seed is local.*
+*Venues - `name` is `«DisplayName»`. Seed is local.*
 
 ![Event ticketing, Artists. Nova Quartet, Signal Loss, City Choir.](images/ui-event-artists.png)
 
-*Artists — display name plus optional genre. Many-to-many with Event.*
+*Artists - display name plus optional genre. Many-to-many with Event.*
 
 ![Event ticketing, Customers. Petar Vasic, Sara Kovac.](images/ui-event-customers.png)
 
-*Customers — `fullName` is `«DisplayName»`, email is unique, phone is optional.*
+*Customers - `fullName` is `«DisplayName»`, email is unique, phone is optional.*
 
 ![Event ticketing, Events. Winter Jazz Night, Electronic Sessions, New Year Concert.](images/ui-event-events.png)
 
-*Events — title, `startsAt`, `basePrice`, venue. Ticket price must not fall below this base.*
+*Events - title, `startsAt`, `basePrice`, venue. Ticket price must not fall below this base.*
 
 ![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
 
-*Tickets — seat, price, status enum, optional `purchasedAt`. PAID without a timestamp, or a price under `basePrice`, is rejected with 400.*
+*Tickets - seat, price, status enum, optional `purchasedAt`. PAID without a timestamp, or a price under `basePrice`, is rejected with 400.*
 
 | Showcase | Entities | Port | Hand-written hook |
 |---|---|---|---|
@@ -724,7 +724,6 @@ If MagicDraw presents a licence or agreement dialogue during scripted execution,
 | Python 3.12 + `besser` package | B-UML path (`besser/.venv`, see `besser/requirements.txt`) |
 | Academic licence | MagicDraw academic licence key (location depends on the host) |
 | Eclipse IDE for Java | plugin source + generated Library classes (optional) |
-| Warp | optional terminal for BESSER generate |
 | Postman | optional collections under `legacy/postman/` |
 
 Set `ADMINGEN_HOME` to the absolute path of this AdminGen root so that the MagicDraw plugin resolves `generate.ps1` (also configured by `plugin/deploy.ps1`).
@@ -743,19 +742,19 @@ cd path\to\admingen
 | BESSER Generate | Check 1–3 models. Only those are written. CRUD is in the React UI. |
 | About | What the window is for |
 
-Student office is checked by default. Eclipse does not start the APIs. Generate runs in PowerShell; Warp is optional. Walkthrough with every screen: [`DEMO.md`](DEMO.md).
+Student office is checked by default. Eclipse does not start the APIs. Generate runs in a formatted PowerShell console. Walkthrough with every screen: [`DEMO.md`](DEMO.md).
 
 ![Desktop launcher, Eclipse page. Open MagicDraw and Open Eclipse.](images/desktop-eclipse.png)
 
-*Eclipse page — MagicDraw holds `Biblioteka.mdzip`. Eclipse holds the plugin and generated Library Java. Neither starts the APIs.*
+*Eclipse page - MagicDraw holds `Biblioteka.mdzip`. Eclipse holds the plugin and generated Library Java. Neither starts the APIs.*
 
 ![Desktop launcher, BESSER page. Student office checked on :8081.](images/desktop-besser.png)
 
-*BESSER page — only checked models are written. Generate starts Spring Boot and Vite.*
+*BESSER page - only checked models are written. Generate starts Spring Boot and Vite.*
 
 ![Desktop launcher, About page. Hub :5100 and the three showcase ports.](images/desktop-about.png)
 
-*About page — AdminGen is a generator, not a library app. One hand-written hook per showcase.*
+*About page - AdminGen is a generator, not a library app. One hand-written hook per showcase.*
 
 ### Typical Execution Sequence
 

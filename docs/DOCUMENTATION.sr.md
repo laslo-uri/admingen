@@ -208,7 +208,7 @@ flowchart TB
 ├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
 ├── legacy/postman/         opcione REST kolekcije
 ├── tests/                  live API + tsc runner
-├── tools/                  env, launcher, opciono Warp
+├── tools/                  env helper, desktop launcher, BESSER konzolne skripte
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -427,19 +427,19 @@ Seed putuje sa modelom (Orwell, Le Guin, Calvino; članovi; dve pozajmice). Isti
 
 ![Library, Authors. Orwell, Le Guin, Calvino sa godinom rođenja.](images/ui-library-authors.png)
 
-*Authors — `lastName` je `«DisplayName»`. Many-to-many sa Book.*
+*Authors - `lastName` je `«DisplayName»`. Many-to-many sa Book.*
 
 ![Library, Books. Nineteen Eighty-Four, The Dispossessed, Invisible Cities.](images/ui-library-books.png)
 
-*Books — `title` je `«DisplayName»`, `isbn` je unique. Isti seed kao `GET /api/book`.*
+*Books - `title` je `«DisplayName»`, `isbn` je unique. Isti seed kao `GET /api/book`.*
 
 ![Library, Members. LIB-001 Anna Peterson ACTIVE, LIB-003 Elena Nikolic EXPIRED.](images/ui-library-members.png)
 
-*Members — broj kartice, ime, opcioni email, `MembershipStatus` kao combo.*
+*Members - broj kartice, ime, opcioni email, `MembershipStatus` kao combo.*
 
 ![Library, Loans. Otvorena pozajmica Nineteen Eighty-Four; vraćen Dispossessed.](images/ui-library-loans.png)
 
-*Loans — datumi plus `«ManyToOne»` na Book i Member. `LoanService` odbija rok pre datuma pozajmice.*
+*Loans - datumi plus `«ManyToOne»` na Book i Member. `LoanService` odbija rok pre datuma pozajmice.*
 
 ### Studentska služba
 
@@ -451,23 +451,23 @@ Entiteti: Department, Professor, Course, Student, Enrollment. Status: ENROLLED, 
 
 ![Student office, Departments. Computing and Control (E2), Power Engineering (E1).](images/ui-student-office-departments.png)
 
-*Departments — `name` je `«DisplayName»`, `code` je unique.*
+*Departments - `name` je `«DisplayName»`, `code` je unique.*
 
 ![Student office, Students. Seed nosi E2-163/2023 Laslo Uri i E2-166/2023 Denis Dautovic.](images/ui-student-office-students.png)
 
-*Students — pretraživ `indexNumber`, `fullName` je display ime. Seed je tim.*
+*Students - pretraživ `indexNumber`, `fullName` je display ime. Seed je tim.*
 
 ![Student office, Professors. Predavači vezani za Department.](images/ui-student-office-professors.png)
 
-*Professors — `lastName` je `«DisplayName»`. Department je `«ManyToOne»`.*
+*Professors - `lastName` je `«DisplayName»`. Department je `«ManyToOne»`.*
 
 ![Student office, Courses. MBRS (6 ESPB) je u seedu.](images/ui-student-office-courses.png)
 
-*Courses — naslov, unique kod, ESPB, predavač.*
+*Courses - naslov, unique kod, ESPB, predavač.*
 
 ![Student office, Enrollments. Datum, opciona ocena, status, student, predmet.](images/ui-student-office-enrollments.png)
 
-*Enrollments — validacija: PASSED bez ocene se odbija sa 400; PASSED sa ocenom 8 se prihvata.*
+*Enrollments - validacija: PASSED bez ocene se odbija sa 400; PASSED sa ocenom 8 se prihvata.*
 
 ### Prodaja karata
 
@@ -479,23 +479,23 @@ Entiteti: Venue, Artist, Event, Customer, Ticket. Status: RESERVED, PAID, CANCEL
 
 ![Event ticketing, Venues. Spens Hall i Studio M, Novi Sad.](images/ui-event-venues.png)
 
-*Venues — `name` je `«DisplayName»`. Seed je lokalni.*
+*Venues - `name` je `«DisplayName»`. Seed je lokalni.*
 
 ![Event ticketing, Artists. Nova Quartet, Signal Loss, City Choir.](images/ui-event-artists.png)
 
-*Artists — display ime plus opcioni žanr. Many-to-many sa Event.*
+*Artists - display ime plus opcioni žanr. Many-to-many sa Event.*
 
 ![Event ticketing, Customers. Petar Vasic, Sara Kovac.](images/ui-event-customers.png)
 
-*Customers — `fullName` je `«DisplayName»`, email je unique, telefon je opcion.*
+*Customers - `fullName` je `«DisplayName»`, email je unique, telefon je opcion.*
 
 ![Event ticketing, Events. Winter Jazz Night, Electronic Sessions, New Year Concert.](images/ui-event-events.png)
 
-*Events — naslov, `startsAt`, `basePrice`, prostor. Cena karte ne sme ispod te baze.*
+*Events - naslov, `startsAt`, `basePrice`, prostor. Cena karte ne sme ispod te baze.*
 
 ![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
 
-*Tickets — sedište, cena, status enum, opciono `purchasedAt`. PAID bez vremena, ili cena ispod `basePrice`, odbija se sa 400.*
+*Tickets - sedište, cena, status enum, opciono `purchasedAt`. PAID bez vremena, ili cena ispod `basePrice`, odbija se sa 400.*
 
 | Showcase | Entiteti | Port | Ručna kuka |
 |---|---|---|---|
@@ -725,7 +725,6 @@ Ukoliko MagicDraw tokom skriptovanog izvršavanja prikaže dijalog licence ili s
 | Python 3.12 + paket `besser` | B-UML put (`besser/.venv`, vidi `besser/requirements.txt`) |
 | Akademska licenca | MagicDraw academic licence key (lokacija zavisi od računara) |
 | Eclipse IDE for Java | izvor plugina + generisani Library (opciono) |
-| Warp | opcion terminal za BESSER generate |
 | Postman | opcione kolekcije u `legacy/postman/` |
 
 Postaviti `ADMINGEN_HOME` na apsolutnu putanju ovog AdminGen korena, kako bi MagicDraw plugin razrešio `generate.ps1` (to takođe konfiguriše `plugin/deploy.ps1`).
@@ -744,19 +743,19 @@ cd path\to\admingen
 | BESSER Generate | 1–3 modela. Generišu se samo označeni. CRUD je u React UI. |
 | About | Šta je ovaj prozor |
 
-Student office je uključen podrazumevano. Eclipse ne diže API. Generate ide u PowerShell; Warp je opcion. Svaki ekran: [`DEMO.md`](DEMO.md).
+Student office je uključen podrazumevano. Eclipse ne diže API. Generate ide u formatiranoj PowerShell konzoli. Svaki ekran: [`DEMO.md`](DEMO.md).
 
 ![Desktop launcher, stranica Eclipse. Open MagicDraw i Open Eclipse.](images/desktop-eclipse.png)
 
-*Stranica Eclipse — MagicDraw drži `Biblioteka.mdzip`. Eclipse drži plugin i generisani Library Java. Nijedan ne diže API.*
+*Stranica Eclipse - MagicDraw drži `Biblioteka.mdzip`. Eclipse drži plugin i generisani Library Java. Nijedan ne diže API.*
 
 ![Desktop launcher, stranica BESSER. Student office označen, :8081.](images/desktop-besser.png)
 
-*Stranica BESSER — generišu se samo označeni modeli. Generate diže Spring Boot i Vite.*
+*Stranica BESSER - generišu se samo označeni modeli. Generate diže Spring Boot i Vite.*
 
 ![Desktop launcher, stranica About. Hub :5100 i tri porta showcase-a.](images/desktop-about.png)
 
-*Stranica About — AdminGen je generator, ne aplikacija biblioteke. Jedna ručna kuka po showcase-u.*
+*Stranica About - AdminGen je generator, ne aplikacija biblioteke. Jedna ručna kuka po showcase-u.*
 
 ### Tipičan redosled izvršavanja
 

@@ -208,7 +208,7 @@ flowchart TB
 ├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
 ├── legacy/postman/         opcionális REST collectionök
 ├── tests/                  élő API + tsc runner
-├── tools/                  env, launcher, opcionális Warp
+├── tools/                  env helper, asztali launcher, BESSER konzol szkriptek
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -427,19 +427,19 @@ A seed a modellel utazik (Orwell, Le Guin, Calvino; tagok; két kölcsönzés). 
 
 ![Library, Authors. Orwell, Le Guin, Calvino születési évvel.](images/ui-library-authors.png)
 
-*Authors — a `lastName` a `«DisplayName»`. Many-to-many a Bookkal.*
+*Authors - a `lastName` a `«DisplayName»`. Many-to-many a Bookkal.*
 
 ![Library, Books. Nineteen Eighty-Four, The Dispossessed, Invisible Cities.](images/ui-library-books.png)
 
-*Books — a `title` a `«DisplayName»`, az `isbn` unique. Ugyanaz a seed, mint a `GET /api/book`.*
+*Books - a `title` a `«DisplayName»`, az `isbn` unique. Ugyanaz a seed, mint a `GET /api/book`.*
 
 ![Library, Members. LIB-001 Anna Peterson ACTIVE, LIB-003 Elena Nikolic EXPIRED.](images/ui-library-members.png)
 
-*Members — kártyaszám, teljes név, opcionális email, `MembershipStatus` lenyílóként.*
+*Members - kártyaszám, teljes név, opcionális email, `MembershipStatus` lenyílóként.*
 
 ![Library, Loans. Nyitott kölcsönzés (Nineteen Eighty-Four); visszavett Dispossessed.](images/ui-library-loans.png)
 
-*Loans — dátumok plusz `«ManyToOne»` Bookra és Memberre. A `LoanService` elutasítja, ha a határidő a kölcsönzés előtt van.*
+*Loans - dátumok plusz `«ManyToOne»` Bookra és Memberre. A `LoanService` elutasítja, ha a határidő a kölcsönzés előtt van.*
 
 ### Hallgatói ügyintézés
 
@@ -451,23 +451,23 @@ Entitások: Department, Professor, Course, Student, Enrollment. Státusz: ENROLL
 
 ![Student office, Departments. Computing and Control (E2), Power Engineering (E1).](images/ui-student-office-departments.png)
 
-*Departments — a `name` a `«DisplayName»`, a `code` unique.*
+*Departments - a `name` a `«DisplayName»`, a `code` unique.*
 
 ![Student office, Students. A seedben E2-163/2023 Laslo Uri és E2-166/2023 Denis Dautovic.](images/ui-student-office-students.png)
 
-*Students — kereshető `indexNumber`, a `fullName` a display név. A seed a csapat.*
+*Students - kereshető `indexNumber`, a `fullName` a display név. A seed a csapat.*
 
 ![Student office, Professors. Előadók egy Departmenthez kötve.](images/ui-student-office-professors.png)
 
-*Professors — a `lastName` a `«DisplayName»`. A Department `«ManyToOne»`.*
+*Professors - a `lastName` a `«DisplayName»`. A Department `«ManyToOne»`.*
 
 ![Student office, Courses. Az MBRS (6 ESPB) a seedben van.](images/ui-student-office-courses.png)
 
-*Courses — cím, unique kód, ESPB, előadó.*
+*Courses - cím, unique kód, ESPB, előadó.*
 
 ![Student office, Enrollments. Dátum, opcionális jegy, státusz, hallgató, tárgy.](images/ui-student-office-enrollments.png)
 
-*Enrollments — validáció: PASSED jegy nélkül 400-zal elutasítva; PASSED 8-as jeggyel elfogadva.*
+*Enrollments - validáció: PASSED jegy nélkül 400-zal elutasítva; PASSED 8-as jeggyel elfogadva.*
 
 ### Jegyértékesítés
 
@@ -479,23 +479,23 @@ Entitások: Venue, Artist, Event, Customer, Ticket. Státusz: RESERVED, PAID, CA
 
 ![Event ticketing, Venues. Spens Hall és Studio M, Újvidék.](images/ui-event-venues.png)
 
-*Venues — a `name` a `«DisplayName»`. A seed helyi.*
+*Venues - a `name` a `«DisplayName»`. A seed helyi.*
 
 ![Event ticketing, Artists. Nova Quartet, Signal Loss, City Choir.](images/ui-event-artists.png)
 
-*Artists — display név plusz opcionális műfaj. Many-to-many az Eventtel.*
+*Artists - display név plusz opcionális műfaj. Many-to-many az Eventtel.*
 
 ![Event ticketing, Customers. Petar Vasic, Sara Kovac.](images/ui-event-customers.png)
 
-*Customers — a `fullName` a `«DisplayName»`, az email unique, a telefon opcionális.*
+*Customers - a `fullName` a `«DisplayName»`, az email unique, a telefon opcionális.*
 
 ![Event ticketing, Events. Winter Jazz Night, Electronic Sessions, New Year Concert.](images/ui-event-events.png)
 
-*Events — cím, `startsAt`, `basePrice`, helyszín. A jegyár nem mehet e alá.*
+*Events - cím, `startsAt`, `basePrice`, helyszín. A jegyár nem mehet e alá.*
 
 ![Event ticketing, Tickets. A-12 PAID, B-03 RESERVED, A-13 CANCELLED.](images/ui-event-tickets.png)
 
-*Tickets — szék, ár, státusz enum, opcionális `purchasedAt`. PAID időbélyeg nélkül, vagy `basePrice` alatti ár, 400.*
+*Tickets - szék, ár, státusz enum, opcionális `purchasedAt`. PAID időbélyeg nélkül, vagy `basePrice` alatti ár, 400.*
 
 | Showcase | Entitások | Port | Kézi hook |
 |---|---|---|---|
@@ -725,7 +725,6 @@ Ha a MagicDraw a scriptelt futtatás közben licenc- vagy megállapodás-ablakot
 | Python 3.12 + `besser` csomag | B-UML út (`besser/.venv`, lásd `besser/requirements.txt`) |
 | Akadémiai licenc | MagicDraw academic licence key (helye gépenként változhat) |
 | Eclipse IDE for Java | plugin forrás + generált Library (opcionális) |
-| Warp | opcionális terminál a BESSER generate-hez |
 | Postman | opcionális collectionök a `legacy/postman/` alatt |
 
 Az `ADMINGEN_HOME` értékét ennek az AdminGen gyökérnek az abszolút útjára kell állítani, hogy a MagicDraw plugin feloldja a `generate.ps1`-et (ezt a `plugin/deploy.ps1` is beállítja).
@@ -744,19 +743,19 @@ cd path\to\admingen
 | BESSER Generate | 1–3 modell. Csak a kijelöltek íródnak. A CRUD a React UI. |
 | About | Mire való az ablak |
 
-A student office alapból be van jelölve. Az Eclipse nem indítja az API-kat. A generate PowerShellben fut; a Warp opcionális. Minden képernyő: [`DEMO.md`](DEMO.md).
+A student office alapból be van jelölve. Az Eclipse nem indítja az API-kat. A generate formázott PowerShell konzolban fut. Minden képernyő: [`DEMO.md`](DEMO.md).
 
 ![Desktop launcher, Eclipse oldal. Open MagicDraw és Open Eclipse.](images/desktop-eclipse.png)
 
-*Eclipse oldal — a MagicDraw a `Biblioteka.mdzip`-et tartja. Az Eclipse a plugint és a generált Library Javát. Egyik sem indítja az API-kat.*
+*Eclipse oldal - a MagicDraw a `Biblioteka.mdzip`-et tartja. Az Eclipse a plugint és a generált Library Javát. Egyik sem indítja az API-kat.*
 
 ![Desktop launcher, BESSER oldal. A student office be van jelölve, :8081.](images/desktop-besser.png)
 
-*BESSER oldal — csak a kijelölt modellek íródnak. A Generate Spring Bootot és Vitét indít.*
+*BESSER oldal - csak a kijelölt modellek íródnak. A Generate Spring Bootot és Vitét indít.*
 
 ![Desktop launcher, About oldal. Hub :5100 és a három showcase port.](images/desktop-about.png)
 
-*About oldal — az AdminGen generátor, nem könyvtáralkalmazás. Showcase-enként egy kézi hook.*
+*About oldal - az AdminGen generátor, nem könyvtáralkalmazás. Showcase-enként egy kézi hook.*
 
 ### Tipikus futtatási sorrend
 

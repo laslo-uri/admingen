@@ -16,7 +16,7 @@ Add-Type -AssemblyName WindowsBase
 $LauncherDir = $PSScriptRoot
 $Root = (Resolve-Path (Join-Path $LauncherDir '..\..')).Path
 $BesserDir = Join-Path $Root 'besser'
-$WarpDir = Join-Path $Root 'tools\warp'
+$BesserToolsDir = Join-Path $Root 'tools\besser'
 $Ports = @{
     'library'         = 8080
     'student-office'  = 8081
@@ -114,47 +114,18 @@ $T = @{
 
 function L([string]$Key) { return $T[$script:Locale][$Key] }
 
-function Find-Warp {
-    $p = "$env:LOCALAPPDATA\Programs\Warp\Warp.exe"
-    if (Test-Path $p) { return $p }
-    return $null
-}
-
 function Write-DesktopShortcut {
     $desktop = [Environment]::GetFolderPath('Desktop')
     $wsh = New-Object -ComObject WScript.Shell
     $sc = $wsh.CreateShortcut((Join-Path $desktop 'AdminGen.lnk'))
-    $sc.TargetPath = Join-Path $LauncherDir 'AdminGen.bat'
+    $sc.TargetPath = "$env:WINDIR\System32\wscript.exe"
+    $sc.Arguments = "`"$(Join-Path $LauncherDir 'AdminGen.vbs')`""
     $sc.WorkingDirectory = $Root
     $sc.Description = 'AdminGen'
     $ico = Join-Path $LauncherDir 'AdminGen-app.ico'
     if (-not (Test-Path $ico)) { $ico = Join-Path $LauncherDir 'AdminGen.ico' }
     if (Test-Path $ico) { $sc.IconLocation = "$ico,0" }
     $sc.Save()
-}
-
-function Write-WarpLaunch([string[]]$Slugs) {
-    $rootUnix = $Root.Replace('\', '/')
-    $gen = (Join-Path $WarpDir 'generate-besser.ps1').Replace('\', '/')
-    $slugArgs = $Slugs -join ' '
-    $yaml = @"
----
-name: AdminGen
-windows:
-  - tabs:
-      - title: BESSER
-        layout:
-          cwd: $rootUnix/besser
-          commands:
-            - exec: powershell -NoProfile -ExecutionPolicy Bypass -File "$gen" $slugArgs
-"@
-    foreach ($d in @(
-        (Join-Path $env:APPDATA 'warp\Warp\data\launch_configurations')
-        (Join-Path $env:USERPROFILE '.warp\launch_configurations')
-    )) {
-        New-Item -ItemType Directory -Force -Path $d | Out-Null
-        Set-Content (Join-Path $d 'admingen.yaml') $yaml -Encoding UTF8
-    }
 }
 
 function Get-CheckedSlugs {
@@ -291,17 +262,15 @@ function Start-Besser([string[]]$Slugs) {
     Set-BusyUi $true
     $script:StatusText.Text = (L 'generating') -f ($Slugs -join ', ')
     $script:GenSlugs = $Slugs
-    $warp = Find-Warp
-    if ($warp) {
-        Write-WarpLaunch $Slugs
-        Start-Process -FilePath $warp
-        Start-Sleep -Milliseconds 300
-        Start-Process 'warp://launch/admingen'
-    }
-    $scriptFile = Join-Path $WarpDir 'generate-besser.ps1'
-    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$scriptFile`"") + $Slugs
+    # One visible console: the generate script prints its own formatted progress.
+    # On success it closes by itself; on failure it waits so the error can be read.
+    $scriptFile = Join-Path $BesserToolsDir 'generate-besser.ps1'
+    $slugArgs = $Slugs -join ' '
+    $cmd = "& '$scriptFile' $slugArgs; `$code = `$LASTEXITCODE; " +
+        "if (`$code -ne 0) { Write-Host ''; Write-Host '  Press Enter to close this window.' -ForegroundColor Yellow; [void](Read-Host) } " +
+        "else { Start-Sleep -Seconds 2 }; exit `$code"
     $script:GenProc = Start-Process -FilePath 'powershell.exe' -WorkingDirectory $BesserDir `
-        -ArgumentList $argList -PassThru
+        -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $cmd) -PassThru
 }
 
 function HexBrush([string]$Hex) {
