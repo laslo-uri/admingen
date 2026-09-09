@@ -18,7 +18,7 @@ logic is one `beforeSave` hook per showcase (Generation Gap).
 ├── README.md
 ├── LICENSE
 ├── project-idea/       7-slide idea deck
-└── team-project/       generator, plugin, tests
+└── team-project/       generator, plugin, tests, demo window
 ```
 
 | Folder | Contents |
@@ -26,7 +26,16 @@ logic is one `beforeSave` hook per showcase (Generation Gap).
 | [`project-idea/`](project-idea/) | Idea presentation |
 | [`team-project/`](team-project/) | AdminGen source |
 
-## Quick start
+## Demo
+
+```powershell
+cd team-project
+.\AdminGen.bat
+```
+
+Three buttons: **Eclipse** (plugin + Library Java), **BESSER (Warp) + Postman** (check 1–3 models), **About**.
+
+APIs (if they are not already up):
 
 ```powershell
 cd team-project
@@ -36,9 +45,11 @@ cd team-project
 
 Open **http://127.0.0.1:5100/** (Library, Student office, Event ticketing).
 
-Needs **JDK 17+**, **Maven 3.9+**, and **Node.js**.  
-Generated apps (`generated/`, `generated-besser/`) are not in git. Recreate them with the scripts above.
+Needs **JDK 17+**, **Maven 3.9+**, and **Node.js**. BESSER also needs **Python 3**.  
+Generated apps (`generated/`, `generated-besser/`) are not in git.
 
+How to walk the demo: [`team-project/docs/DEMO.md`](team-project/docs/DEMO.md)  
 BESSER, tests, MagicDraw: [`team-project/README.md`](team-project/README.md)  
 Full write-up: [`team-project/docs/DOCUMENTATION.md`](team-project/docs/DOCUMENTATION.md)  
+Dossier (SR): [`team-project/docs/dossier.html`](team-project/docs/dossier.html)  
 License: [MIT](LICENSE).

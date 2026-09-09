@@ -7,7 +7,8 @@ besser/.venv/
 
 # Tooling
 docs-export/
-docs/DEMO.md
+docs/konsultacije/
+docs/*.pdf
 docs/DEFENSE.md
 docs/DEFENSE.sr.md
 docs/DEFENSE.hu.md
@@ -27,6 +28,14 @@ plugin/*.flag
 **/__pycache__/
 *.py[cod]
 *.egg-info/
+
+# Local Eclipse on plugin / BESSER (MagicDraw JARs, machine JRE)
+plugin/.classpath
+plugin/.project
+plugin/.settings/
+besser/.project
+besser/.settings/
+.settings/org.eclipse.core.resources.prefs
 
 # OS / IDE
 .DS_Store

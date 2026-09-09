@@ -193,6 +193,7 @@ flowchart TB
 
 ```
 team-project/
+├── AdminGen.bat            demo ablak (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 három API + hub konzol
 ├── lib/                    freemarker JAR
@@ -204,8 +205,9 @@ team-project/
 ├── besser/                 B-UML modellek + Jinja generátor
 ├── generated/              FreeMarker showcase-ek + generated/hub/
 ├── generated-besser/       BESSER / Jinja kimenet showcase-enként
-├── docs/                   DOCUMENTATION.md (EN / SR / HU), postman/
+├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html, postman/
 ├── tests/                  élő API + tsc runner
+├── tools/                  env, launcher, Warp
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -596,8 +598,26 @@ Ha a MagicDraw a scriptelt futtatás közben licenc- vagy megállapodás-ablakot
 | MagicDraw 17.0.3 | laboratóriumi modellező eszköz (tipikus mappanév: `MagicDraw1703`) |
 | Python 3.12 + `besser` csomag | B-UML út (`besser/.venv`, lásd `besser/requirements.txt`) |
 | Akadémiai licenc | MagicDraw academic licence key (helye gépenként változhat) |
+| Eclipse IDE for Java | plugin forrás + generált Library (opcionális) |
+| Warp | BESSER fül, az `AdminGen.bat` nyitja |
+| Postman | generált collectionök |
 
 Az `ADMINGEN_HOME` értékét ennek az AdminGen gyökérnek az abszolút útjára kell állítani, hogy a MagicDraw plugin feloldja a `generate.ps1`-et (ezt a `plugin/deploy.ps1` is beállítja).
+
+### A0) Demo ablak
+
+```powershell
+cd path\to\team-project
+.\AdminGen.bat
+```
+
+| Gomb | Hatás |
+|---|---|
+| Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService`, `student_office.py` |
+| BESSER (Warp) + Postman | 1–3 modell. A Warp a `tools/warp/generate-besser.ps1`-et futtatja. A Postman megnyitja a collectiont. |
+| About | Mire való az ablak |
+
+A student office alapból be van jelölve. Az Eclipse nem indítja az API-kat. Ha nincs Warp, a generate PowerShell ablakban fut. Menet: [`DEMO.md`](DEMO.md).
 
 ### Tipikus futtatási sorrend
 
@@ -728,14 +748,13 @@ flowchart LR
 
 ## 13. Vázlat a szóbeli vizsgához
 
-Ajánlott bemutatási sorrend:
+Ajánlott sorrend (`.\AdminGen.bat`, API már `:8080`–`:8082`):
 
 ```mermaid
 flowchart LR
-  D1[1. Show MD model] --> D2[2. generate.ps1]
-  D2 --> D3[3. LoanService kezzel irt]
-  D3 --> D4[4. run.ps1 + hub :5100]
-  D4 --> D5[5. Optional BESSER student-office]
+  D1[1. Eclipse plugin + LoanService] --> D2[2. BESSER gomb]
+  D2 --> D3[3. Postman 200 / 400]
+  D3 --> D4[4. Opcionális hub :5100]
 ```
 
 | Kérdés | Rövid válasz |

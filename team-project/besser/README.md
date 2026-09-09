@@ -21,6 +21,8 @@ Hand-written integration is still one function per showcase (`handwritten/{slug}
 
 ## Run
 
+From the demo window (`.\AdminGen.bat` in `team-project/`): check the models, press **BESSER (Warp) + Postman**. Warp runs this same script.
+
 ```powershell
 cd besser
 .\generate.ps1
@@ -52,8 +54,6 @@ First run creates `.venv` and installs `besser` from `requirements.txt`.
 | `admingen_besser/xml_writer.py` | optional bridge to `models/*.xml` |
 | `../templates/frontend/static/` | shared React files (same as FreeMarker) |
 | `../generated-besser/` | output |
-
-## Defense one-liner
 
 BESSER has no Spring Boot admin generator, so we wrote one: inherit `GeneratorInterface`,
 walk the B-UML class model, render Jinja. Swap the model (library / student office /

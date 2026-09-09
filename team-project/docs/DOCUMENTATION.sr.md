@@ -193,6 +193,7 @@ flowchart TB
 
 ```
 team-project/
+├── AdminGen.bat            demo prozor (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 tri API-ja + hub konzola
 ├── lib/                    freemarker JAR
@@ -204,8 +205,9 @@ team-project/
 ├── besser/                 B-UML modeli + Jinja generator
 ├── generated/              FreeMarker showcase-i + generated/hub/
 ├── generated-besser/       BESSER / Jinja izlaz po showcase-u
-├── docs/                   DOCUMENTATION.md (EN / SR / HU), postman/
+├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html, postman/
 ├── tests/                  live API + tsc runner
+├── tools/                  env, launcher, Warp
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -596,8 +598,26 @@ Ukoliko MagicDraw tokom skriptovanog izvršavanja prikaže dijalog licence ili s
 | MagicDraw 17.0.3 | laboratorijski alat za modelovanje (tipičan naziv foldera: `MagicDraw1703`) |
 | Python 3.12 + paket `besser` | B-UML put (`besser/.venv`, vidi `besser/requirements.txt`) |
 | Akademska licenca | MagicDraw academic licence key (lokacija zavisi od računara) |
+| Eclipse IDE for Java | izvor plugina + generisani Library (opciono) |
+| Warp | BESSER tab, otvara ga `AdminGen.bat` |
+| Postman | generisane kolekcije |
 
 Postaviti `ADMINGEN_HOME` na apsolutnu putanju ovog AdminGen korena, kako bi MagicDraw plugin razrešio `generate.ps1` (to takođe konfiguriše `plugin/deploy.ps1`).
+
+### A0) Demo prozor
+
+```powershell
+cd path\to\team-project
+.\AdminGen.bat
+```
+
+| Dugme | Šta radi |
+|---|---|
+| Eclipse | `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService`, `student_office.py` |
+| BESSER (Warp) + Postman | 1–3 modela. Warp pokreće `tools/warp/generate-besser.ps1`. Postman otvara kolekciju. |
+| About | Šta je ovaj prozor |
+
+Student office je uključen podrazumevano. Eclipse ne diže API. Ako nema Warp-a, generate ide u PowerShell prozor. Hodogram: [`DEMO.md`](DEMO.md).
 
 ### Tipičan redosled izvršavanja
 
@@ -728,14 +748,13 @@ Ponovo pokrenuto 1. septembra 2026:
 
 ## 13. Okvir za usmenu odbranu
 
-Preporučeni redosled demonstracije:
+Preporučeni redosled (`.\AdminGen.bat`, API već na `:8080`–`:8082`):
 
 ```mermaid
 flowchart LR
-  D1[1. Show MD model] --> D2[2. generate.ps1]
-  D2 --> D3[3. LoanService rucno]
-  D3 --> D4[4. run.ps1 + hub :5100]
-  D4 --> D5[5. Optional BESSER student-office]
+  D1[1. Eclipse plugin + LoanService] --> D2[2. BESSER dugme]
+  D2 --> D3[3. Postman 200 / 400]
+  D3 --> D4[4. Opciono hub :5100]
 ```
 
 | Pitanje | Sažet odgovor |

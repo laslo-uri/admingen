@@ -17,6 +17,8 @@ Then import:
 
 BESSER path: `generated-besser/{showcase}/postman/{showcase}.postman_collection.json`.
 
+The demo window (`.\AdminGen.bat`) opens the collection for the models you checked after BESSER generate.
+
 Start the APIs with `.\run.ps1` (or one backend with `mvn spring-boot:run`). In Postman: **Import** the JSON, then send List / Search / Create / Update / Delete. `baseUrl` and `id` are collection variables.
 
 The collection is generated from the model (same as the controllers), not written by hand.

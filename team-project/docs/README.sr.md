@@ -3,13 +3,23 @@
 MBRS timski projekat - generator CRUD admin aplikacija iz UML/XML/B-UML modela.
 
 Duža verzija: [`DOCUMENTATION.sr.md`](DOCUMENTATION.sr.md)  
+Dosije: [`dossier.html`](dossier.html)  
+Demo: [`DEMO.md`](DEMO.md)  
 Engleski (kanonski): [`../README.md`](../README.md) | Madžarski: [`README.hu.md`](README.hu.md)
 
 ## Ideja
 
 Modeluješ domen AdminGenProfile-om (ili B-UML u BESSER-u), pa generator da Spring Boot + React + SQL. Tri ulaza: MagicDraw, XML, BESSER. Tri studije slučaja (biblioteka, studentska služba, događaji) pokazuju da je generator domenski nezavisan.
 
-## Brzi start
+## Demo prozor
+
+```powershell
+.\AdminGen.bat
+```
+
+Eclipse (plugin + Library), BESSER u Warpu (1–3 modela), pa Postman. Student office je uključen podrazumevano.
+
+## Brzi start (API)
 
 ```powershell
 .\generate.ps1

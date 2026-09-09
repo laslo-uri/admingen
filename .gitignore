@@ -10,7 +10,8 @@ team-project/besser/out/
 # --- local toolchains ---
 team-project/besser/.venv/
 team-project/docs-export/
-team-project/docs/DEMO.md
+team-project/docs/konsultacije/
+team-project/docs/*.pdf
 team-project/docs/DEFENSE.md
 team-project/docs/DEFENSE.sr.md
 team-project/docs/DEFENSE.hu.md
@@ -30,6 +31,14 @@ team-project/plugin/*.flag
 **/__pycache__/
 *.py[cod]
 *.egg-info/
+
+# --- local Eclipse / BESSER IDE files (machine JRE, MagicDraw JARs) ---
+team-project/plugin/.classpath
+team-project/plugin/.project
+team-project/plugin/.settings/
+team-project/besser/.project
+team-project/besser/.settings/
+team-project/.settings/org.eclipse.core.resources.prefs
 
 # --- OS / IDE ---
 .DS_Store

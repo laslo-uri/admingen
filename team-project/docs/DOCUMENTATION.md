@@ -191,6 +191,7 @@ flowchart TB
 
 ```
 team-project/
+├── AdminGen.bat            demo window (Eclipse / BESSER / About)
 ├── generate.ps1
 ├── run.ps1                 three APIs + hub console
 ├── lib/                    freemarker JAR
@@ -202,8 +203,9 @@ team-project/
 ├── besser/                 B-UML models + Jinja generator
 ├── generated/              FreeMarker showcases + generated/hub/
 ├── generated-besser/       BESSER / Jinja output per showcase
-├── docs/                   DOCUMENTATION.md (EN / SR / HU), postman/
+├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html, postman/
 ├── tests/                  live API + tsc runner
+├── tools/                  env, launcher, Warp helpers
 └── plugin/                 MagicDraw plugin
 ```
 
@@ -595,8 +597,26 @@ If MagicDraw presents a licence or agreement dialogue during scripted execution,
 | MagicDraw 17.0.3 | laboratory modelling tool (typical install folder name: `MagicDraw1703`) |
 | Python 3.12 + `besser` package | B-UML path (`besser/.venv`, see `besser/requirements.txt`) |
 | Academic licence | MagicDraw academic licence key (location depends on the host) |
+| Eclipse IDE for Java | plugin source + generated Library classes (optional) |
+| Warp | BESSER generate tab, opened by `AdminGen.bat` |
+| Postman | generated collections |
 
 Set `ADMINGEN_HOME` to the absolute path of this AdminGen root so that the MagicDraw plugin resolves `generate.ps1` (also configured by `plugin/deploy.ps1`).
+
+### A0) Demo window
+
+```powershell
+cd path\to\team-project
+.\AdminGen.bat
+```
+
+| Button | Effect |
+|---|---|
+| Eclipse | Opens `MainMenuConfigurator`, `AdminGenGenerateAction`, Library `Book` / `LoanService`, `student_office.py` |
+| BESSER (Warp) + Postman | Check 1–3 models. Warp runs `tools/warp/generate-besser.ps1`. Postman imports the collection. |
+| About | What the window is for |
+
+Student office is checked by default. Eclipse does not start the APIs. If Warp is missing, generate still runs in a PowerShell window. Walkthrough: [`DEMO.md`](DEMO.md).
 
 ### Typical Execution Sequence
 
@@ -729,14 +749,13 @@ Re-run on 3 September 2026:
 
 ## 13. Oral Examination Outline
 
-Recommended demonstration order:
+Recommended demonstration order (`.\AdminGen.bat`, APIs already on `:8080`–`:8082`):
 
 ```mermaid
 flowchart LR
-  D1[1. Show MD model] --> D2[2. generate.ps1]
-  D2 --> D3[3. LoanService hand-written]
-  D3 --> D4[4. run.ps1 + hub :5100]
-  D4 --> D5[5. Optional BESSER student-office]
+  D1[1. Eclipse plugin + LoanService] --> D2[2. BESSER button]
+  D2 --> D3[3. Postman 200 / 400]
+  D3 --> D4[4. Optional hub :5100]
 ```
 
 | Question | Concise answer |

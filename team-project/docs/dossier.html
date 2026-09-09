@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>AdminGen — tehnički dosije</title>
+<style>
+
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Iowan Old Style", Georgia, serif;
+    color: #1c1914;
+    background: #d8d0c4;
+    font-size: 10.2pt;
+    line-height: 1.45;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    background: #f4efe6;
+    margin: 0 auto 8mm;
+    padding: 16mm 16mm 18mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child { page-break-after: auto; }
+  .page.cover {
+    background: #0f2a24;
+    color: #edf6f2;
+    padding: 22mm 18mm 18mm;
+  }
+  .running {
+    position: absolute;
+    top: 8mm;
+    left: 16mm;
+    right: 16mm;
+    font-size: 7.4pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b6458;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 0.4pt solid #ddd4c4;
+    padding-bottom: 2.2mm;
+  }
+  .folio {
+    position: absolute;
+    bottom: 8mm;
+    left: 16mm;
+    right: 16mm;
+    font-size: 7.4pt;
+    color: #6b6458;
+    display: flex;
+    justify-content: space-between;
+  }
+  h1 { font-size: 18pt; line-height: 1.15; margin: 0 0 3mm; font-weight: 650; letter-spacing: -0.02em; }
+  h2 { font-size: 13pt; margin: 0 0 3.5mm; font-weight: 650; letter-spacing: -0.015em; }
+  h3 { font-size: 10.4pt; margin: 4mm 0 1.6mm; font-weight: 650; }
+  p { margin: 0 0 2.6mm; }
+  .lede { font-size: 11pt; color: #3a342c; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+  .rule { height: 0; border: 0; border-top: 0.6pt solid #1c1914; margin: 3mm 0 4mm; }
+  .rule-soft { border-top: 0.4pt solid #ddd4c4; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 2mm 0 3.5mm; }
+  th, td { border-bottom: 0.4pt solid #ddd4c4; padding: 1.6mm 2mm 1.6mm 0; text-align: left; vertical-align: top; }
+  th { color: #6b6458; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 7.2pt; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; }
+  .caption { font-size: 8pt; color: #6b6458; margin: 1.4mm 0 4mm; }
+  .caption strong { color: #1c1914; font-weight: 650; }
+  .note {
+    border-left: 2.2pt solid #0f5c4c;
+    padding: 2mm 0 2mm 3.2mm;
+    margin: 3mm 0;
+    color: #3a342c;
+  }
+  .kicker { font-size: 7.6pt; letter-spacing: 0.16em; text-transform: uppercase; color: #0f5c4c; margin: 0 0 2mm; }
+  .cover .kicker { color: #9fc4b8; }
+  .mark {
+    width: 11mm; height: 11mm; border-radius: 2.4mm; background: #17352e;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stat { border-top: 0.6pt solid #1c1914; padding-top: 2mm; }
+  .stat b { display: block; font-size: 16pt; letter-spacing: -0.03em; }
+  .stat span { font-size: 8pt; color: #6b6458; }
+  .cover .stat span { color: #9fc4b8; }
+  .cover .stat { border-top-color: rgba(255,255,255,0.22); }
+  .chip { display: inline-block; border: 0.4pt solid #c8bfae; padding: 0.4mm 2mm; font-size: 7.6pt; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 1mm 1mm 0; }
+  .win {
+    border: 0.6pt solid #2c3833;
+    border-radius: 3mm;
+    overflow: hidden;
+    background: #121614;
+    color: #e8efe9;
+    box-shadow: 0 1.2mm 4mm rgba(28,25,20,0.16);
+  }
+  .win-bar {
+    background: #0b1613;
+    padding: 1.6mm 2.4mm;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+    font-size: 7.4pt;
+    color: #8fb8ac;
+  }
+  .dots { display: flex; gap: 1mm; }
+  .dots i { width: 2mm; height: 2mm; border-radius: 50%; display: block; background: #3a4a44; }
+  .eclipse { background: #1e1f22; color: #d4d4d4; }
+  .eclipse .win-bar { background: #2b2d30; color: #9aa0a6; }
+  .postman { background: #212121; }
+  .postman .win-bar { background: #1a1a1a; color: #ff6c37; }
+  .besser { background: #1b1b1f; }
+  .md { background: #f7f3ea; color: #1c1914; }
+  .md .win-bar { background: #3d4f63; color: #e8eef4; }
+  .code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.3pt;
+    line-height: 1.38;
+    white-space: pre;
+    margin: 0;
+    padding: 2.4mm 3mm;
+  }
+  .kw { color: #c792ea; }
+  .ecl-kw { color: #cc7832; }
+  .str { color: #6a8759; }
+  .cm { color: #808080; }
+  .num { color: #6897bb; }
+  .cls { color: #ffc66d; }
+  .tree { font-family: Consolas, monospace; font-size: 7.2pt; line-height: 1.45; padding: 2mm 2.4mm; }
+  .tree .on { background: #2e4369; color: #fff; display: block; margin: 0 -2.4mm; padding: 0.4mm 2.4mm; }
+  .hub-app { font-family: "Segoe UI", sans-serif; }
+  .hub-top {
+    background: #0b1613; color: #edf6f2; padding: 2mm 2.6mm;
+    display: flex; align-items: center; gap: 2mm; font-size: 7.6pt;
+  }
+  .hub-tab { padding: 0.8mm 2.2mm; border-radius: 8mm; color: #8fb8ac; }
+  .hub-tab.on { background: rgba(255,255,255,0.12); color: #edf6f2; }
+  .hub-body { display: grid; grid-template-columns: 28mm 1fr; min-height: 58mm; }
+  .hub-side { background: #12201c; padding: 2.4mm 2mm; font-size: 7.2pt; color: #edf6f2; }
+  .hub-nav { padding: 1.1mm 1.6mm; border-radius: 1.4mm; margin-bottom: 0.6mm; color: #c5ddd6; }
+  .hub-nav.on { background: rgba(255,255,255,0.1); color: #fff; }
+  .hub-main { background: #121614; padding: 2.6mm 3mm; }
+  .hub-main h4 { margin: 0 0 0.6mm; font-size: 11pt; font-weight: 650; color: #e8efe9; }
+  .hub-main .sub { color: #9aa79e; font-size: 7.2pt; margin-bottom: 2mm; }
+  .hub-table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .hub-table th { color: #9aa79e; text-transform: uppercase; letter-spacing: 0.04em; font-size: 6.2pt; border-bottom: 0.4pt solid #2c3833; padding: 1.1mm 1.4mm; }
+  .hub-table td { border-bottom: 0.4pt solid #2c3833; padding: 1.2mm 1.4mm; color: #e8efe9; }
+  .pill { display: inline-block; background: #1e3a33; color: #3dba9a; padding: 0.2mm 1.4mm; border-radius: 6mm; font-size: 6.6pt; }
+  .pill.bad { background: #3a2222; color: #f0a0a0; }
+  .pill.ok { background: #1e3a33; color: #3dba9a; }
+  .pm-split { display: grid; grid-template-columns: 32mm 1fr; min-height: 62mm; }
+  .pm-left { background: #262626; padding: 2mm; font-size: 7pt; }
+  .pm-left .g { color: #aaa; margin: 1.2mm 0 0.6mm; font-size: 6.6pt; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pm-req { padding: 0.7mm 1mm; color: #ddd; }
+  .pm-req.on { background: #3d2a22; color: #fff; }
+  .m { display: inline-block; width: 7mm; font-weight: 700; font-size: 6.6pt; }
+  .m.get { color: #6bdc8c; }
+  .m.post { color: #ffb86b; }
+  .pm-right { background: #2a2a2a; padding: 2.4mm 3mm; }
+  .status { color: #6bdc8c; font-weight: 700; font-size: 8pt; }
+  .status.err { color: #f0a0a0; }
+  .json { font-family: Consolas, monospace; font-size: 6.8pt; line-height: 1.35; color: #d4d4d4; white-space: pre; }
+  .uml {
+    background: #f7f3ea;
+    border: 0.6pt solid #c8bfae;
+    padding: 3mm;
+  }
+  .box {
+    border: 0.7pt solid #1c1914;
+    background: #fffdf8;
+    font-size: 7pt;
+    min-width: 28mm;
+  }
+  .box h5 { margin: 0; padding: 1mm 1.6mm; background: #17352e; color: #edf6f2; font-size: 7.4pt; font-weight: 650; }
+  .box .st { font-weight: 400; opacity: 0.75; }
+  .box ul { margin: 0; padding: 1.2mm 1.6mm 1.6mm 4.2mm; }
+  .pipe {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin-top: 2mm;
+  }
+  .pipe .cell {
+    border: 0.6pt solid #1c1914;
+    padding: 2.4mm 2.2mm;
+    min-height: 28mm;
+  }
+  .pipe .n { font-size: 7pt; letter-spacing: 0.1em; text-transform: uppercase; color: #0f5c4c; margin-bottom: 1mm; }
+  .pipe b { display: block; font-size: 9.4pt; margin-bottom: 1.2mm; }
+  .pipe span { font-size: 7.6pt; color: #3a342c; }
+  .toc a { color: inherit; text-decoration: none; }
+  .toc-row { display: flex; justify-content: space-between; border-bottom: 0.4pt dotted #c8bfae; padding: 1.6mm 0; }
+  .small { font-size: 8.4pt; color: #3a342c; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; height: 297mm; }
+  }
+
+
+  .quote {
+    margin: 3mm 0 4mm;
+    padding: 3mm 4mm;
+    background: #efe8d8;
+    border-left: 2.2pt solid #0f5c4c;
+    font-size: 9.6pt;
+    color: #2a261f;
+  }
+  .ocl {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.4pt;
+    background: #1e1f22;
+    color: #d4d4d4;
+    padding: 2mm 2.6mm;
+    margin: 0 0 2mm;
+    white-space: pre-wrap;
+  }
+  .dir {
+    font-family: Consolas, monospace;
+    font-size: 7.4pt;
+    line-height: 1.42;
+    background: #1e1f22;
+    color: #c8cdc8;
+    padding: 3mm 3.4mm;
+  }
+  .dir .d { color: #9fc4b8; }
+  .mm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+  }
+  .seq {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2mm;
+    margin: 2mm 0 3mm;
+  }
+  .seq .s {
+    border: 0.6pt solid #1c1914;
+    padding: 2mm 1.8mm;
+    min-height: 22mm;
+  }
+  .seq .n { font-size: 6.8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #0f5c4c; }
+  .seq b { display: block; font-size: 8.6pt; margin: 0.8mm 0; }
+  .seq span { font-size: 7.2pt; color: #3a342c; }
+
+</style>
+</head>
+<body>
+<section class="page cover">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <div class="kicker">Fakultet tehničkih nauka · Novi Sad</div>
+      <div style="font-size:9pt;color:#9fc4b8;margin-top:1mm;">Metodologije brzog razvoja softvera · master, 1. semestar · 2025/2026</div>
+    </div>
+    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#17352e"/>
+      <path d="M8 24 L16 8 L24 24 M11.2 18 H20.8" fill="none" stroke="#d7ebe4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div style="margin-top:34mm;">
+    <div class="kicker">Puni tehnički dosije</div>
+    <div style="font-size:34pt;line-height:0.95;letter-spacing:-0.035em;font-weight:650;margin:3mm 0 4mm;">AdminGen</div>
+    <p style="max-width:142mm;font-size:12pt;color:#d7ebe4;margin:0;">Model-driven generator CRUD administracije. Ulaz je UML profil, prenosivi XML ili B-UML. Izlaz je Spring Boot, React, SQL i Postman kolekcija. Ručno ostaje jedna kuka po studiji slučaja.</p>
+  </div>
+  <div style="position:absolute;bottom:18mm;left:18mm;right:18mm;">
+    <hr class="rule" style="border-color:rgba(255,255,255,0.2);">
+    <div class="cols" style="grid-template-columns:1.4fr 1fr 1fr;">
+      <div class="stat"><b>Laslo Uri</b><span>E2-163/2023</span></div>
+      <div class="stat"><b>Denis Dautović</b><span>E2-166/2023</span></div>
+      <div class="stat"><b>septembar 2026</b><span>40 strana · tehnički dosije</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>Sadržaj</span></div>
+  <div class="kicker" style="margin-top:8mm;">Pregled</div>
+  <h1>Sadržaj</h1>
+  <p class="lede">Puni zapis onoga što je napravljeno. Demo ide kroz <span class="mono">AdminGen.bat</span>: Eclipse, BESSER u Warpu, Postman. Figure su rekonstrukcije iz stvarnog izlaza: iste boje, isti seed, isti zahtevi.</p>
+  <hr class="rule">
+  <div class="toc">
+    <div class="toc-row"><span>01 &nbsp; Motivacija i cilj</span><span>4</span></div>
+    <div class="toc-row"><span>02 &nbsp; Obuhvat i struktura</span><span>8</span></div>
+    <div class="toc-row"><span>03 &nbsp; Pipeline generisanja</span><span>10</span></div>
+    <div class="toc-row"><span>04 &nbsp; Organizacija projekta</span><span>12</span></div>
+    <div class="toc-row"><span>05 &nbsp; UML profil i metamodel</span><span>13</span></div>
+    <div class="toc-row"><span>06 &nbsp; Statička semantika</span><span>16</span></div>
+    <div class="toc-row"><span>07 &nbsp; Studija: Biblioteka</span><span>17</span></div>
+    <div class="toc-row"><span>08 &nbsp; Studije: služba i događaji</span><span>19</span></div>
+    <div class="toc-row"><span>09 &nbsp; Generator i šabloni</span><span>21</span></div>
+    <div class="toc-row"><span>10 &nbsp; Generation Gap</span><span>24</span></div>
+    <div class="toc-row"><span>11 &nbsp; Eclipse i MagicDraw plugin</span><span>26</span></div>
+    <div class="toc-row"><span>12 &nbsp; Izvršavanje</span><span>28</span></div>
+    <div class="toc-row"><span>13 &nbsp; Mapiranje stereotipa na kod</span><span>30</span></div>
+    <div class="toc-row"><span>14 &nbsp; BESSER / B-UML</span><span>31</span></div>
+    <div class="toc-row"><span>15 &nbsp; Postman</span><span>33</span></div>
+    <div class="toc-row"><span>16 &nbsp; Konzola</span><span>35</span></div>
+    <div class="toc-row"><span>17 &nbsp; Provere</span><span>37</span></div>
+    <div class="toc-row"><span>18 &nbsp; Šta se menja, šta se prepisuje</span><span>38</span></div>
+    <div class="toc-row"><span>19 &nbsp; Demonstracija na konsultacijama</span><span>39</span></div>
+  </div>
+  <div class="folio"><span>MBRS · FTN</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>Kako čitati</span></div>
+  <div class="kicker" style="margin-top:8mm;">Napomena</div>
+  <h1>Šta ovaj dosije jeste</h1>
+  <p class="lede">Nije predlog ideje. To je već prošlo. Nije ni predaja ispita. Predaja je generator i usmena kad mentorka kaže. Ovo je tehnički zapis uz kod u repozitorijumu.</p>
+  <hr class="rule">
+  <div class="cols">
+    <div>
+      <h3>Šta nije tema</h3>
+      <p class="small">Nismo pravili informacioni sistem biblioteke, ni studentsku službu, ni prodaju karata. Domen je studija slučaja. Mentorka je to potvrdila: ne trošiti semestar na ručnu izgradnju poslovnog sistema.</p>
+    </div>
+    <div>
+      <h3>Šta jeste</h3>
+      <p class="small">Jezik (laki UML profil), analyzer, dva niza šablona, plugin za MagicDraw, BESSER generator, i pravilo kako ručni kod preživi regeneraciju.</p>
+    </div>
+  </div>
+  <div class="cols-3" style="margin-top:8mm;">
+    <div class="stat"><b>3</b><span>ulaza: MagicDraw, XML, B-UML</span></div>
+    <div class="stat"><b>2</b><span>motora: FreeMarker, Jinja</span></div>
+    <div class="stat"><b>6</b><span>backenda se kompajlira</span></div>
+  </div>
+  <div class="cols-3" style="margin-top:4mm;">
+    <div class="stat"><b>58 / 0</b><span>testovi prošli / pali</span></div>
+    <div class="stat"><b>3</b><span>ručne beforeSave kuke</span></div>
+    <div class="stat"><b>1</b><span>konzola, port 5100</span></div>
+  </div>
+  <div class="note" style="margin-top:8mm;">UI radi list, create i delete. Izmena reda ide preko PUT u Postmanu. To treba reći pre nego što neko traži Edit na formi koje nema.</div>
+  <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>01 Motivacija</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>Čemu služi predmet</h1>
+  
+  <p class="lede">MBRS nije predmet u kome se ručno piše još jedna poslovna aplikacija. Bavi se načinima da se softver opiše na korisnom nivou apstrakcije i zatim izvede, tako da promena opisa posla ne znači ponovo pisanje istih slojeva.</p>
+  <p>Predavanja kreću od praktične činjenice: preduzeća rade na tržištu koje se menja brže od tipičnog koda. Konkurencija, nova tehnologija i promena načina rada traže softver koji može da prati firmu. Ako svaki novi entitet znači još jednu nedelju repozitorijuma, kontrolera, formi i SQL-a, informacioni sistem postaje usko grlo.</p>
+  <p>Na predmetu se javljaju dve porodice odgovora. Jedna je agilni proces: kratki ciklusi, povratna sprega. Druga, i težište ovog projekta, jeste inženjerstvo vođeno modelima. Sistem se opiše jezikom koji mašina može da pročita, pa se repetitivni deo generiše.</p>
+  <p>Definicija modela na predavanjima je stroža od „dijagram za slajd“.</p>
+  <div class="quote">Model je pojednostavljena predstava realnog sistema, napravljena sa određenim ciljem. U MDE-u to je opis sistema, ili dela sistema, zapisan dobro definisanim jezikom koji podržava automatsku interpretaciju od strane računara.</div>
+  <p>Poslednja rečenica je suština. Skica koju razumeju samo ljudi jeste dokumentacija. Model koji generator može da prođe jeste inženjerski artefakt. Ista predavanja insistiraju na visokoj apstrakciji: jedan pojam iz problema — Knjiga, Pozajmica, Upis — treba da bude jedan element modela, ne gomila Java fajlova koje je autor već imao u glavi. Ako je model samo nacrtani kod, nismo ništa dobili.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>4</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>01 Motivacija</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>Zašto generator, a ne domen</h1>
+  
+  <p class="lede">Administrativna CRUD aplikacija uvek ima isti oblik: evidencije, šifarnici, pretraga, veze među zapisima. Napisati je tri puta malo uči.</p>
+  <p>Napraviti jezik i generator koji taj oblik emituju iz modela jeste tačno ono što vežbe uvežbavaju: UML profil kao laki DSL, analyzer koji čita MagicDraw, FreeMarker šabloni, i pravilo kako se meša generisani i ručni kod.</p>
+  <p>Tako je i mentorka pročitala ideju. Tema je generator koda. Domen — biblioteka, studentska služba, događaji — je samo studija slučaja. Ako isti generator uzme model studentske službe i i dalje da Spring Boot, tvrdnja je dokazana. Rečeno nam je da semestar ne potrošimo na ručnu izgradnju poslovnog sistema.</p>
+  <p>Zato je AdminGen proizvod. Tri generisane aplikacije su dokaz.</p>
+  <h3>MDA, ali bez pretvaranja</h3>
+  <p>MDA je jedan standardizovan način da se ovo uradi: CIM, PIM, PSM, pa kod. Nismo pun MDA lanac. Uzimamo korisno jezgro: opis domena nezavisan od platforme, i generator koji daje stek vezan za platformu — Spring Boot, JPA, REST, React, H2.</p>
+  <p>Stahl i Völter u <em>Model-Driven Software Development</em> kažu otvoreno: modeli nisu dodatak pored sistema; oni su artefakt iz koga se sistem dobija. Kleppe, Warmer i Bast u <em>MDA Explained</em> prave isti ulog: podigni apstrakciju, zadrži opis dovoljno formalnim da se može transformisati.</p>
+  <div class="note">Na usmenom: PIM je model. PSM i kod su Spring i React. Nismo CIM–PIM–PSM toolkit.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>01 Motivacija</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>Šta smo stvarno uradili</h1>
+  
+  <p class="lede">Definisan je mali jezik za administrativne aplikacije. Stereotipi Entity, PersistentProperty, Searchable, DisplayName i uobičajeni krajevi asocijacija.</p>
+  <p>To je laki put sa predavanja o profilima: prilagoditi UML umesto da se izmišlja novi jezik i novi editor. Statička pravila — tačno jedno display ime, dosledne asocijacije, ispravan seed — žive u analyzeru. Iste su vrste ograničenja koja se na predavanjima o OCL-u stavljaju na metamodel. Mi ih proveravamo u parseru da prenosivi put ne zavisi od MagicDraw-a.</p>
+  <p>Tri ravnopravna ulaza idu u jedan međumodel:</p>
+  <table>
+    <thead><tr><th>Ulaz</th><th>Zašto postoji</th></tr></thead>
+    <tbody>
+      <tr><td>MagicDraw projekat sa profilom</td><td>put sa vežbi</td></tr>
+      <tr><td>Prenosiva XML instanca</td><td>generator radi bez licence i plugina</td></tr>
+      <tr><td>B-UML klasni model</td><td>gostujuće predavanje i mejl mentorke</td></tr>
+    </tbody>
+  </table>
+  <p>Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed, React administraciju i Postman kolekciju. Zajednički UI se napiše jednom i kopira. Šablonima ide samo ono što zavisi od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.</p>
+  <p>Ručni kod je izuzetak, ne aplikacija. Predavanja o tome postoje zato što regeneracija koja obriše programerov rad ubija metodu. Koristimo kontrolisano nasleđivanje. Generator uvek prepisuje Abstract*Service i nikad ne dira konkretni *Service koji već postoji.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>01 Motivacija</span></div>
+  <div class="kicker" style="margin-top:8mm;">01</div>
+  <h1>Zašto ovo ima smisla</h1>
+  
+  <p>Prvo kao inženjerstvo. Bitne odluke — šta je entitet, šta se pretražuje, kako se zapisi vezuju — stoje na jednom mestu. Java i TypeScript koji sledi jesu posledica. Kad domen poraste, proširiš model i regenerišeš. Ne juriš po kontrolerima propuštenu kolonu.</p>
+  <p>Drugo kao rad na predmetu. Projekat je jedna nit kroz metamodeliranje, profile, ograničenja, generisanje koda, MagicDraw OpenAPI, šablone i spajanje generisanog i ručnog koda. Usmena može da prati tu nit, umesto da brani ručno napisan sistem karata koji nikad nije bio zadatak.</p>
+  <p>Treće kao iskrenost o obimu. Generišemo CRUD administraciju, ne proizvoljan informacioni sistem. Pravila koja se stereotipima ne mogu reći ostaju u ručnoj kuki. To nije pad generatora. To je podela koju predavanja traže. Poenta MBRS-a ovde je da se zna gde mašina staje, a gde programer počinje.</p>
+  <h3>Jedno pravilo po studiji</h3>
+  <table>
+    <thead><tr><th>Studija</th><th>Klasa</th><th>Pravilo</th></tr></thead>
+    <tbody>
+      <tr><td>Library</td><td>LoanService</td><td>dueDate nije pre loanDate</td></tr>
+      <tr><td>Student office</td><td>EnrollmentService</td><td>PASSED traži ocenu 6–10; nedovršen upis bez ocene</td></tr>
+      <tr><td>Event ticketing</td><td>TicketService</td><td>PAID traži purchasedAt; cena nije ispod basePrice</td></tr>
+    </tbody>
+  </table>
+  <p>To je „jedna mala funkcija koja se uklapa u generisani kod“. Tri domena i jedna konzola postoje da pokažu da generator ne zna i ne mari koji je posao u modelu. Promeniš model, pokreneš iste skripte, dobiješ drugu admin aplikaciju.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>7</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>02 Obuhvat</span></div>
+  <div class="kicker" style="margin-top:8mm;">02</div>
+  <h1>Šta ulazi u projekat</h1>
+  
+  <table>
+    <thead><tr><th>Komponenta</th><th>Gde</th></tr></thead>
+    <tbody>
+      <tr><td>UML profil i Biblioteka .mdzip</td><td>metamodel/</td></tr>
+      <tr><td>XML demonstracioni modeli</td><td>models/ — library, student-office, event-ticketing</td></tr>
+      <tr><td>B-UML modeli + Jinja generator</td><td>besser/</td></tr>
+      <tr><td>Statička validacija</td><td>ModelParser.validate / admingen_besser.analyzer</td></tr>
+      <tr><td>FreeMarker generator i šabloni</td><td>src/admingen/, templates/</td></tr>
+      <tr><td>Generisane aplikacije</td><td>generated/, generated-besser/ (uključuje postman/)</td></tr>
+      <tr><td>Ručna integracija</td><td>handwritten/ — Loan, Enrollment, Ticket</td></tr>
+      <tr><td>MagicDraw plugin</td><td>plugin/ → posle deploy-a plugins/admingen</td></tr>
+    </tbody>
+  </table>
+  <p>Prezentacija ideje je poseban artefakt. OCL zadatak je poseban predmetni zadatak i nije deo ovog generatora. U generatoru živi ista vrsta pravila, u parseru.</p>
+  <div class="pipe">
+    <div class="cell"><div class="n">jezik</div><b>Profil</b><span>AdminGenProfile na UML klasi, property-ju, enumeraciji.</span></div>
+    <div class="cell"><div class="n">provera</div><b>Analyzer</b><span>Well-formedness pre šablona. Puca sa IllegalStateException.</span></div>
+    <div class="cell"><div class="n">izvod</div><b>M2T</b><span>FreeMarker ili Jinja. Isti međumodel.</span></div>
+    <div class="cell"><div class="n">izuzetak</div><b>Kuka</b><span>beforeSave u konkretnom servisu. kept.</span></div>
+  </div>
+  <p class="caption"><strong>Figura 1.</strong> Četiri stvari koje projekat zaista isporučuje. Ostalo je studija slučaja.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>8</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>02 Obuhvat</span></div>
+  <div class="kicker" style="margin-top:8mm;">02</div>
+  <h1>Granica generatora</h1>
+  
+  <h3>Šta se generiše</h3>
+  <table>
+    <thead><tr><th>Sloj</th><th>Artefakt</th><th>Izvor</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td>JPA entitet, repository, Abstract*Service, REST, CORS, handler 400</td><td>šablon</td></tr>
+      <tr><td>Podaci</td><td>H2 šema, seed, application.properties</td><td>šablon</td></tr>
+      <tr><td>Frontend</td><td>React lista, create, delete, pretraga, EN/SR, tamna/svetla</td><td>šablon + statički chrome</td></tr>
+      <tr><td>Provera</td><td>Postman kolekcija po modelu</td><td>šablon</td></tr>
+      <tr><td>Pravilo</td><td>LoanService, EnrollmentService, TicketService</td><td>ručno, kept</td></tr>
+    </tbody>
+  </table>
+  <h3>Šta se ne generiše</h3>
+  <p>Proizvoljan informacioni sistem. Autentifikacija. Workflow. Izveštaji. Poslovna pravila koja stereotip ne može da kaže. To ostaje u kuki ili van ovog projekta.</p>
+  <div class="note">Zajednički UI se napiše jednom i kopira. Šablonima ide samo ono što zavisi od modela. Framework drži isto. Generator pravi razliku.</div>
+  <p>Generisani korisnički interfejs podržava list, create i delete. Ažuriranje je na REST-u, PUT. React stranice nemaju formu za izmenu. To nije rupa koju krijemo. To je stanje izlaza.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>9</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>03 Pipeline</span></div>
+  <div class="kicker" style="margin-top:8mm;">03</div>
+  <h1>Tri ulaza, jedan međumodel</h1>
+  
+  <p>Analyzer svede MagicDraw, XML i B-UML na isti AdminGen model. Odatle FreeMarker ili Jinja pišu isti oblik aplikacije. BESSER nije drugi projekat. Drugi je samo prednji kraj.</p>
+  <div class="pipe">
+    <div class="cell"><div class="n">01 ulaz</div><b>Model</b><span>MagicDraw + AdminGenProfile. Prenosivi XML. B-UML u BESSER-u.</span></div>
+    <div class="cell"><div class="n">02 provera</div><b>Analyzer</b><span>Tačno jedno display ime. Jedinstven tableName. mappedBy. joinTable. Tip property-ja.</span></div>
+    <div class="cell"><div class="n">03 šablon</div><b>M2T</b><span>FreeMarker na lab putu. Jinja na BESSER putu. Isti međumodel.</span></div>
+    <div class="cell"><div class="n">04 izlaz</div><b>Aplikacija</b><span>Spring Boot 3, JPA, REST, H2, React, Postman. Hub sa tri taba.</span></div>
+  </div>
+  <p class="caption"><strong>Figura 2.</strong> Tok generisanja. Promena domena znači promenu modela, ne promenu generatora.</p>
+  <table>
+    <thead><tr><th>Ulaz</th><th>Gde se vidi</th><th>Motor</th><th>Izlaz</th></tr></thead>
+    <tbody>
+      <tr><td>MagicDraw .mdzip</td><td>meni AdminGen → Generate</td><td>FreeMarker</td><td>generated / from-magicdraw</td></tr>
+      <tr><td>XML instanca</td><td>generate.ps1</td><td>FreeMarker</td><td>generated / library, student-office, event-ticketing</td></tr>
+      <tr><td>B-UML DomainModel</td><td>besser / generate.ps1</td><td>Jinja</td><td>generated-besser / isti slugovi</td></tr>
+    </tbody>
+  </table>
+  <p>XML postoji zato što MagicDraw nije uvek pri ruci. Isti sadržaj kao Biblioteka dijagram. BESSER put odgovara na pitanje iz mejla: ako modelujete studentsku službu tamo, da li i dalje dobijate Spring Boot. Da.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>10</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>03 Pipeline</span></div>
+  <div class="kicker" style="margin-top:8mm;">03</div>
+  <h1>Ulazne tačke</h1>
+  
+  <table>
+    <thead><tr><th>Ulazna tačka</th><th>Ponašanje</th></tr></thead>
+    <tbody>
+      <tr><td>Terminal</td><td>generate.ps1 [library | student-office | event-ticketing | all] kompajlira src/ i pokreće admingen.Generator</td></tr>
+      <tr><td>MagicDraw</td><td>AdminGen → Generate izvozi models/from-magicdraw.xml, zatim istu skriptu</td></tr>
+      <tr><td>BESSER</td><td>besser/generate.ps1 [showcase] pokreće AdminGenSpringBootGenerator (Jinja)</td></tr>
+    </tbody>
+  </table>
+  <div class="seq">
+    <div class="s"><div class="n">1</div><b>javac</b><span>src/admingen</span></div>
+    <div class="s"><div class="n">2</div><b>parse</b><span>XML ili B-UML → Model</span></div>
+    <div class="s"><div class="n">3</div><b>validate</b><span>ili IllegalStateException</span></div>
+    <div class="s"><div class="n">4</div><b>render</b><span>FreeMarker / Jinja</span></div>
+    <div class="s"><div class="n">5</div><b>keep</b><span>konkretni *Service</span></div>
+  </div>
+  <p class="caption"><strong>Figura 3.</strong> Portable put. MagicDraw Generate uradi prvi korak (XML), pa uđe u isti niz.</p>
+  <p>MagicDraw 17 nosi Java 8. Generator traži 17+. Zato Generate zove spoljni JDK, ne ugrađeni JRE alata. HubGenerator skenira models/*.xml i emituje generated/hub/: jedna konzola, tab po showcase-u.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>11</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>04 Organizacija</span></div>
+  <div class="kicker" style="margin-top:8mm;">04</div>
+  <h1>Šta stoji u team-project</h1>
+  
+  <div class="dir"><span class="d">team-project/</span>
+  ├── AdminGen.bat              demo prozor
+  ├── generate.ps1              FreeMarker put
+  ├── run.ps1                   tri API-ja + hub :5100
+  ├── src/admingen/             Generator, parser, hub
+  ├── templates/                FreeMarker + statički React
+  ├── models/                   library, student-office, event-ticketing, from-magicdraw
+  ├── handwritten/              Generation Gap servisi
+  ├── metamodel/                AdminGenProfile, Biblioteka.mdzip
+  ├── plugin/                   MagicDraw OpenAPI
+  ├── besser/                   B-UML + Jinja
+  ├── tools/                    launcher, Warp
+  ├── tests/                    živi REST + tsc
+  ├── generated/                FreeMarker izlaz (nije u gitu)
+  └── generated-besser/         Jinja izlaz (nije u gitu)</div>
+  <p class="caption"><strong>Figura 4.</strong> generated/ i generated-besser/ se prave skriptama. U git idu model, šabloni, ručni servisi i plugin.</p>
+  <table>
+    <thead><tr><th>Folder</th><th>Slobodno menjati</th></tr></thead>
+    <tbody>
+      <tr><td>models/, besser/models/</td><td>da — to je ulaz</td></tr>
+      <tr><td>templates/, src/, besser/admingen_besser/</td><td>da — to je generator</td></tr>
+      <tr><td>handwritten/</td><td>da — to je kuka</td></tr>
+      <tr><td>generated/, generated-besser/</td><td>ne, osim konkretnog *Service koji je already kept</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>12</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>05 Profil</span></div>
+  <div class="kicker" style="margin-top:8mm;">05</div>
+  <h1>Laki DSL: AdminGenProfile</h1>
+  
+  <p>Profil ne uvodi nove metaklase. Kači se na Class, Property i Enumeration. To je lightweight put sa predavanja o UML 2 profilima. Specijalizacija ide stereotipom, tagovima i ograničenjima. Postojeći UML se ne ukida.</p>
+  <table>
+    <thead><tr><th>Stereotip</th><th>Na šta</th><th>Tagovi</th><th>Šta generator uradi</th></tr></thead>
+    <tbody>
+      <tr><td>Entity</td><td>Class</td><td>tableName, labelSr, labelEn, pluralLabel</td><td>JPA + tabela + REST + stranica</td></tr>
+      <tr><td>PersistentProperty</td><td>Property</td><td>columnName, unique, nullable, length</td><td>kolona</td></tr>
+      <tr><td>Searchable</td><td>Property</td><td>marker</td><td>filter i search endpoint</td></tr>
+      <tr><td>DisplayName</td><td>Property</td><td>marker</td><td>oznaka; tačno jedan po entitetu</td></tr>
+      <tr><td>ManyToOne</td><td>kraj asocijacije</td><td>fetchType, cascade, joinColumn, nullable</td><td>FK, dropdown</td></tr>
+      <tr><td>OneToMany</td><td>kraj</td><td>mappedBy, fetchType, cascade</td><td>inverzna kolekcija</td></tr>
+      <tr><td>ManyToMany</td><td>kraj</td><td>mappedBy, joinTable, fetchType</td><td>join tabela</td></tr>
+      <tr><td>Enumeration</td><td>Enumeration</td><td>labelSr</td><td>Java enum i combo</td></tr>
+    </tbody>
+  </table>
+  <p>Navigacija u OCL pravilima profila, kad bi se evaluirala u MagicDraw-u: iz stereotipa ka metaklasi <span class="mono">self.base_Class</span>, iz metaklase ka stereotipu <span class="mono">self.extension_Entity</span>. Mi ta pravila izvršavamo u parseru, da XML i BESSER put ne zavise od alata.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>13</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>05 Profil</span></div>
+  <div class="kicker" style="margin-top:8mm;">05</div>
+  <h1>Klase međumodela</h1>
+  
+  <p>Međumodel je ono što parser izgradi. MagicDraw, XML i B-UML svi završe ovde.</p>
+  <div class="mm">
+    <div class="box"><h5>Model</h5><ul><li>name</li><li>basePackage</li><li>entities 0..*</li><li>enumerations 0..*</li></ul></div>
+    <div class="box"><h5>Entity</h5><ul><li>name, tableName</li><li>labelSr / labelEn</li><li>pluralLabel</li><li>properties 1..*</li><li>references 0..*</li></ul></div>
+    <div class="box"><h5>Property</h5><ul><li>name, type, columnName</li><li>nullable, unique, length</li><li>searchable</li><li>displayName</li></ul></div>
+    <div class="box"><h5>Reference</h5><ul><li>name, target, kind</li><li>mappedBy, fetch, cascade</li><li>joinColumn, joinTable</li><li>kind: ManyToOne | OneToMany | ManyToMany</li></ul></div>
+  </div>
+  <p class="caption" style="margin-top:3mm;"><strong>Figura 5.</strong> Tip property-ja je String, Integer, Long, Boolean, LocalDate, LocalDateTime, BigDecimal ili ime postojeće enumeracije.</p>
+  <table>
+    <thead><tr><th>Međumodel</th><th>UML profil</th></tr></thead>
+    <tbody>
+      <tr><td>Entity</td><td>«Entity» na Class</td></tr>
+      <tr><td>Property</td><td>«PersistentProperty» + opciono «Searchable» / «DisplayName»</td></tr>
+      <tr><td>Reference.kind</td><td>«ManyToOne» / «OneToMany» / «ManyToMany»</td></tr>
+      <tr><td>Enumeration</td><td>«Enumeration» na UML Enumeration</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>14</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>05 Profil</span></div>
+  <div class="kicker" style="margin-top:8mm;">05</div>
+  <h1>Glavni Java tipovi generatora</h1>
+  
+  <p>Generator troši Model. ModelParser ga pravi iz XML-a. MagicDraw put prvo izveze XML. BESSER analyzer pravi isti Model iz DomainModel-a.</p>
+  <div class="win eclipse">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> src/admingen · tipovi</div>
+    <pre class="code">Generator.main → generate(model, templates, out)
+ModelParser.parse(file) → Model
+ModelParser.validate(model)
+
+Model { name, basePackage, entities, enumerations }
+Entity *-- Property
+Entity *-- Reference
+Model  *-- Enumeration
+
+ModelSource
+  XmlModelSource
+  MagicDrawModelAnalyzer   <span class="cm">// portable čitač</span>
+MagicDrawOpenApiAnalyzer   <span class="cm">// plugin, živi model</span></pre>
+  </div>
+  <p class="caption"><strong>Figura 6.</strong> Isti Model ide u FreeMarker. BESSER analyzer pravi isti oblik, pa ga predaje Jinja-i.</p>
+  <p>XmlModelSource i MagicDraw put dele parser. Plugin ne implementira drugi generator. Izveze XML i zove generate.ps1.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>15</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>06 Semantika</span></div>
+  <div class="kicker" style="margin-top:8mm;">06</div>
+  <h1>Pravila pre generisanja</h1>
+  
+  <p>Potpuna OCL evaluacija se u ovom projektu ne izvršava unutar MagicDraw-a. Ekvivalentna ograničenja su u ModelParser.validate. Poseban OCL zadatak odnosi se na metamodel sa predavanja i nije deo ovog generatora.</p>
+  <div class="ocl">context Entity inv oneDisplayName:
+  self.properties->select(displayName)->size() = 1
+
+context Reference inv targetExists:
+  self.model.entities->includes(self.target)
+
+context Reference inv oneToManyInverse:
+  self.kind = RefKind::OneToMany implies self.mappedBy <> null
+
+context Model inv uniqueNames:
+  self.entities->isUnique(name) and self.entities->isUnique(tableName)
+
+context Property inv validType:
+  primitiveTypes->includes(self.type)
+  or self.model.enumerations->exists(e | e.name = self.type)</div>
+  <p class="caption"><strong>Figura 7.</strong> Ista vrsta invarijanti kao na P03. Ako padne, generisanje se ne pokreće.</p>
+  <p>Dodatno na vlasničkom ManyToMany: mora postojati joinTable. Seed sme da referiše samo postojeće identifikatore. BESSER analyzer radi istu proveru pre Jinja rendera.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>16</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>07 Biblioteka</span></div>
+  <div class="kicker" style="margin-top:8mm;">07</div>
+  <h1>Glavni demonstracioni model</h1>
+  
+  <p>Paket Biblioteka: Author, Book, Member, Loan, MembershipStatus. Dijagram Biblioteka Domain. Profil AdminGenProfile primenjen na model. Isti sadržaj živi u XML-u i u B-UML fajlu.</p>
+  <div class="uml">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:3mm;">
+      <div class="box"><h5>Author <span class="st">«Entity»</span></h5><ul><li>firstName</li><li>lastName «DisplayName»</li><li>birthYear</li></ul></div>
+      <div class="box"><h5>Book <span class="st">«Entity»</span></h5><ul><li>title «DisplayName»</li><li>isbn unique</li><li>publishedYear</li><li>pageCount</li></ul></div>
+      <div class="box"><h5>Member <span class="st">«Entity»</span></h5><ul><li>cardNumber</li><li>fullName «DisplayName»</li><li>status: MembershipStatus</li></ul></div>
+      <div class="box"><h5>Loan <span class="st">«Entity»</span></h5><ul><li>loanDate</li><li>dueDate</li><li>returnDate</li></ul></div>
+    </div>
+    <p style="margin:3mm 0 0;font-size:7.6pt;color:#3a342c;">Author n—n Book (join book_author). Book 1—* Loan. Member 1—* Loan. MembershipStatus: ACTIVE, EXPIRED, BANNED.</p>
+  </div>
+  <p class="caption"><strong>Figura 8.</strong> Biblioteka domen. ManyToMany, OneToMany/ManyToOne i enumeracija u jednom modelu.</p>
+  <table>
+    <thead><tr><th>Veza</th><th>Kind</th><th>Generisano</th></tr></thead>
+    <tbody>
+      <tr><td>Book.authors / Author.books</td><td>ManyToMany, join book_author</td><td>join tabela, dropdown više autora</td></tr>
+      <tr><td>Loan.book</td><td>ManyToOne EAGER</td><td>FK book_id</td></tr>
+      <tr><td>Loan.member</td><td>ManyToOne LAZY</td><td>FK member_id</td></tr>
+      <tr><td>Member.status</td><td>enumeracija</td><td>Java enum + combo</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>17</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>07 Biblioteka</span></div>
+  <div class="kicker" style="margin-top:8mm;">07</div>
+  <h1>Prenosiva XML instanca</h1>
+  
+  <p>models/library.xml kodira isti sadržaj. generate.ps1 bez argumenata generiše sva tri showcase-a. B-UML parnjak je besser/models/library.py.</p>
+  <div class="win besser">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> models/library.xml</div>
+    <pre class="code">&lt;model name="Library" basePackage="com.ftn.library"&gt;
+  &lt;entity name="Book" tableName="book" label="Book" pluralLabel="Books"&gt;
+    &lt;property name="title" type="String" searchable="true" displayName="true"/&gt;
+    &lt;property name="isbn" type="String" unique="true" searchable="true"/&gt;
+    &lt;reference name="authors" target="Author" kind="ManyToMany"
+               joinTable="book_author"/&gt;
+    &lt;seed&gt;
+      &lt;row title="Nineteen Eighty-Four" isbn="978-0-452-28423-4"/&gt;
+    &lt;/seed&gt;
+  &lt;/entity&gt;
+&lt;/model&gt;</pre>
+  </div>
+  <p class="caption"><strong>Figura 9.</strong> Seed putuje sa modelom. Isti redovi se pojave u H2, u UI i u GET /api/book.</p>
+  <p>Seed: Orwell, Le Guin, Calvino; tri knjige; članovi Anna Peterson, Mark Johnson, Elena Nikolic; dve pozajmice. To nije dekoracija. To je deo modela, da demo ne počinje praznom bazom.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>18</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>08 Ostale studije</span></div>
+  <div class="kicker" style="margin-top:8mm;">08</div>
+  <h1>Studentska služba</h1>
+  
+  <p>Ovo je primer iz mejla mentorke. Ako modelujemo službu u BESSER-u, da li i dalje dobijamo Spring Boot. Da. Generator se ne menja. Menja se model.</p>
+  <div class="uml">
+    <div style="display:flex;justify-content:space-between;gap:3mm;">
+      <div class="box"><h5>Department</h5><ul><li>name «DisplayName»</li><li>code unique</li></ul></div>
+      <div class="box"><h5>Professor</h5><ul><li>firstName</li><li>lastName «DisplayName»</li><li>email</li></ul></div>
+      <div class="box"><h5>Course</h5><ul><li>title «DisplayName»</li><li>code, espb</li></ul></div>
+      <div class="box"><h5>Student</h5><ul><li>indexNumber</li><li>fullName «DisplayName»</li><li>studyYear</li></ul></div>
+      <div class="box"><h5>Enrollment</h5><ul><li>enrolledOn</li><li>grade</li><li>status</li></ul></div>
+    </div>
+    <p style="margin:3mm 0 0;font-size:7.6pt;">Professor → Department. Course → lecturer Professor. Course n—n assistants. Enrollment → Student, Course. Status: ENROLLED, PASSED, FAILED, WITHDRAWN.</p>
+  </div>
+  <p class="caption"><strong>Figura 10.</strong> Seed namerno nosi naše indekse i predmet MBRS. Da se vidi da je ovo naš primer.</p>
+  <table>
+    <thead><tr><th>Polje</th><th>Pravilo u EnrollmentService</th></tr></thead>
+    <tbody>
+      <tr><td>status = PASSED</td><td>ocena mora biti 6–10</td></tr>
+      <tr><td>status = ENROLLED ili WITHDRAWN</td><td>ocena mora biti prazna</td></tr>
+    </tbody>
+  </table>
+  <p>API :8081. Isti oblik kao Library. Entiteti: /api/department, /professor, /course, /student, /enrollment.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>19</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>08 Ostale studije</span></div>
+  <div class="kicker" style="margin-top:8mm;">08</div>
+  <h1>Prodaja karata</h1>
+  
+  <p>Domen iz predloga ideje. Ostaje studija slučaja. Ne implementiramo sistem događaja rukom.</p>
+  <div class="uml">
+    <div style="display:flex;justify-content:space-between;gap:3mm;">
+      <div class="box"><h5>Venue</h5><ul><li>name «DisplayName»</li><li>city, capacity</li></ul></div>
+      <div class="box"><h5>Artist</h5><ul><li>name «DisplayName»</li><li>genre</li></ul></div>
+      <div class="box"><h5>Event</h5><ul><li>title «DisplayName»</li><li>startsAt, basePrice</li></ul></div>
+      <div class="box"><h5>Customer</h5><ul><li>fullName «DisplayName»</li><li>email unique</li></ul></div>
+      <div class="box"><h5>Ticket</h5><ul><li>seatLabel</li><li>price, status</li><li>purchasedAt</li></ul></div>
+    </div>
+    <p style="margin:3mm 0 0;font-size:7.6pt;">Event → Venue. Event n—n Artist (event_performer). Ticket → Event, Customer. Status: RESERVED, PAID, CANCELLED, USED.</p>
+  </div>
+  <p class="caption"><strong>Figura 11.</strong> TicketService: PAID mora purchasedAt. Cena ne sme ispod Event.basePrice.</p>
+  <table>
+    <thead><tr><th>Studija</th><th>Entiteti</th><th>Port</th><th>Ručno</th></tr></thead>
+    <tbody>
+      <tr><td>Library</td><td>4 + enum</td><td>8080</td><td>LoanService</td></tr>
+      <tr><td>Student office</td><td>5 + enum</td><td>8081</td><td>EnrollmentService</td></tr>
+      <tr><td>Event ticketing</td><td>5 + enum</td><td>8082</td><td>TicketService</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>20</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>09 Generator</span></div>
+  <div class="kicker" style="margin-top:8mm;">09</div>
+  <h1>Šabloni</h1>
+  
+  <p>U templates/ je oko 24 FreeMarker šablona. Zajednički chrome je u templates/frontend/static/ i kopira se: jezik EN/SR, tamna tema podrazumevano, hamburger na uskom prozoru.</p>
+  <table>
+    <thead><tr><th>Grupa</th><th>Šabloni</th></tr></thead>
+    <tbody>
+      <tr><td>Backend kostur</td><td>pom, application, application_properties, cors_config, rest_exception_handler</td></tr>
+      <tr><td>Po entitetu</td><td>entity, enumeration, repository, service_abstract, service_concrete, controller</td></tr>
+      <tr><td>Podaci</td><td>schema, data_sql</td></tr>
+      <tr><td>Frontend</td><td>package.json, vite, index, App, config + static EntityPage, api, ui, styles</td></tr>
+      <tr><td>Hub</td><td>hub/App, config, index, package, vite</td></tr>
+      <tr><td>Provera</td><td>postman_collection</td></tr>
+    </tbody>
+  </table>
+  <p>Jinja niz u besser/admingen_besser/templates/ pokriva isti skup artefakata. Zato FreeMarker i BESSER izlaz izgledaju isto na HTTP-u.</p>
+  <div class="note">service_concrete.ftl se koristi samo kad ciljni fajl još ne postoji. Ako postoji handwritten ili već generisan konkretni servis, generator piše kept.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>21</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>09 Generator</span></div>
+  <div class="kicker" style="margin-top:8mm;">09</div>
+  <h1>Šta jedan entitet proizvede</h1>
+  
+  <div class="seq">
+    <div class="s"><div class="n">model</div><b>Book</b><span>«Entity»</span></div>
+    <div class="s"><div class="n">jpa</div><b>Book.java</b><span>kolone, veze</span></div>
+    <div class="s"><div class="n">sloj</div><b>Repository</b><span>AbstractBookService</span></div>
+    <div class="s"><div class="n">http</div><b>BookController</b><span>CRUD + search</span></div>
+    <div class="s"><div class="n">ui</div><b>EntityPage</b><span>lista, create, delete</span></div>
+  </div>
+  <p class="caption"><strong>Figura 12.</strong> Jedan pojam u modelu, pet artefakata. Plus SQL kolona i Postman folder.</p>
+  <p>Kontroler nudi listu sa paginacijom, get po id, create, update, delete, i search po svakom Searchable polju. RestExceptionHandler mapira Bean Validation i IllegalArgumentException iz beforeSave na HTTP 400.</p>
+  <p>Zajednički artefakti po showcase-u: Spring Boot aplikaciona klasa, CORS, H2, schema.sql, data.sql, Postman JSON.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>22</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>09 Generator</span></div>
+  <div class="kicker" style="margin-top:8mm;">09</div>
+  <h1>REST koji šablon stvarno napiše</h1>
+  
+  <table>
+    <thead><tr><th>Metod</th><th>Putanja</th><th>Napomena</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td>/api/{table}?page=&amp;size=</td><td>lista, paginacija</td></tr>
+      <tr><td>GET</td><td>/api/{table}/{id}</td><td>jedan zapis</td></tr>
+      <tr><td>GET</td><td>/api/{table}/search/by-{column}?value=</td><td>Searchable</td></tr>
+      <tr><td>POST</td><td>/api/{table}</td><td>create; beforeSave</td></tr>
+      <tr><td>PUT</td><td>/api/{table}/{id}</td><td>update; beforeSave; nema UI forme</td></tr>
+      <tr><td>DELETE</td><td>/api/{table}/{id}</td><td>beforeDelete / afterDelete</td></tr>
+    </tbody>
+  </table>
+  <p>Postman kolekcija pravi i zahtev „Create (missing required)“ da se vidi 400 iz validacije, odvojeno od 400 iz ručne kuke.</p>
+  <p>basePackage ide u Java pakete. tableName ide u URL i u SQL. label/pluralLabel idu u UI i u imena foldera u kolekciji. Ništa od toga se ne kuca dvaput.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>23</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>10 Generation Gap</span></div>
+  <div class="kicker" style="margin-top:8mm;">10</div>
+  <h1>Šta se prepisuje, šta ostaje</h1>
+  
+  <p>Regeneracija koja obriše ručni rad ubija metodu. Dve uobičajene strategije: zaštićene zone u istom fajlu, ili fizičko odvajanje. AdminGen koristi fizičko odvajanje uz Template Method. Ne koristi protected regions u istom fajlu.</p>
+  <div class="cols">
+    <div class="win eclipse">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> AbstractLoanService.java · generated</div>
+      <pre class="code"><span class="cm">/* GENERATED — do not edit */</span>
+<span class="ecl-kw">public abstract class</span> <span class="cls">AbstractLoanService</span> {
+
+    <span class="ecl-kw">public final</span> Loan save(Loan entity) {
+        beforeSave(entity);
+        Loan saved = repository.save(entity);
+        afterSave(saved);
+        <span class="ecl-kw">return</span> saved;
+    }
+
+    <span class="ecl-kw">protected void</span> beforeSave(Loan entity) { }
+}</pre>
+    </div>
+    <div class="win eclipse">
+      <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> LoanService.java · handwritten</div>
+      <pre class="code"><span class="ecl-kw">@Service</span>
+<span class="ecl-kw">public class</span> <span class="cls">LoanService</span>
+        <span class="ecl-kw">extends</span> AbstractLoanService {
+
+    <span class="ecl-kw">@Override</span>
+    <span class="ecl-kw">protected void</span> beforeSave(Loan entity) {
+        <span class="ecl-kw">if</span> (dueDate != <span class="ecl-kw">null</span>
+                && dueDate.isBefore(loanDate)) {
+            <span class="ecl-kw">throw new</span> IllegalArgumentException(
+                <span class="str">"dueDate must not be before loanDate."</span>);
+        }
+    }
+}</pre>
+    </div>
+  </div>
+  <p class="caption"><strong>Figura 13.</strong> save je final. Kuka je prazna u apstraktnoj klasi, puna u LoanService.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>24</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>10 Generation Gap</span></div>
+  <div class="kicker" style="margin-top:8mm;">10</div>
+  <h1>Tok regeneracije</h1>
+  
+  <div class="seq">
+    <div class="s"><div class="n">1</div><b>piši Abstract</b><span>uvek overwrite</span></div>
+    <div class="s"><div class="n">2</div><b>ima li konkretni</b><span>handwritten ili izlaz</span></div>
+    <div class="s"><div class="n">3a</div><b>ne</b><span>stub iz service_concrete</span></div>
+    <div class="s"><div class="n">3b</div><b>da</b><span>kept</span></div>
+    <div class="s"><div class="n">4</div><b>konzola</b><span>kept ... LoanService</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Klasa</th><th>Pravilo</th><th>HTTP</th></tr></thead>
+    <tbody>
+      <tr><td>LoanService</td><td>rok nije pre datuma pozajmice</td><td>400</td></tr>
+      <tr><td>EnrollmentService</td><td>PASSED 6–10; ENROLLED/WITHDRAWN bez ocene</td><td>400</td></tr>
+      <tr><td>TicketService</td><td>PAID + purchasedAt; cena ≥ basePrice</td><td>400</td></tr>
+    </tbody>
+  </table>
+  <p>Ista podela na BESSER putu. Jinja poštuje isti folder handwritten. Zato Postman posle generate.ps1 i posle besser generate.ps1 pokazuje isto pravilo.</p>
+  <p>Kuke pored beforeSave postoje i prazne: afterSave, beforeDelete, afterDelete. Za demo je dovoljan beforeSave.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>25</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>11 Eclipse</span></div>
+  <div class="kicker" style="margin-top:8mm;">11</div>
+  <h1>Plugin i generisani projekat</h1>
+  
+  <p>Plugin se razvija u Eclipseu, kao na vežbama. OpenAPI, Ant, meni u MagicDraw-u. Generisani Spring Boot projekat se uvozi da se vidi šta šablon napiše. Nije Eclipse Modeling. Nije xText.</p>
+  <div class="win eclipse">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Eclipse IDE — AdminGen · Java</div>
+    <div style="display:grid;grid-template-columns:40mm 1fr;min-height:68mm;">
+      <div class="tree" style="border-right:0.4pt solid #323438;background:#252629;">
+        <div style="color:#9aa0a6;margin-bottom:1mm;">PACKAGE EXPLORER</div>
+        ▾ plugin<br>
+        &nbsp;&nbsp;▾ src/admingen/md<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;AdminGenPlugin<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;MainMenuConfigurator<br>
+        <span class="on">AdminGenGenerateAction</span>
+        &nbsp;&nbsp;&nbsp;&nbsp;CreateDemoModelAction<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;ShowClassDiagramAction<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;MagicDrawOpenApiAnalyzer<br>
+        ▾ generated/library/backend<br>
+        &nbsp;&nbsp;▾ com.ftn.library<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;model/Book<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;controller/BookController<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;service/generated/AbstractLoanService<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;service/LoanService
+      </div>
+      <pre class="code"><span class="ecl-kw">public class</span> <span class="cls">AdminGenGenerateAction</span>
+        <span class="ecl-kw">extends</span> MDAction {
+    <span class="ecl-kw">public void</span> actionPerformed(ActionEvent e) {
+        File xml = <span class="ecl-kw">new</span> File(root,
+            <span class="str">"models/from-magicdraw.xml"</span>);
+        MagicDrawOpenApiAnalyzer.exportXml(project, xml);
+        runGenerate(xml, outDir, slug);
+    }
+}</pre>
+    </div>
+  </div>
+  <p class="caption"><strong>Figura 14.</strong> Levo plugin i izlaz. Desno Generate: izvoz modela, pa isti generator kao iz konzole.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>26</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>11 Eclipse</span></div>
+  <div class="kicker" style="margin-top:8mm;">11</div>
+  <h1>Meni AdminGen i deploy</h1>
+  
+  <table>
+    <thead><tr><th>Akcija</th><th>Efekat</th></tr></thead>
+    <tbody>
+      <tr><td>Create Demo Biblioteka Model</td><td>Profil + Biblioteka sadržaj, snima .mdzip</td></tr>
+      <tr><td>Show Class Diagram</td><td>Ponovo crta Biblioteka Domain</td></tr>
+      <tr><td>Generate AdminGen app</td><td>XML izvoz, pa generate.ps1</td></tr>
+    </tbody>
+  </table>
+  <p>Klase: AdminGenPlugin, MainMenuConfigurator, tri akcije, MagicDrawOpenApiAnalyzer, SeedMerger. Generate čita ADMINGEN_HOME da nađe generate.ps1. Deploy: plugin/deploy.ps1, pa restart MagicDraw-a. Ako alat pokaže dijalog licence, Agree / OK.</p>
+  <p>Eclipse rebuild je opcion. Import plugin/, external JAR-ovi iz MagicDraw lib, compliance 1.7. Za konsultacije nije potrebno. Plugin je već deploy-ovan. U Eclipseu se pokazuje izvor i generisani backend.</p>
+  <div class="note">Ako Eclipse ne vidi MagicDraw JAR, demo i dalje stoji. Pokazuješ kod i izlaz, ne build plugina uživo.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>27</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>12 Izvršavanje</span></div>
+  <div class="kicker" style="margin-top:8mm;">12</div>
+  <h1>Alati i redosled</h1>
+  
+  <table>
+    <thead><tr><th>Alat</th><th>Namena</th></tr></thead>
+    <tbody>
+      <tr><td>JDK 17+ (ovde korišćen 21)</td><td>generate.ps1, Spring Boot</td></tr>
+      <tr><td>Maven 3.9+</td><td>backend</td></tr>
+      <tr><td>Node.js, npm</td><td>frontend, hub</td></tr>
+      <tr><td>MagicDraw 17.0.3</td><td>lab modelovanje; akademska licenca</td></tr>
+      <tr><td>Python 3.12 + besser</td><td>B-UML put, besser/.venv</td></tr>
+      <tr><td>Eclipse IDE for Java</td><td>plugin + pregled generisanog koda</td></tr>
+      <tr><td>Warp</td><td>BESSER generate, dugme u AdminGen.bat</td></tr>
+      <tr><td>Postman</td><td>kolekcija iz generatora</td></tr>
+    </tbody>
+  </table>
+  <div class="seq">
+    <div class="s"><div class="n">1</div><b>AdminGen.bat</b><span>Eclipse / BESSER / About</span></div>
+    <div class="s"><div class="n">2</div><b>generate.ps1</b><span>tri showcase-a + hub</span></div>
+    <div class="s"><div class="n">3</div><b>run.ps1</b><span>8080–8082 + 5100</span></div>
+    <div class="s"><div class="n">4</div><b>Postman</b><span>ista kolekcija</span></div>
+    <div class="s"><div class="n">5</div><b>BESSER</b><span>Warp, 1–3 modela</span></div>
+  </div>
+  <p>ADMINGEN_HOME pokazuje na koren tima (folder sa generate.ps1). To konfiguriše i deploy.ps1. JDK za MagicDraw ostaje ugrađeni JRE 8. JDK za generator je spoljni.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>28</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>12 Izvršavanje</span></div>
+  <div class="kicker" style="margin-top:8mm;">12</div>
+  <h1>Adrese</h1>
+  
+  <table>
+    <thead><tr><th>Površina</th><th>Adresa</th></tr></thead>
+    <tbody>
+      <tr><td>AdminGen hub</td><td>http://127.0.0.1:5100/</td></tr>
+      <tr><td>Library API</td><td>http://127.0.0.1:8080/api/…</td></tr>
+      <tr><td>Student office API</td><td>http://127.0.0.1:8081/api/…</td></tr>
+      <tr><td>Event ticketing API</td><td>http://127.0.0.1:8082/api/…</td></tr>
+      <tr><td>Library UI samostalno</td><td>:5173 — run.ps1 library</td></tr>
+      <tr><td>Student office UI</td><td>:5174</td></tr>
+      <tr><td>Event ticketing UI</td><td>:5175</td></tr>
+    </tbody>
+  </table>
+  <h3>BESSER izvršavanje</h3>
+  <p>AdminGen.bat: označi modele (barem jedan, najviše tri), dugme BESSER. Warp pokreće tools/warp/generate-besser.ps1. Isto ručno: cd besser; generate.ps1 student-office. Prvi put pravi venv. Izlaz generated-besser/student-office. Port 8081, isti kao FreeMarker put. Ne diži oba backend-a na istom portu u isto vreme.</p>
+  <p>Ako je nešto već pokrenuto: hub Vite je 5100. Stari Java na 8080 sudara se. Ugasi stare prozore, pa ponovo run.ps1.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>29</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>13 Mapiranje</span></div>
+  <div class="kicker" style="margin-top:8mm;">13</div>
+  <h1>Od stereotipa do koda</h1>
+  
+  <table>
+    <thead><tr><th>Element modela</th><th>Generisani artefakt</th></tr></thead>
+    <tbody>
+      <tr><td>«Entity» Book</td><td>Book.java, repository, servisi, BookController, UI stranica</td></tr>
+      <tr><td>«PersistentProperty» title</td><td>kolona i polje forme</td></tr>
+      <tr><td>«Searchable»</td><td>filter na listi, GET .../search/by-title</td></tr>
+      <tr><td>«DisplayName»</td><td>oznaka u tabeli i u select-u</td></tr>
+      <tr><td>«ManyToOne» book na Loan</td><td>FK i dropdown</td></tr>
+      <tr><td>«ManyToMany» Author–Book</td><td>join tabela book_author</td></tr>
+      <tr><td>«Enumeration» MembershipStatus</td><td>Java enum i combo</td></tr>
+    </tbody>
+  </table>
+  <p>Informacija stoji na jednom mestu. Promena labelSr menja UI. Promena searchable menja i frontend i kontroler. Promena joinTable menja JPA i SQL. To je single source of information sa predavanja o generatorima.</p>
+  <div class="note">Ako model kaže da je isbn unique i searchable, šablon to ne nagađa. Piše kolonu, unique constraint, i search endpoint.</div>
+
+  <div class="folio"><span>MBRS · FTN</span><span>30</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>14 BESSER</span></div>
+  <div class="kicker" style="margin-top:8mm;">14</div>
+  <h1>B-UML ulaz, isti Spring Boot</h1>
+  
+  <p>BESSER nema generator za ovaj stek. AdminGenSpringBootGenerator nasleđuje GeneratorInterface, prođe DomainModel, predaje međumodel Jinja šablonima. Studentska služba je primer iz mejla.</p>
+  <div class="win besser">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> student_office.py · B-UML</div>
+    <pre class="code"><span class="kw">from</span> besser.BUML.metamodel.structural <span class="kw">import</span> (
+    Class, DomainModel, Enumeration, Property
+)
+student = Class(name=<span class="str">"Student"</span>, attributes={
+    index_number, full_name, email, study_year
+})
+MODEL = DomainModel(name=<span class="str">"StudentOffice"</span>, types={...})
+PROFILE = AdminGenProfile(
+    display_names={<span class="str">"Student"</span>: <span class="str">"fullName"</span>},
+    searchable={<span class="str">"Student"</span>: [<span class="str">"indexNumber"</span>, <span class="str">"fullName"</span>]},
+)</pre>
+  </div>
+  <p class="caption"><strong>Figura 15.</strong> B-UML ne nosi AdminGen tagove. PROFILE ih dopuni: display ime, searchable, dužine, vlasnik many-to-many, seed.</p>
+  <p>Tri B-UML fajla: library.py, student_office.py, event_ticketing.py. Opciono: generate.ps1 library --Backend xml pravi most ka FreeMarker XML-u.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>31</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>14 BESSER</span></div>
+  <div class="kicker" style="margin-top:8mm;">14</div>
+  <h1>Šta se pokreće, šta se kaže</h1>
+  
+  <div class="cols">
+    <div>
+      <h3>Pokretanje</h3>
+      <p class="small">Iz besser foldera: generate.ps1 student-office. Prvi put venv i paket besser. Izlaz generated-besser/student-office. API na 8081, isti oblik kao FreeMarker put.</p>
+    </div>
+    <div>
+      <h3>Rečenica za mentorku</h3>
+      <p class="small">„Ako biste modelovali studentsku službu u BESSER-u, generator bi i za nju dao Spring Boot.“ Da. Menja se model. Ne menja se generator.</p>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Deo</th><th>Uloga</th></tr></thead>
+    <tbody>
+      <tr><td>besser/models/*.py</td><td>B-UML + AdminGenProfile tagovi</td></tr>
+      <tr><td>admingen_besser/analyzer.py</td><td>B-UML → međumodel</td></tr>
+      <tr><td>admingen_besser/generator.py</td><td>GeneratorInterface</td></tr>
+      <tr><td>admingen_besser/templates/</td><td>Jinja M2T</td></tr>
+      <tr><td>admingen_besser/xml_writer.py</td><td>opcion most ka models/*.xml</td></tr>
+    </tbody>
+  </table>
+  <p>EnrollmentService i dalje dolazi iz handwritten/. Jinja ga ne gazi. kept važi na oba puta.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>32</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>15 Postman</span></div>
+  <div class="kicker" style="margin-top:8mm;">15</div>
+  <h1>Kolekcija iz modela, ne iz ruke</h1>
+  
+  <p>Svaki generate.ps1 piše Postman Collection v2.1. Folder po entitetu. Promenljive baseUrl i id. Uvoz JSON-a, pa Send. To je dokaz da REST nije samo slajd.</p>
+  <div class="win postman">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
+    <div class="pm-split">
+      <div class="pm-left">
+        <div class="g">Books</div>
+        <div class="pm-req"><span class="m get">GET</span> List</div>
+        <div class="pm-req"><span class="m get">GET</span> Search title</div>
+        <div class="g">Loans</div>
+        <div class="pm-req on"><span class="m post">POST</span> Create Loan</div>
+        <div class="pm-req"><span class="m get">GET</span> List Loans</div>
+      </div>
+      <div class="pm-right">
+        <div style="font-size:7.4pt;color:#bbb;margin-bottom:1.5mm;">POST &nbsp; {{baseUrl}}/api/loan</div>
+        <div class="status err">400 Bad Request</div>
+        <div class="json" style="margin-top:2mm;">{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "dueDate must not be before loanDate."
+}</div>
+        <div style="margin-top:2.4mm;font-size:7pt;color:#aaa;">telo: loanDate 2026-03-10, dueDate 2026-03-01</div>
+      </div>
+    </div>
+  </div>
+  <p class="caption"><strong>Figura 16.</strong> 400 ne dolazi iz šablona. Dolazi iz LoanService.beforeSave.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>33</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>15 Postman</span></div>
+  <div class="kicker" style="margin-top:8mm;">15</div>
+  <h1>Šta prvo poslati</h1>
+  
+  <div class="win postman">
+    <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> GET /api/book</div>
+    <div style="padding:2.4mm 3mm;">
+      <div class="status">200 OK</div>
+      <div class="json" style="margin-top:1.6mm;">content: [
+  { id: 1, title: "Nineteen Eighty-Four", isbn: "978-0-452-28423-4" },
+  { id: 2, title: "The Dispossessed",     isbn: "978-0-06-051275-4" },
+  { id: 3, title: "Invisible Cities",     isbn: "978-0-15-645380-8" }
+]</div>
+    </div>
+  </div>
+  <p class="caption"><strong>Figura 17.</strong> Seed iz modela. Isti redovi stoje u XML-u i u B-UML seed bloku.</p>
+  <table>
+    <thead><tr><th>Kolekcija</th><th>baseUrl</th><th>Prvo</th><th>Pravilo</th></tr></thead>
+    <tbody>
+      <tr><td>Library</td><td>:8080</td><td>List Books</td><td>loš Create Loan → 400</td></tr>
+      <tr><td>Student office</td><td>:8081</td><td>List Students</td><td>PASSED bez ocene → 400</td></tr>
+      <tr><td>Event ticketing</td><td>:8082</td><td>List Events</td><td>PAID bez purchasedAt → 400</td></tr>
+    </tbody>
+  </table>
+  <p>BESSER kolekcije su u generated-besser/{showcase}/postman/. Ista imena zahteva. Drugi folder, isti ugovor.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>34</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>16 Konzola</span></div>
+  <div class="kicker" style="margin-top:8mm;">16</div>
+  <h1>Jedna konzola, tri studije</h1>
+  
+  <p>run.ps1 diže tri API-ja i hub. Tabovi prebacuju model. Sidebar je lista entiteta. Jezik EN/SR. Tamna tema je podrazumevana.</p>
+  <div class="win hub-app">
+    <div class="win-bar" style="background:#0b1613;color:#8fb8ac;"><div class="dots"><i></i><i></i><i></i></div> 127.0.0.1:5100 — AdminGen</div>
+    <div class="hub-top">
+      <strong style="color:#edf6f2;">AdminGen</strong>
+      <span class="hub-tab on">Library</span>
+      <span class="hub-tab">Student Office</span>
+      <span class="hub-tab">Event Ticketing</span>
+      <span style="margin-left:auto;color:#8fb8ac;">SR · Tamna</span>
+    </div>
+    <div class="hub-body">
+      <div class="hub-side">
+        <div style="font-weight:700;">Library</div>
+        <div style="color:#8fb8ac;font-size:6.6pt;margin:0 0 2mm;">AdminGen · Library model</div>
+        <div class="hub-nav">Authors</div>
+        <div class="hub-nav on">Books</div>
+        <div class="hub-nav">Members</div>
+        <div class="hub-nav">Loans</div>
+      </div>
+      <div class="hub-main">
+        <h4>Books</h4>
+        <div class="sub">CRUD prikaz iz modela Library</div>
+        <table class="hub-table">
+          <thead><tr><th>Title</th><th>Isbn</th><th>Year</th></tr></thead>
+          <tbody>
+            <tr><td>Nineteen Eighty-Four</td><td>978-0-452-28423-4</td><td>1949</td></tr>
+            <tr><td>The Dispossessed</td><td>978-0-06-051275-4</td><td>1974</td></tr>
+            <tr><td>Invisible Cities</td><td>978-0-15-645380-8</td><td>1972</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="caption"><strong>Figura 18.</strong> Isti chrome za službu i događaje. Menja se samo model.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>35</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>16 Konzola</span></div>
+  <div class="kicker" style="margin-top:8mm;">16</div>
+  <h1>Isti generator, drugi tab</h1>
+  
+  <div class="win hub-app">
+    <div class="win-bar" style="background:#0b1613;color:#8fb8ac;"><div class="dots"><i></i><i></i><i></i></div> 127.0.0.1:5100 — Student Office</div>
+    <div class="hub-top">
+      <strong style="color:#edf6f2;">AdminGen</strong>
+      <span class="hub-tab">Library</span>
+      <span class="hub-tab on">Student Office</span>
+      <span class="hub-tab">Event Ticketing</span>
+    </div>
+    <div class="hub-body" style="min-height:48mm;">
+      <div class="hub-side">
+        <div style="font-weight:700;">StudentOffice</div>
+        <div class="hub-nav" style="margin-top:2mm;">Departments</div>
+        <div class="hub-nav">Professors</div>
+        <div class="hub-nav">Courses</div>
+        <div class="hub-nav on">Students</div>
+        <div class="hub-nav">Enrollments</div>
+      </div>
+      <div class="hub-main">
+        <h4>Students</h4>
+        <table class="hub-table">
+          <thead><tr><th>Index</th><th>Name</th><th>Year</th></tr></thead>
+          <tbody>
+            <tr><td>E2-163/2023</td><td>Laslo Uri</td><td>1</td></tr>
+            <tr><td>E2-166/2023</td><td>Denis Dautovic</td><td>1</td></tr>
+            <tr><td>E1-021/2024</td><td>Maja Ilic</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="caption"><strong>Figura 19.</strong> Seed sa našim indeksima. HubGenerator čita models/*.xml i pravi tabove. Nema ručno kucanog menija.</p>
+  <p>Event Ticketing tab isti je obrazac: Venue, Artist, Event, Customer, Ticket. Spens Hall, Winter Jazz Night, karta A-12. Generator i dalje ne zna da je to koncert.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>36</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>17 Provere</span></div>
+  <div class="kicker" style="margin-top:8mm;">17</div>
+  <h1>Šta je prošlo</h1>
+  
+  <p>Ponovo rađeno 1. septembra 2026. Nisu slajdovi. To su kompajliranje, živi REST i tsc.</p>
+  <table>
+    <thead><tr><th>Provera</th><th>Ishod</th></tr></thead>
+    <tbody>
+      <tr><td>generate.ps1, sva tri FreeMarker showcase-a</td><td>OK; konkretni servisi kept</td></tr>
+      <tr><td>besser generate, sva tri B-UML modela</td><td>OK; isto kept</td></tr>
+      <tr><td>mvn compile na svih šest backendova</td><td>OK</td></tr>
+      <tr><td>test-showcases.ps1 (lista, pretraga, 400, create, tsc)</td><td>58 passed, 0 failed</td></tr>
+      <tr><td>Živi REST studentske službe na 8081 (BESSER)</td><td>seed student / course / enrollment</td></tr>
+      <tr><td>Hub na 5100</td><td>iz generate.ps1, diže ga run.ps1</td></tr>
+      <tr><td>MagicDraw plugin + Biblioteka Domain</td><td>otvara se sa profilom</td></tr>
+    </tbody>
+  </table>
+  <h3>Mapiranje na predmet</h3>
+  <table>
+    <thead><tr><th>Tema predavanja</th><th>Gde je u projektu</th></tr></thead>
+    <tbody>
+      <tr><td>MDE, model kao ulaz mašine</td><td>ceo pipeline</td></tr>
+      <tr><td>Metamodel / laki DSL</td><td>AdminGenProfile</td></tr>
+      <tr><td>Statička semantika</td><td>analyzer, ista vrsta pravila kao OCL zadatak</td></tr>
+      <tr><td>Generisanje koda</td><td>FreeMarker, Jinja</td></tr>
+      <tr><td>MagicDraw OpenAPI</td><td>plugin, Eclipse projekat</td></tr>
+      <tr><td>Integracija ručnog koda</td><td>Generation Gap, beforeSave</td></tr>
+      <tr><td>BESSER / B-UML</td><td>gostujuće predavanje + mejl</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>37</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>18 Artefakti</span></div>
+  <div class="kicker" style="margin-top:8mm;">18</div>
+  <h1>Šta menjati, šta ne dirati</h1>
+  
+  <table>
+    <thead><tr><th>Slobodno</th><th>Overwrite na generate</th></tr></thead>
+    <tbody>
+      <tr><td>models/*.xml</td><td>generated entiteti</td></tr>
+      <tr><td>besser/models/*.py</td><td>kontroleri</td></tr>
+      <tr><td>templates (ftl / jinja)</td><td>Abstract*Service</td></tr>
+      <tr><td>src/admingen, besser/admingen_besser</td><td>većina frontend fajlova</td></tr>
+      <tr><td>handwritten/*Service</td><td>schema.sql, data.sql, Postman JSON</td></tr>
+      <tr><td>Biblioteka.mdzip preko MagicDraw UI</td><td>generated/hub chrome</td></tr>
+    </tbody>
+  </table>
+  <p>Konkretni servis u generated/ ostaje jer generator vidi da fajl već postoji. Izvor istine za to pravilo je handwritten/. Ako obrišeš LoanService iz izlaza i ostaviš handwritten, sledeći generate ga vrati. Ako obrišeš oba, dobiješ prazan stub.</p>
+  <p>OCL zadatak i slajdovi ideje nisu deo ovog korena. Ne mešaju se u generate.ps1.</p>
+
+  <div class="folio"><span>MBRS · FTN</span><span>38</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>19 Demonstracija</span></div>
+  <div class="kicker" style="margin-top:8mm;">19</div>
+  <h1>Redosled pred ekranom</h1>
+  
+  <p>Osam do deset minuta. <span class="mono">AdminGen.bat</span>: Eclipse, BESSER u Warpu, Postman. Hub ako ostane vremena. Ako padne UI, API je dovoljan.</p>
+  <table>
+    <thead><tr><th>#</th><th>Gde</th><th>Šta se vidi</th><th>Šta se kaže</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Dugme Eclipse</td><td>AdminGenGenerateAction, LoanService</td><td>Lab put. Meni. XML. Isti generator. Generation Gap.</td></tr>
+      <tr><td>2</td><td>Dugme BESSER</td><td>Warp, student_office (ili drugi check)</td><td>Vaš primer iz mejla. Drugi ulaz, isti izlaz.</td></tr>
+      <tr><td>3</td><td>Postman</td><td>GET books 200, POST loš loan 400</td><td>Kolekcija iz modela. Pravilo je ručno.</td></tr>
+      <tr><td>4</td><td>Hub 5100</td><td>tabovi Library / služba / događaji</td><td>Isti chrome, drugi model.</td></tr>
+    </tbody>
+  </table>
+  <h3>Ako pita</h3>
+  <table>
+    <thead><tr><th>Pitanje</th><th>Odgovor</th></tr></thead>
+    <tbody>
+      <tr><td>Šta je DSL?</td><td>Profil. Laki put. Ne pravimo novi editor.</td></tr>
+      <tr><td>Gde je OCL?</td><td>Zadatak je poseban. Ista vrsta pravila je u analyzeru.</td></tr>
+      <tr><td>Zašto tri domena?</td><td>Da se vidi da generator ne zna posao.</td></tr>
+      <tr><td>Zašto XML?</td><td>Da radi bez MagicDraw licence.</td></tr>
+      <tr><td>Da li je CRUD ručan?</td><td>Ne. Ručno su tri beforeSave metode.</td></tr>
+      <tr><td>MDA?</td><td>PIM je model. PSM i kod su Spring i React. Nismo pun lanac.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="folio"><span>MBRS · FTN</span><span>39</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><span>AdminGen · tehnički dosije</span><span>Kraj</span></div>
+  <div class="kicker" style="margin-top:8mm;">Zatvaranje</div>
+  <h1>Jedna rečenica</h1>
+  <p class="lede">Generator je tema. MagicDraw i FreeMarker su vežbe. BESSER je isti generator nad B-UML modelom. Ručno je jedna funkcija. Domen je samo dokaz da generator ne zna posao.</p>
+  <hr class="rule">
+  <div class="cols">
+    <div>
+      <div class="kicker">Tim</div>
+      <p style="margin:0;">Laslo Uri, E2-163/2023<br>Denis Dautović, E2-166/2023</p>
+    </div>
+    <div>
+      <div class="kicker">Predmet</div>
+      <p style="margin:0;">MBRS, master 1. semestar<br>Fakultet tehničkih nauka, Novi Sad</p>
+    </div>
+  </div>
+  <p class="caption" style="margin-top:10mm;">Puni tehnički dosije, septembar 2026. Predaja je generator, ne ovaj HTML.</p>
+  <div class="folio"><span>MBRS · FTN</span><span>40</span></div>
+</section>
+</body>
+</html>

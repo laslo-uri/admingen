@@ -3,13 +3,23 @@
 MBRS csapatprojekt - CRUD admin generátor UML/XML/B-UML modellből.
 
 Hosszabb leírás: [`DOCUMENTATION.hu.md`](DOCUMENTATION.hu.md)  
+Dosszié (szerb): [`dossier.html`](dossier.html)  
+Demo: [`DEMO.md`](DEMO.md)  
 Angol (kanonikus): [`../README.md`](../README.md) | Szerb: [`README.sr.md`](README.sr.md)
 
 ## Ötlet
 
 Domain modellezés AdminGenProfile-lal (vagy B-UML-lel BESSER-ben), majd Spring Boot + React + SQL. Három bemenet: MagicDraw, XML, BESSER. Három esettanulmány (könyvtár, hallgatói ügyintézés, események) mutatja, hogy a generátor domain-független.
 
-## Gyors start
+## Demo ablak
+
+```powershell
+.\AdminGen.bat
+```
+
+Eclipse (plugin + Library), BESSER Warpban (1–3 modell), majd Postman. A student office alapból be van kapcsolva.
+
+## Gyors start (API)
 
 ```powershell
 .\generate.ps1

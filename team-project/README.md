@@ -3,6 +3,8 @@
 Model-driven generator of CRUD administration apps.
 
 **Docs:** [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md) |
+[Demo](docs/DEMO.md) |
+[Dossier (SR)](docs/dossier.html) |
 [Srpski](docs/README.sr.md) |
 [Magyar](docs/README.hu.md)
 
@@ -16,6 +18,7 @@ library, student office, event ticketing.
 
 ```text
 team-project/
+├── AdminGen.bat          demo window (Eclipse / BESSER / About)
 ├── generate.ps1          FreeMarker path (XML / MagicDraw)
 ├── run.ps1               three APIs + hub http://127.0.0.1:5100/
 ├── src/admingen/         Java generator + parser + hub
@@ -26,14 +29,28 @@ team-project/
 ├── plugin/               MagicDraw OpenAPI plugin
 ├── besser/               B-UML models + Jinja generator
 ├── tests/                live API + tsc runner
-├── docs/                 DOCUMENTATION.md (EN / SR / HU), Postman import notes
+├── docs/                 DOCUMENTATION (EN / SR / HU), DEMO, dossier
 ├── lib/                  FreeMarker JAR
-└── tools/                admingen-env.ps1 + optional PDF export
+└── tools/                env, launcher, Warp helpers, PDF export
 ```
 
 `generated/` and `generated-besser/` appear after you run a generator. They are gitignored.
 
-## Quick start
+## Demo window
+
+```powershell
+.\AdminGen.bat
+```
+
+| Button | Role |
+|---|---|
+| Eclipse | MagicDraw plugin + generated Library Java |
+| BESSER (Warp) + Postman | Check 1–3 models. Warp runs the B-UML generator. Postman opens. |
+| About | What the window is for |
+
+Student office is on by default. Eclipse does not run BESSER. Details: [`docs/DEMO.md`](docs/DEMO.md).
+
+## Generate and run
 
 ```powershell
 .\generate.ps1
@@ -53,6 +70,8 @@ JDK 17+ for the generator. Output: `generated/{showcase}/` plus `generated/hub/`
 
 ## BESSER
 
+From the window, or:
+
 ```powershell
 cd besser
 .\generate.ps1 student-office
@@ -68,14 +87,16 @@ Output: `generated-besser/`. See [`besser/README.md`](besser/README.md).
 
 Parser checks, headless MagicDraw Generate (export XML + seed merge + `generate.ps1`), then live REST + `tsc` on FreeMarker, BESSER, and the MagicDraw-path Library app.
 
+## Postman
+
+`.\generate.ps1` writes a collection per showcase under `generated/{showcase}/postman/`.  
+BESSER: `generated-besser/{showcase}/postman/`.  
+Import notes: [`docs/postman/README.md`](docs/postman/README.md).
+
 ## MagicDraw
 
-`.\generate.ps1` writes a collection per showcase under `generated/{showcase}/postman/`. Import notes: [`docs/postman/README.md`](docs/postman/README.md).
-
-## MagicDraw
-
-1. Start MagicDraw 17.  
-2. Open `metamodel/Biblioteka.mdzip`.  
+1. Start MagicDraw 17.
+2. Open `metamodel/Biblioteka.mdzip`.
 3. **AdminGen → Generate AdminGen app**.
 
 Redeploy: `plugin\deploy.ps1`.
