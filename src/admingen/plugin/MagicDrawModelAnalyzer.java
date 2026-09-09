@@ -241,7 +241,6 @@ public class MagicDrawModelAnalyzer implements ModelSource {
         return Integer.parseInt(String.valueOf(v));
     }
 
-    @SuppressWarnings("unchecked")
     private static Object firstTagValue(Object element, String stereo, String tag) throws Exception {
         Class<?> helper = Class.forName("com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper");
         Class<?> elementCl = Class.forName("com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element");
