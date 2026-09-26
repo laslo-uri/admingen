@@ -96,7 +96,7 @@ flowchart LR
 | Hand-written integration | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (deployed under MagicDraw `plugins/admingen`) |
 
-The idea presentation is in the sibling directory `../project-idea/`. Assignment 1 (OCL) is a separate course homework and is not part of this repository.
+The idea presentation is in the sibling directory `../project-idea/`. Assignment 1 (OCL, rules R01–R20) lives in `ocl-assignment/` in this repository.
 
 ```mermaid
 flowchart TB
@@ -641,21 +641,23 @@ sequenceDiagram
   participant Abs as AbstractLoanService.java
   participant Conc as LoanService.java
   Gen->>Abs: always write / overwrite
-  alt file does not exist
+  alt handwritten/ has this service
+    Gen->>Conc: copy with REPLACE_EXISTING
+  else file does not exist
     Gen->>Conc: write stub from service_concrete.ftl
   else file already exists
-    Gen-->>Conc: KEEP (hand-written)
+    Gen-->>Conc: KEEP generated stub
   end
   Note over Conc: Demo: beforeSave validates dueDate
 ```
 
-Hand-written sources live in `handwritten/{showcase}/` and are copied into the output only when the target file is still missing:
+Hand-written sources live in `handwritten/{showcase}/` and are copied into the output on every run with `REPLACE_EXISTING` (`Generator.copyHandwrittenSources`). A file already in the output is overwritten by the copy from `handwritten/`.
 
 - Library: `LoanService` (dueDate must not precede loanDate)
 - Student office: `EnrollmentService` (passed enrollment needs a grade 6-10)
 - Event ticketing: `TicketService` (paid ticket needs `purchasedAt`; price may not be below event base price)
 
-A subsequent generation copies `handwritten/` again (that folder is the source of the Generation Gap files) and leaves generated stubs for entities that have no hand-written class.
+Generated concrete-service stubs (entities with no hand-written class) are written only when the target file is still missing (`overwrite=false`). The next generation copies `handwritten/` again and leaves those stubs alone.
 
 ---
 
@@ -871,13 +873,13 @@ flowchart LR
 
 ## 12. Verification Performed
 
-Re-run on 3 September 2026:
+Re-run on 26 September 2026:
 
-- `.\generate.ps1` produced all three FreeMarker showcases; hand-written services were copied from `handwritten/`.  
-- `besser\generate.py all --backend native` produced all three BESSER showcases.  
-- `mvn -DskipTests compile` succeeded for all six backends (`generated/*` and `generated-besser/*`).  
-- `.\tests\test-parser.ps1` checks `labelSr` fallback, `mappedBy`, and DDL order.  
-- `.\tests\test-showcases.ps1` covers list, search, invalid 400 (including ticket undersell after reload), valid create, `tsc`.  
+- `.\generate.ps1` produced all three FreeMarker showcases; hand-written services were copied from `handwritten/` with `REPLACE_EXISTING`.  
+- `besser\generate.ps1` produced all three BESSER showcases.  
+- `.\tests\test-parser.ps1`: all parser checks passed.  
+- `.\tests\test-showcases.ps1`: **71 passed, 0 failed** (list, search, invalid 400 including ticket undersell, valid create, `tsc` on all seven frontends, MagicDraw seed path included).  
+- `.\tests\test-launcher-besser.ps1`: **5 passed, 0 failed** (only the selected showcase is rewritten).
 - Generated backends are a **local demo**: no Spring Security, H2 console on, empty password. Do not expose them on a network.  
 - Bean Validation (`@NotNull` / `@NotBlank` / `@Valid`) is generated from the model; business rules stay in `beforeSave`.  
 - MagicDraw Generate writes the same XML attributes as `models/*.xml` (`label` plus bilingual tags) into `generated/{slug}/`. Seed rows are copied from the matching showcase XML because UML does not store them.  

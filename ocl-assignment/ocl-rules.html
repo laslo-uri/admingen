@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Assignment 1 - OCL rules - Laslo Uri E2-163-2023</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">html {font-size: 11pt;}body {font-family: "Segoe UI", Calibri, Arial, sans-serif;line-height: 1.5;color: #1a1a1a;max-width: 46em;margin: 0 auto;padding: 1.5em 2em;}h1, h2, h3, h4 {font-family: "Segoe UI Semibold", "Segoe UI", Calibri, Arial, sans-serif;color: #17365d;line-height: 1.25;margin-top: 1.4em;margin-bottom: 0.5em;}h1 {font-size: 1.7em;border-bottom: 2px solid #17365d;padding-bottom: 0.25em;}h2 {font-size: 1.35em;border-bottom: 1px solid #c9d4e4;padding-bottom: 0.2em;}h3 {font-size: 1.15em;}p {margin: 0.6em 0;}code {font-family: Consolas, "Courier New", monospace;font-size: 0.92em;background: #f2f4f7;padding: 0.08em 0.3em;border-radius: 3px;}pre {background: #f6f8fa;border: 1px solid #d9dee5;border-radius: 4px;padding: 0.8em 1em;overflow-x: auto;line-height: 1.4;page-break-inside: avoid;}pre code {background: none;padding: 0;font-size: 0.9em;}table {border-collapse: collapse;width: 100%;margin: 1em 0;font-size: 0.95em;}th, td {border: 1px solid #b8c2cf;padding: 0.4em 0.6em;text-align: left;vertical-align: top;}th {background: #e8edf4;}blockquote {margin: 1em 0;padding: 0.3em 1em;border-left: 4px solid #b8c2cf;color: #444;background: #fafbfc;}ul, ol {padding-left: 1.6em;}hr {border: none;border-top: 1px solid #c9d4e4;margin: 1.6em 0;}@media print {body {padding: 0;}h1, h2, h3 {page-break-after: avoid;}}</style>
+</head>
+<body>
+<h1 id="assignment-1-ocl-pravila-za-meta-model-ocl-rules-for-the-meta-model">Assignment
+1 — OCL pravila za meta-model / OCL Rules for the Meta-Model</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td><strong>Student</strong></td>
+<td>Laslo Uri</td>
+</tr>
+<tr>
+<td><strong>Indeks</strong></td>
+<td>E2-163/2023</td>
+</tr>
+<tr>
+<td><strong>Predmet</strong></td>
+<td>MBRS — Metodologije brzog razvoja softvera (FTN, master, 1.
+semestar)</td>
+</tr>
+<tr>
+<td><strong>Zadatak</strong></td>
+<td>Assignment 1 — OCL rules for meta-model (10 poena, 50% teorijskog
+dela ispita)</td>
+</tr>
+<tr>
+<td><strong>Datum</strong></td>
+<td>6. avgust 2026.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="meta-model-na-koji-se-pravila-odnose">1. Meta-model na koji se
+pravila odnose</h2>
+<p>Pravila su pisana za <strong>meta-model jezika za crtanje blok
+dijagrama algoritama</strong> definisan na 2. predavanju (izvor:
+<code>MBRS - P02 - Projektovanje meta-modela.pptx</code>, MagicDraw
+model <code>Metamodel.mdzip</code> i slika meta-modela
+<code>P02 - metamodel - image.docx</code>). Domen jezika: algoritmi za
+računanje matematičkih izraza; operatori <code>+ - * /</code>; tipovi
+operanada <code>integer</code> i <code>float</code>; operatori poređenja
+<code>== != &gt; &gt;= &lt; &lt;=</code>. Ključni zahtev sa predavanja:
+model zasnovan na ovom meta-modelu mora biti <strong>100%
+izvršiv</strong>.</p>
+<h3 id="klase-meta-modela-iz-metamodel.mdzip">1.1 Klase meta-modela (iz
+<code>Metamodel.mdzip</code>)</h3>
+<ul>
+<li><strong><code>Element</code></strong> <em>(apstraktna)</em> — koren
+hijerarhije; svaki element može imati komentare.</li>
+<li><strong><code>Comment</code></strong> — <code>text : String</code>;
+povezan sa elementima koje opisuje.</li>
+<li><strong><code>Statement</code></strong> <em>(apstraktna, nasleđuje
+<code>Element</code>)</em> — korak algoritma; ima referencu
+<code>next : Statement [0..1]</code> na sledeći korak.
+<ul>
+<li><strong><code>Start</code></strong>,
+<strong><code>End</code></strong> — početak i kraj algoritma.</li>
+<li><strong><code>Input</code></strong> — učitava vrednosti u
+promenljive (<code>Variable [*]</code>).</li>
+<li><strong><code>Output</code></strong> — ispisuje vrednosti izraza
+(<code>Expression [*]</code>).</li>
+<li><strong><code>AssignamentStatement</code></strong> — dodela: jedna
+<code>Variable [1]</code> i jedan <code>Expression [1]</code>.</li>
+<li><strong><code>Choice</code></strong> — grananje:
+<code>left : Expression [1]</code>, <code>right : Expression [1]</code>,
+jedan <code>ComparationOperand [1]</code>, i dve izlazne grane
+<code>nextIfTrue : Statement [1] {subsets next}</code> i
+<code>nextIfFalse : Statement [1]</code>.</li>
+</ul></li>
+<li><strong><code>ExpressionPart</code></strong> <em>(apstraktna,
+nasleđuje <code>Element</code>)</em> — sve što može biti deo izraza.
+<ul>
+<li><strong><code>Expression</code></strong> — sastoji se od delova
+<code>ExpressionPart [*]</code> (operandi, operatori, ugnježdeni
+izrazi).</li>
+<li><strong><code>Operand</code></strong> <em>(apstraktna)</em> →
+<strong><code>ArithmeticOperand</code></strong> <em>(apstraktna)</em> sa
+konkretnim <code>Add</code>, <code>Substraction</code>,
+<code>Multiply</code>, <code>Div</code>; →
+<strong><code>ComparationOperand</code></strong> <em>(apstraktna)</em> —
+po napomeni sa dijagrama treba dodati konkretne operatore poređenja
+(<code>==</code>, <code>!=</code>, <code>&gt;</code>,
+<code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>).</li>
+<li><strong><code>TypedElement</code></strong> <em>(apstraktna)</em> —
+<code>value</code>; ima tačno jedan <code>DataType [1]</code>.
+<ul>
+<li><strong><code>Constant</code></strong> — konstanta.</li>
+<li><strong><code>Variable</code></strong> —
+<code>name : String</code>.</li>
+</ul></li>
+</ul></li>
+<li><strong><code>DataType</code></strong> <em>(apstraktna)</em> sa
+konkretnim <strong><code>Integer</code></strong>,
+<strong><code>Float</code></strong>,
+<strong><code>Boolean</code></strong>.</li>
+</ul>
+<h3 id="pretpostavke-assumptions">1.2 Pretpostavke (assumptions)</h3>
+<p>Materijali su na nekim mestima nedorečeni, pa pravila počivaju na
+sledećim eksplicitnim pretpostavkama:</p>
+<ol type="1">
+<li><strong>Imena krajeva asocijacija:</strong> krajevi bez imena u
+modelu dobijaju podrazumevano OCL ime — ime ciljne klase sa malim
+početnim slovom: <code>Element.comment</code>,
+<code>Comment.element</code>, <code>Input.variable</code>,
+<code>Output.expression</code>,
+<code>AssignamentStatement.variable</code>,
+<code>AssignamentStatement.expression</code>,
+<code>Choice.comparationOperand</code>,
+<code>TypedElement.dataType</code>,
+<code>Expression.expressionPart</code>.</li>
+<li><strong>Multiplicitet <code>next</code>:</strong> na slici
+meta-modela <code>next</code> je <code>0..1</code> (samo
+<code>End</code> nema sledbenika) — to koristimo, iako XMI zapis ne
+navodi eksplicitne granice.</li>
+<li><strong>Sudar imena sa OCL primitivima:</strong> klase
+<code>Integer</code>, <code>Float</code> i <code>Boolean</code> iz
+meta-modela dele imena sa OCL primitivnim tipovima. U pravilima se ta
+imena odnose na <strong>klase meta-modela</strong> (po potrebi bi se
+kvalifikovala imenom paketa, npr. <code>metamodel::Integer</code>).</li>
+<li><strong><code>TypedElement.value</code></strong> tretiramo kao
+<code>String</code> (tip nije naveden u modelu).</li>
+<li>Koriste se OCL 2.3+ operacije (<code>closure</code>,
+<code>selectByKind</code>); pravila su pisana prema OCL 2.4
+specifikaciji koja je deo materijala uz P03.</li>
+</ol>
+<h3 id="pomoćna-definicija">1.3 Pomoćna definicija</h3>
+<p>Za pravila o toku algoritma korisna je pomoćna operacija koja vraća
+skup direktnih sledbenika iskaza (kod <code>Choice</code> su to obe
+grane, kod ostalih <code>next</code>):</p>
+<pre class="ocl"><code>context Statement
+def: successors() : Set(Statement) =
+    if self.oclIsKindOf(Choice)
+    then Set{self.oclAsType(Choice).nextIfTrue,
+             self.oclAsType(Choice).nextIfFalse}
+    else self.next-&gt;asSet()
+    endif</code></pre>
+<hr />
+<h2 id="ocl-pravila">2. OCL pravila</h2>
+<h3 id="a-tok-algoritma-control-flow">A) Tok algoritma (control
+flow)</h3>
+<hr />
+<h4 id="r01-tačno-jedan-početak">R01 — Tačno jedan početak</h4>
+<p><strong>SR:</strong> Algoritam ima tačno jedan <code>Start</code>
+element.</p>
+<p><strong>EN:</strong> An algorithm has exactly one <code>Start</code>
+element.</p>
+<pre class="ocl"><code>context Start
+inv exactlyOneStart:
+    Start.allInstances()-&gt;size() = 1</code></pre>
+<hr />
+<h4 id="r02-postoji-bar-jedan-kraj">R02 — Postoji bar jedan kraj</h4>
+<p><strong>SR:</strong> Algoritam ima bar jedan <code>End</code>
+element.</p>
+<p><strong>EN:</strong> An algorithm has at least one <code>End</code>
+element.</p>
+<pre class="ocl"><code>context Start
+inv atLeastOneEnd:
+    End.allInstances()-&gt;notEmpty()</code></pre>
+<p><em>Napomena: kontekst je <code>Start</code> (koji po R01 uvek
+postoji), jer invarijanta pisana u kontekstu <code>End</code> ne bi bila
+proverena ni na jednoj instanci kada <code>End</code> uopšte ne
+postoji.</em></p>
+<hr />
+<h4 id="r03-start-nema-prethodnika">R03 — Start nema prethodnika</h4>
+<p><strong>SR:</strong> Nijedan iskaz ne sme pokazivati na
+<code>Start</code> — ni preko <code>next</code>, ni preko grana
+grananja.</p>
+<p><strong>EN:</strong> No statement may point to a <code>Start</code>
+element — neither via <code>next</code> nor via the branches of a
+<code>Choice</code>.</p>
+<pre class="ocl"><code>context Start
+inv startHasNoPredecessor:
+    Statement.allInstances()-&gt;forAll(s | s.successors()-&gt;excludes(self))</code></pre>
+<hr />
+<h4 id="r04-end-nema-sledbenika">R04 — End nema sledbenika</h4>
+<p><strong>SR:</strong> <code>End</code> element nema sledeći iskaz.</p>
+<p><strong>EN:</strong> An <code>End</code> element has no successor
+statement.</p>
+<pre class="ocl"><code>context End
+inv endHasNoSuccessor:
+    self.next-&gt;isEmpty()</code></pre>
+<hr />
+<h4 id="r05-svaki-ne-završni-iskaz-ima-sledbenika">R05 — Svaki
+ne-završni iskaz ima sledbenika</h4>
+<p><strong>SR:</strong> Svaki iskaz koji nije <code>End</code> mora
+imati bar jednog sledbenika (kod <code>Choice</code> su to obe grane),
+da bi algoritam bio izvršiv bez „slepih ulica”.</p>
+<p><strong>EN:</strong> Every statement that is not an <code>End</code>
+must have at least one successor (for a <code>Choice</code>, both
+branches), so the algorithm has no dead ends and remains executable.</p>
+<pre class="ocl"><code>context Statement
+inv nonTerminalHasSuccessor:
+    (not self.oclIsKindOf(End)) implies self.successors()-&gt;notEmpty()</code></pre>
+<hr />
+<h4 id="r06-grane-grananja-su-različite">R06 — Grane grananja su
+različite</h4>
+<p><strong>SR:</strong> Grane <code>nextIfTrue</code> i
+<code>nextIfFalse</code> elementa <code>Choice</code> moraju voditi ka
+različitim iskazima; u suprotnom grananje nema smisla.</p>
+<p><strong>EN:</strong> The <code>nextIfTrue</code> and
+<code>nextIfFalse</code> branches of a <code>Choice</code> must lead to
+different statements; otherwise the branching is meaningless.</p>
+<pre class="ocl"><code>context Choice
+inv branchesAreDistinct:
+    self.nextIfTrue &lt;&gt; self.nextIfFalse</code></pre>
+<hr />
+<h4 id="r07-svi-iskazi-su-dostižni-iz-start-a">R07 — Svi iskazi su
+dostižni iz Start-a</h4>
+<p><strong>SR:</strong> Svaki iskaz u modelu mora biti dostižan iz
+<code>Start</code> elementa praćenjem <code>next</code> veza i grana
+grananja (nema „mrtvog” koda).</p>
+<p><strong>EN:</strong> Every statement in the model must be reachable
+from the <code>Start</code> element by following <code>next</code> links
+and choice branches (no dead code).</p>
+<pre class="ocl"><code>context Start
+inv allStatementsReachableFromStart:
+    Statement.allInstances()-&gt;forAll(st |
+        st = self or
+        self-&gt;closure(s | s.successors())-&gt;includes(st))</code></pre>
+<hr />
+<h4 id="r08-iz-svakog-iskaza-se-može-stići-do-kraja">R08 — Iz svakog
+iskaza se može stići do kraja</h4>
+<p><strong>SR:</strong> Iz svakog iskaza mora postojati putanja do nekog
+<code>End</code> elementa — algoritam iz svake tačke može da se
+završi.</p>
+<p><strong>EN:</strong> From every statement there must exist a path to
+some <code>End</code> element — the algorithm can terminate from any
+point.</p>
+<pre class="ocl"><code>context Statement
+inv everyStatementCanReachEnd:
+    self.oclIsKindOf(End) or
+    self-&gt;closure(s | s.successors())-&gt;exists(s | s.oclIsKindOf(End))</code></pre>
+<p><em>Napomena: ciklusi (petlje) su u toku algoritma dozvoljeni —
+primer sa predavanja ih sadrži — pa se ne zahteva acikličnost toka, već
+samo dostižnost kraja.</em></p>
+<hr />
+<h3 id="b-promenljive">B) Promenljive</h3>
+<hr />
+<h4 id="r09-ime-promenljive-je-definisano">R09 — Ime promenljive je
+definisano</h4>
+<p><strong>SR:</strong> Svaka promenljiva mora imati definisano,
+neprazno ime.</p>
+<p><strong>EN:</strong> Every variable must have a defined, non-empty
+name.</p>
+<pre class="ocl"><code>context Variable
+inv variableNameIsDefined:
+    not self.name.oclIsUndefined() and self.name.size() &gt; 0</code></pre>
+<hr />
+<h4 id="r10-imena-promenljivih-su-jedinstvena">R10 — Imena promenljivih
+su jedinstvena</h4>
+<p><strong>SR:</strong> Ne postoje dve promenljive sa istim imenom u
+jednom modelu (algoritmu).</p>
+<p><strong>EN:</strong> No two variables in one model (algorithm) may
+have the same name.</p>
+<pre class="ocl"><code>context Variable
+inv variableNamesAreUnique:
+    Variable.allInstances()-&gt;isUnique(v | v.name)</code></pre>
+<hr />
+<h4 id="r11-promenljiva-mora-negde-dobiti-vrednost">R11 — Promenljiva
+mora negde dobiti vrednost</h4>
+<p><strong>SR:</strong> Svaka promenljiva mora dobiti vrednost pre
+upotrebe: ili se učitava kroz neki <code>Input</code>, ili je cilj neke
+dodele (<code>AssignamentStatement</code>). U suprotnom bi njena
+vrednost bila nedefinisana i model ne bi bio 100% izvršiv.</p>
+<p><strong>EN:</strong> Every variable must obtain a value: it is either
+read by some <code>Input</code> or is the target of some
+<code>AssignamentStatement</code>. Otherwise its value would be
+undefined and the model would not be 100% executable.</p>
+<pre class="ocl"><code>context Variable
+inv variableHasOrigin:
+    Input.allInstances()-&gt;exists(i | i.variable-&gt;includes(self)) or
+    AssignamentStatement.allInstances()-&gt;exists(a | a.variable = self)</code></pre>
+<hr />
+<h3 id="c-izrazi">C) Izrazi</h3>
+<hr />
+<h4 id="r12-izraz-nije-prazan">R12 — Izraz nije prazan</h4>
+<p><strong>SR:</strong> Svaki izraz mora sadržati bar jedan deo
+(<code>ExpressionPart</code>).</p>
+<p><strong>EN:</strong> Every expression must contain at least one part
+(<code>ExpressionPart</code>).</p>
+<pre class="ocl"><code>context Expression
+inv expressionIsNotEmpty:
+    self.expressionPart-&gt;notEmpty()</code></pre>
+<hr />
+<h4 id="r13-balans-operanada-i-operatora">R13 — Balans operanada i
+operatora</h4>
+<p><strong>SR:</strong> U izrazu broj operanada (tipizirani elementi i
+ugnježdeni izrazi) mora biti tačno za jedan veći od broja aritmetičkih
+operatora — kao u ispravnom infiksnom izrazu (npr.
+<code>a + b * c</code>: 3 operanda, 2 operatora).</p>
+<p><strong>EN:</strong> In an expression, the number of operands (typed
+elements and nested expressions) must be exactly one greater than the
+number of arithmetic operators — as in a well-formed infix expression
+(e.g. <code>a + b * c</code>: 3 operands, 2 operators).</p>
+<pre class="ocl"><code>context Expression
+inv operandsAndOperatorsBalanced:
+    self.expressionPart
+        -&gt;select(p | p.oclIsKindOf(TypedElement) or p.oclIsKindOf(Expression))
+        -&gt;size()
+    = self.expressionPart-&gt;select(p | p.oclIsKindOf(ArithmeticOperand))-&gt;size() + 1</code></pre>
+<hr />
+<h4 id="r14-bez-operatora-poređenja-unutar-izraza">R14 — Bez operatora
+poređenja unutar izraza</h4>
+<p><strong>SR:</strong> Aritmetički izraz ne sme sadržati operator
+poređenja; operatori poređenja se koriste isključivo u iskazu grananja
+(<code>Choice</code>), između njegovog levog i desnog izraza.</p>
+<p><strong>EN:</strong> An arithmetic expression must not contain a
+comparison operator; comparison operators are used exclusively in a
+<code>Choice</code> statement, between its left and right
+expressions.</p>
+<pre class="ocl"><code>context Expression
+inv noComparisonOperatorInExpression:
+    self.expressionPart-&gt;selectByKind(ComparationOperand)-&gt;isEmpty()</code></pre>
+<hr />
+<h4 id="r15-operandi-izraza-su-numeričkog-tipa">R15 — Operandi izraza su
+numeričkog tipa</h4>
+<p><strong>SR:</strong> Svi tipizirani operandi u izrazu moraju biti
+tipa <code>Integer</code> ili <code>Float</code> — domen jezika
+dozvoljava samo numeričke operande u matematičkim izrazima (tip
+<code>Boolean</code> nije dozvoljen).</p>
+<p><strong>EN:</strong> All typed operands in an expression must be of
+type <code>Integer</code> or <code>Float</code> — the language domain
+allows only numeric operands in mathematical expressions (the
+<code>Boolean</code> type is not allowed).</p>
+<pre class="ocl"><code>context Expression
+inv operandsAreNumeric:
+    self.expressionPart-&gt;selectByKind(TypedElement)
+        -&gt;forAll(t | t.dataType.oclIsTypeOf(Integer) or
+                     t.dataType.oclIsTypeOf(Float))</code></pre>
+<hr />
+<h4 id="r16-bez-cikličnog-ugnježdavanja-izraza">R16 — Bez cikličnog
+ugnježdavanja izraza</h4>
+<p><strong>SR:</strong> Izraz ne sme, direktno ni tranzitivno, sadržati
+samog sebe kao svoj deo — struktura izraza mora biti aciklična
+(stablo).</p>
+<p><strong>EN:</strong> An expression must not, directly or
+transitively, contain itself as one of its parts — the expression
+structure must be acyclic (a tree).</p>
+<pre class="ocl"><code>context Expression
+inv noCyclicExpressionNesting:
+    not self-&gt;closure(e | e.expressionPart-&gt;selectByKind(Expression))
+            -&gt;includes(self)</code></pre>
+<hr />
+<h3 id="d-tipska-saglasnost">D) Tipska saglasnost</h3>
+<hr />
+<h4 id="r17-tipska-saglasnost-dodele">R17 — Tipska saglasnost
+dodele</h4>
+<p><strong>SR:</strong> Ako je promenljiva na levoj strani dodele tipa
+<code>Integer</code>, svi tipizirani operandi u izrazu na desnoj strani
+(uključujući ugnježdene izraze) moraju biti tipa <code>Integer</code> —
+implicitno sužavanje <code>Float</code> → <code>Integer</code> nije
+dozvoljeno. (Obratno, <code>Float</code> promenljiva sme primiti i
+<code>Integer</code> operande — proširenje je bezbedno.)</p>
+<p><strong>EN:</strong> If the variable on the left-hand side of an
+assignment is of type <code>Integer</code>, all typed operands in the
+right-hand side expression (including nested expressions) must be of
+type <code>Integer</code> — implicit narrowing <code>Float</code> →
+<code>Integer</code> is not allowed. (Conversely, a <code>Float</code>
+variable may receive <code>Integer</code> operands — widening is
+safe.)</p>
+<pre class="ocl"><code>context AssignamentStatement
+inv assignmentTypeCompatibility:
+    let allExprs : Set(Expression) =
+        self.expression-&gt;asSet()-&gt;union(
+            self.expression-&gt;asSet()
+                -&gt;closure(e | e.expressionPart-&gt;selectByKind(Expression))
+                -&gt;asSet())
+    in
+    self.variable.dataType.oclIsTypeOf(Integer) implies
+        allExprs.expressionPart-&gt;selectByKind(TypedElement)
+            -&gt;forAll(t | t.dataType.oclIsTypeOf(Integer))</code></pre>
+<hr />
+<h3 id="e-ulaz-izlaz-i-komentari">E) Ulaz, izlaz i komentari</h3>
+<hr />
+<h4 id="r18-ulaz-čita-bar-jednu-promenljivu">R18 — Ulaz čita bar jednu
+promenljivu</h4>
+<p><strong>SR:</strong> Svaki <code>Input</code> iskaz mora učitavati
+bar jednu promenljivu; ulaz koji ništa ne čita je besmislen.</p>
+<p><strong>EN:</strong> Every <code>Input</code> statement must read at
+least one variable; an input that reads nothing is meaningless.</p>
+<pre class="ocl"><code>context Input
+inv inputReadsAtLeastOneVariable:
+    self.variable-&gt;notEmpty()</code></pre>
+<hr />
+<h4 id="r19-izlaz-ispisuje-bar-jedan-izraz">R19 — Izlaz ispisuje bar
+jedan izraz</h4>
+<p><strong>SR:</strong> Svaki <code>Output</code> iskaz mora ispisivati
+bar jedan izraz.</p>
+<p><strong>EN:</strong> Every <code>Output</code> statement must print
+at least one expression.</p>
+<pre class="ocl"><code>context Output
+inv outputWritesAtLeastOneExpression:
+    self.expression-&gt;notEmpty()</code></pre>
+<hr />
+<h4 id="r20-komentar-ima-sadržaj">R20 — Komentar ima sadržaj</h4>
+<p><strong>SR:</strong> Tekst komentara mora biti definisan i
+neprazan.</p>
+<p><strong>EN:</strong> The text of a comment must be defined and
+non-empty.</p>
+<pre class="ocl"><code>context Comment
+inv commentHasText:
+    not self.text.oclIsUndefined() and self.text.size() &gt; 0</code></pre>
+<hr />
+<h2 id="literatura">3. Literatura</h2>
+<ul>
+<li><code>MBRS - P02 - Projektovanje meta-modela.pptx</code> +
+<code>Metamodel.mdzip</code> + <code>P02 - metamodel - image.docx</code>
+(2. predavanje)</li>
+<li><code>MBRS - P03 - Object Constraint Language (OCL).pptx</code> (3.
+predavanje)</li>
+<li><em>Object Constraint Language (OCL), version 2.4</em>, OMG,
+formal/2014-02-03</li>
+<li><em>OCL 2.0 Quick Reference</em></li>
+</ul>
+</body>
+</html>

@@ -877,7 +877,7 @@ flowchart LR
 - `.\generate.ps1` mindhárom FreeMarker showcase-t előállította; a konkrét service-ek `kept`.  
 - `besser\generate.py all --backend native` mindhárom BESSER showcase-t előállította; ugyanaz a `kept` szabály.  
 - `mvn -DskipTests compile` mind a hat backendre sikeres (`generated/*` és `generated-besser/*`).  
-- `.\tests\test-showcases.ps1`: **58 passed, 0 failed** (lista, keresés, érvénytelen 400, érvényes create, `tsc` mind a hat frontendön).  
+- `.\tests\test-showcases.ps1`: **71 passed, 0 failed** (2026-09-26: lista, keresés, érvénytelen 400, érvényes create, `tsc`, MagicDraw seed útvonal).  
 - Élő REST ellenőrzés a BESSER hallgatói ügyintézésre (`:8081`): `/api/student`, `/api/course`, `/api/enrollment` seed sorokat adott.  
 - Hub konzol (`generated/hub/`, `:5100`) a `generate.ps1` állítja elő, a `run.ps1` indítja.
 

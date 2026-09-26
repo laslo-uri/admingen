@@ -877,7 +877,7 @@ Ponovo pokrenuto 1. septembra 2026:
 - `.\generate.ps1` je generisao sva tri FreeMarker showcase-a; konkretni servisi su `kept`.  
 - `besser\generate.py all --backend native` je generisao sva tri BESSER showcase-a; isto `kept` pravilo.  
 - `mvn -DskipTests compile` je prošao za svih šest backend-ova (`generated/*` i `generated-besser/*`).  
-- `.\tests\test-showcases.ps1`: **58 passed, 0 failed** (lista, pretraga, invalid 400, valid create, `tsc` na svih šest frontenda).  
+- `.\tests\test-showcases.ps1`: **71 passed, 0 failed** (26. 9. 2026: lista, pretraga, invalid 400, valid create, `tsc`, MagicDraw seed put).  
 - Live REST provera BESSER studentske službe na `:8081`: `/api/student`, `/api/course`, `/api/enrollment` vratili seed redove.  
 - Hub konzola (`generated/hub/`, `:5100`) nastaje iz `generate.ps1` i pokreće je `run.ps1`.
 
