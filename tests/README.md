@@ -6,6 +6,7 @@
 - MagicDraw `labelSr` is accepted as `label`
 - `mappedBy` must name a real opposite end
 - ManyToOne targets are created before dependents in DDL order
+- negative cases: every `ModelParser` validation rule (root/required attributes, DOCTYPE, duplicate entity/table/member names, exactly one `displayName`, unknown types and targets, `mappedBy`, `joinTable`, and all seed-row checks) rejects a broken model with the expected message
 
 ```powershell
 .\tests\test-parser.ps1
