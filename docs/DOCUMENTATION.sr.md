@@ -60,7 +60,7 @@ Tri ravnopravna ulaza idu u jedan međumodel:
 - prenosiva XML instanca istog metamodela (generator radi na bilo kom računaru);
 - B-UML model klasa (BESSER put), renderovan Jinja šablonima.
 
-Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed, i React administraciju. Opcione Postman kolekcije idu u `legacy/postman/`. Zajednički UI se napiše jednom i kopira; šablonima idu samo delovi koji zavise od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.
+Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed, i React administraciju. Opcione Postman kolekcije idu u `postman/` unutar svakog izlaznog foldera (šablon: `legacy/postman/templates/`). Zajednički UI se napiše jednom i kopira; šablonima idu samo delovi koji zavise od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.
 
 Ručni kod je izuzetak, ne aplikacija. Predavanja o tome postoje zato što regeneracija koja obriše programerov rad ubija metodu. Koristimo **kontrolisano nasleđivanje** (Generation Gap): generator uvek prepisuje `Abstract*Service` i nikad ne dira konkretni `*Service` koji već postoji. Jedno pravilo po showcase-u je dovoljno da se vidi spoj: pozajmica ne može da dospe pre nego što je uzeta; položen upis mora da ima ocenu; plaćena karta mora da ima vreme kupovine i ne sme da ide ispod cene događaja. To je „jedna mala funkcija koja se uklapa u generisani kod“.
 
@@ -206,7 +206,7 @@ flowchart TB
 ├── generated/              FreeMarker showcase-i + generated/hub/
 ├── generated-besser/       BESSER / Jinja izlaz po showcase-u
 ├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
-├── legacy/postman/         opcione REST kolekcije
+├── legacy/postman/         Postman šabloni (izlaz: <out>/postman/)
 ├── tests/                  live API + tsc runner
 ├── tools/                  env helper, desktop launcher, BESSER konzolne skripte
 └── plugin/                 MagicDraw plugin
@@ -557,7 +557,6 @@ classDiagram
     +load() Model
   }
   class XmlModelSource
-  class MagicDrawModelAnalyzer
 
   Generator --> ModelParser : uses
   Generator --> Model : consumes
@@ -567,7 +566,6 @@ classDiagram
   Entity *-- Property
   Entity *-- Reference
   ModelSource <|.. XmlModelSource
-  ModelSource <|.. MagicDrawModelAnalyzer
   XmlModelSource --> ModelParser
 ```
 
@@ -619,7 +617,7 @@ Generisana aplikacija gotovo uvek zahteva i dodatnu ručno napisanu logiku. Kada
 AdminGen koristi **fizičko odvajanje** uz **kontrolisano nasleđivanje** (Template Method), a ne zaštićene zone:
 
 1. `Abstract{Entity}Service` se uvek regeneriše (uključujući tačke proširenja tipa `beforeSave`).  
-2. Konkretni `{Entity}Service` se kreira **samo ako već ne postoji**, tako da prilagođena logika preživi regeneraciju.  
+2. Konkretni `{Entity}Service` ima dva izvora. Ako `handwritten/{showcase}/` sadrži klasu, ona se kopira u izlaz pri **svakom** pokretanju i prepisuje ono što je tamo (`REPLACE_EXISTING`), pa je `handwritten/` jedini izvor istine. Inače se stub iz `service_concrete.ftl` piše **samo ako fajl još ne postoji** (`overwrite=false`), pa izmene napravljene na licu mesta preživljavaju regeneraciju.  
 3. Demonstraciono pravilo u `LoanService`: odbij perzistenciju kada je `dueDate` pre `loanDate`.
 
 ```mermaid
@@ -643,21 +641,27 @@ sequenceDiagram
   participant Abs as AbstractLoanService.java
   participant Conc as LoanService.java
   Gen->>Abs: always write / overwrite
-  alt file does not exist
+  alt handwritten/ has this service
+    Gen->>Conc: copy with REPLACE_EXISTING
+  else file does not exist
     Gen->>Conc: write stub from service_concrete.ftl
   else file already exists
-    Gen-->>Conc: KEEP (hand-written)
+    Gen-->>Conc: KEEP generated stub
   end
   Note over Conc: Demo: beforeSave validates dueDate
 ```
 
-Ručni izvori su u `handwritten/{showcase}/` i kopiraju se u izlaz samo ako ciljni fajl još ne postoji:
+Ručni izvori su u `handwritten/{showcase}/` i kopiraju se u izlaz pri svakom pokretanju sa `REPLACE_EXISTING` (`Generator.copyHandwrittenSources`). Fajl koji je već u izlazu prepisuje se kopijom iz `handwritten/`.
 
 - Library: `LoanService` (`dueDate` ne sme da bude pre `loanDate`)
 - Student office: `EnrollmentService` (položen upis zahteva ocenu 6–10)
 - Event ticketing: `TicketService` (plaćena karta mora da ima `purchasedAt`; cena ne sme da bude ispod osnovne cene događaja)
 
-Naknadno generisanje prijavljuje `kept ... (hand-written / already present)`.
+Generisani stubovi konkretnih servisa (entiteti bez ručne klase) pišu se samo kada ciljni fajl još ne postoji (`overwrite=false`); naknadno generisanje za njih prijavljuje `kept ... (hand-written / already present)`.
+
+Pre renderovanja generator briše zastarele fajlove iz foldera koje sam piše (`backend/src`, `sql`, `postman`, `frontend/src`, `frontend/public`), pa preimenovan ili obrisan entitet ne ostavlja klase bez vlasnika. Konkretni `service/{Entity}Service.java` za entitete koji su i dalje u modelu ostaju; `node_modules`, `target`, `dist` i lock fajlovi se ne diraju.
+
+Komentari `// ADMIN_GEN_MANUAL_BEGIN` / `// ADMIN_GEN_MANUAL_END` u stubu i u `handwritten/` su **samo vizuelni markeri**. Generator ih ne parsira i ne spaja zaštićene zone; očuvanje koda dolazi isključivo iz pravila na nivou fajla iznad.
 
 ---
 
@@ -725,7 +729,7 @@ Ukoliko MagicDraw tokom skriptovanog izvršavanja prikaže dijalog licence ili s
 | Python 3.12 + paket `besser` | B-UML put (`besser/.venv`, vidi `besser/requirements.txt`) |
 | Akademska licenca | MagicDraw academic licence key (lokacija zavisi od računara) |
 | Eclipse IDE for Java | izvor plugina + generisani Library (opciono) |
-| Postman | opcione kolekcije u `legacy/postman/` |
+| Postman | opcione kolekcije u `generated/{showcase}/postman/` |
 
 Postaviti `ADMINGEN_HOME` na apsolutnu putanju ovog AdminGen korena, kako bi MagicDraw plugin razrešio `generate.ps1` (to takođe konfiguriše `plugin/deploy.ps1`).
 
@@ -975,4 +979,4 @@ cd besser
 .\generate.ps1 student-office
 ```
 
-Izlaz: `generated-besser/student-office/`. Detalji: [`besser/README.md`](besser/README.md).
+Izlaz: `generated-besser/student-office/`. Detalji: [`besser/README.md`](../besser/README.md).

@@ -60,7 +60,7 @@ Három egyenrangú bemenet táplál egy köztes modellt:
 - ugyanannak a metamodellnek a hordozható XML példánya (a generátor bármely gépen fut);
 - B-UML osztálymodell (BESSER út), Jinja sablonokkal.
 
-Ebből a modellből a generátor azt írja, ami megéri: JPA entitások, repository-k, absztrakt service-ek, REST controllerek (lista, get, create, update, delete, keresés, lapozás), SQL séma és seed, és React admin felület. Opcionális Postman-gyűjtemények a `legacy/postman/` alá kerülnek. A közös UI egyszer van megírva és másolva; sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.
+Ebből a modellből a generátor azt írja, ami megéri: JPA entitások, repository-k, absztrakt service-ek, REST controllerek (lista, get, create, update, delete, keresés, lapozás), SQL séma és seed, és React admin felület. Opcionális Postman-gyűjtemények minden kimeneti mappán belül a `postman/` alá kerülnek (sablon: `legacy/postman/templates/`). A közös UI egyszer van megírva és másolva; sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.
 
 A kézi kód a kivétel, nem az alkalmazás. Azért van erről előadás, mert a regenerálás, amely letörli a programozó munkáját, megöli a módszert. **Kontrollált öröklést** használunk (Generation Gap): a generátor mindig felülírja az `Abstract*Service`-t, és soha nem nyúl hozzá egy már létező konkrét `*Service`-hez. Showcase-enként egy szabály elég a csatlakozás megmutatásához: a kölcsönzés nem járhat le a kezdete előtt; a teljesített felvételnek jegye kell; a kifizetett jegynek időbélyege kell, és nem mehet az esemény ára alá. Ez a „egy kis függvény, amely beleillik a generált kódba”.
 
@@ -206,7 +206,7 @@ flowchart TB
 ├── generated/              FreeMarker showcase-ek + generated/hub/
 ├── generated-besser/       BESSER / Jinja kimenet showcase-enként
 ├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
-├── legacy/postman/         opcionális REST collectionök
+├── legacy/postman/         Postman sablonok (kimenet: <out>/postman/)
 ├── tests/                  élő API + tsc runner
 ├── tools/                  env helper, asztali launcher, BESSER konzol szkriptek
 └── plugin/                 MagicDraw plugin
@@ -557,7 +557,6 @@ classDiagram
     +load() Model
   }
   class XmlModelSource
-  class MagicDrawModelAnalyzer
 
   Generator --> ModelParser : uses
   Generator --> Model : consumes
@@ -567,7 +566,6 @@ classDiagram
   Entity *-- Property
   Entity *-- Reference
   ModelSource <|.. XmlModelSource
-  ModelSource <|.. MagicDrawModelAnalyzer
   XmlModelSource --> ModelParser
 ```
 
@@ -619,7 +617,7 @@ A generált alkalmazás szinte mindig igényel további, kézzel írt logikát i
 Az AdminGen **fizikai szétválasztást** alkalmaz **kontrollált örökléssel** (Template Method), nem védett régiókat:
 
 1. Az `Abstract{Entity}Service` mindig újragenerálódik (beleértve a `beforeSave` jellegű bővítési pontokat).  
-2. A konkrét `{Entity}Service` **csak akkor** jön létre, ha még nem létezik, így az egyedi logika túléli az újragenerálást.  
+2. A konkrét `{Entity}Service`-nek két forrása van. Ha a `handwritten/{showcase}/` tartalmazza az osztályt, az **minden** futáskor a kimenetbe másolódik és felülírja az ott lévőt (`REPLACE_EXISTING`), így a `handwritten/` az egyetlen igazságforrás. Különben a `service_concrete.ftl` stubja **csak akkor** íródik ki, ha a fájl még nem létezik (`overwrite=false`), így a helyben végzett módosítások túlélik az újragenerálást.  
 3. Demonstrációs szabály a `LoanService`-ben: elutasítja a perzisztálást, ha a `dueDate` a `loanDate` előtt van.
 
 ```mermaid
@@ -643,21 +641,27 @@ sequenceDiagram
   participant Abs as AbstractLoanService.java
   participant Conc as LoanService.java
   Gen->>Abs: always write / overwrite
-  alt file does not exist
+  alt handwritten/ has this service
+    Gen->>Conc: copy with REPLACE_EXISTING
+  else file does not exist
     Gen->>Conc: write stub from service_concrete.ftl
   else file already exists
-    Gen-->>Conc: KEEP (hand-written)
+    Gen-->>Conc: KEEP generated stub
   end
   Note over Conc: Demo: beforeSave validates dueDate
 ```
 
-A kézzel írt források a `handwritten/{showcase}/` alatt vannak, és csak akkor másolódnak a kimenetbe, ha a célfájl még hiányzik:
+A kézzel írt források a `handwritten/{showcase}/` alatt vannak, és minden futáskor `REPLACE_EXISTING`-gel másolódnak a kimenetbe (`Generator.copyHandwrittenSources`). A kimenetben már meglévő fájlt a `handwritten/` példánya felülírja.
 
 - Library: `LoanService` (`dueDate` nem előzheti a `loanDate`-et)
 - Student office: `EnrollmentService` (teljesített felvételhez jegy kell, 6–10)
 - Event ticketing: `TicketService` (kifizetett jegynek kell `purchasedAt`; az ár nem mehet az esemény alapára alá)
 
-A következő generálás ezt jelzi: `kept ... (hand-written / already present)`.
+A generált konkrét service stubok (kézi osztály nélküli entitások) csak akkor íródnak ki, ha a célfájl még hiányzik (`overwrite=false`); a következő generálás ezekre ezt jelzi: `kept ... (hand-written / already present)`.
+
+Renderelés előtt a generátor törli az elavult fájlokat a saját mappáiból (`backend/src`, `sql`, `postman`, `frontend/src`, `frontend/public`), így egy átnevezett vagy törölt entitás nem hagy árva osztályokat. A modellben még szereplő entitások konkrét `service/{Entity}Service.java` fájljai megmaradnak; a `node_modules`, `target`, `dist` és a lock fájlok érintetlenek.
+
+A `// ADMIN_GEN_MANUAL_BEGIN` / `// ADMIN_GEN_MANUAL_END` megjegyzések a stubban és a `handwritten/` fájlokban **csak vizuális jelölők**. A generátor nem dolgozza fel őket, és nem fésül össze védett régiókat; a megőrzés kizárólag a fenti fájlszintű szabályokból jön.
 
 ---
 
@@ -725,7 +729,7 @@ Ha a MagicDraw a scriptelt futtatás közben licenc- vagy megállapodás-ablakot
 | Python 3.12 + `besser` csomag | B-UML út (`besser/.venv`, lásd `besser/requirements.txt`) |
 | Akadémiai licenc | MagicDraw academic licence key (helye gépenként változhat) |
 | Eclipse IDE for Java | plugin forrás + generált Library (opcionális) |
-| Postman | opcionális collectionök a `legacy/postman/` alatt |
+| Postman | opcionális collectionök a `generated/{showcase}/postman/` alatt |
 
 Az `ADMINGEN_HOME` értékét ennek az AdminGen gyökérnek az abszolút útjára kell állítani, hogy a MagicDraw plugin feloldja a `generate.ps1`-et (ezt a `plugin/deploy.ps1` is beállítja).
 
@@ -975,4 +979,4 @@ cd besser
 .\generate.ps1 student-office
 ```
 
-Kimenet: `generated-besser/student-office/`. Részletek: [`besser/README.md`](besser/README.md).
+Kimenet: `generated-besser/student-office/`. Részletek: [`besser/README.md`](../besser/README.md).

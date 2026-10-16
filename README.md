@@ -59,7 +59,7 @@ showcase, integrated through the Generation Gap pattern.
 ├── tests/                showcase test suite
 ├── docs/                 documentation, dossiers, screenshots
 ├── project-idea/         idea deck sources
-├── legacy/postman/       optional REST collections
+├── legacy/postman/       Postman templates (output: generated/*/postman/)
 ├── lib/                  FreeMarker JAR
 └── tools/                environment checks, launcher
 ```

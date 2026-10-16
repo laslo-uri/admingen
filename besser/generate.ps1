@@ -2,8 +2,8 @@
 #
 #   .\besser\generate.ps1
 #   .\besser\generate.ps1 library
-#   .\besser\generate.ps1 student-office --backend xml
-#   .\besser\generate.ps1 event-ticketing --backend native
+#   .\besser\generate.ps1 student-office -Backend xml
+#   .\besser\generate.ps1 event-ticketing -Backend native
 
 param(
     [Parameter(Position = 0)]

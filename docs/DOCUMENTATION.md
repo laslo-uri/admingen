@@ -58,7 +58,7 @@ Three equally valid inputs feed one intermediate model:
 - a portable XML instance of the same metamodel (so the generator runs on any machine);
 - a B-UML class model (the BESSER path), rendered with Jinja.
 
-From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land under `legacy/postman/`. Shared UI files are written once and copied; only the model-specific files are templated. That matches the lecture advice: put what is identical for every element into a small framework, and generate only what differs.
+From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land in `postman/` inside each output directory (template: `legacy/postman/templates/`). Shared UI files are written once and copied; only the model-specific files are templated. That matches the lecture advice: put what is identical for every element into a small framework, and generate only what differs.
 
 Hand-written code is the exception, not the application. The course spends a lecture on this because regeneration that wipes the programmer’s work kills the method. We use **controlled inheritance** (Generation Gap): the generator always overwrites `Abstract*Service` and never overwrites a concrete `*Service` that already exists. One rule per showcase is enough to show the join: a loan cannot be due before it starts; a passed enrollment needs a grade; a paid ticket needs a timestamp and cannot undersell the event. That is the “one small function that fits the generated code.”
 
@@ -204,7 +204,7 @@ flowchart TB
 ├── generated/              FreeMarker showcases + generated/hub/
 ├── generated-besser/       BESSER / Jinja output per showcase
 ├── docs/                   DOCUMENTATION (EN / SR / HU), DEMO.md, dossier.html
-├── legacy/postman/         optional REST collections
+├── legacy/postman/         Postman templates (output: <out>/postman/)
 ├── tests/                  live API + tsc runner
 ├── tools/                  env helper, desktop launcher, BESSER console scripts
 └── plugin/                 MagicDraw plugin
@@ -555,7 +555,6 @@ classDiagram
     +load() Model
   }
   class XmlModelSource
-  class MagicDrawModelAnalyzer
 
   Generator --> ModelParser : uses
   Generator --> Model : consumes
@@ -565,7 +564,6 @@ classDiagram
   Entity *-- Property
   Entity *-- Reference
   ModelSource <|.. XmlModelSource
-  ModelSource <|.. MagicDrawModelAnalyzer
   XmlModelSource --> ModelParser
 ```
 
@@ -617,7 +615,7 @@ A generated application almost always needs additional hand-written logic. When 
 AdminGen uses **physical separation** with **controlled inheritance** (Template Method), not protected regions:
 
 1. `Abstract{Entity}Service` is always regenerated (including extension hooks such as `beforeSave`).  
-2. Concrete `{Entity}Service` is created **only if it does not already exist**, so custom logic survives regeneration.  
+2. Concrete `{Entity}Service` has two sources. If `handwritten/{showcase}/` holds the class, it is copied into the output on **every** run and overwrites what is there (`REPLACE_EXISTING`), so `handwritten/` is the single source of truth. Otherwise a stub from `service_concrete.ftl` is written **only if the file does not already exist** (`overwrite=false`), so edits made in place survive regeneration.  
 3. Demonstration rule in `LoanService`: reject persistence when `dueDate` precedes `loanDate`.
 
 ```mermaid
@@ -658,6 +656,10 @@ Hand-written sources live in `handwritten/{showcase}/` and are copied into the o
 - Event ticketing: `TicketService` (paid ticket needs `purchasedAt`; price may not be below event base price)
 
 Generated concrete-service stubs (entities with no hand-written class) are written only when the target file is still missing (`overwrite=false`). The next generation copies `handwritten/` again and leaves those stubs alone.
+
+Before rendering, the generator removes stale files from the generator-owned folders of the output (`backend/src`, `sql`, `postman`, `frontend/src`, `frontend/public`), so a renamed or deleted entity leaves no orphaned classes. Concrete `service/{Entity}Service.java` files of entities still in the model are kept; `node_modules`, `target`, `dist` and lock files are not touched.
+
+The `// ADMIN_GEN_MANUAL_BEGIN` / `// ADMIN_GEN_MANUAL_END` comments in the stub and in `handwritten/` are **visual markers only**. The generator does not parse them and does not merge protected regions; preservation comes entirely from the file-level rules above.
 
 ---
 
@@ -726,7 +728,7 @@ If MagicDraw presents a licence or agreement dialogue during scripted execution,
 | Python 3.12 + `besser` package | B-UML path (`besser/.venv`, see `besser/requirements.txt`) |
 | Academic licence | MagicDraw academic licence key (location depends on the host) |
 | Eclipse IDE for Java | plugin source + generated Library classes (optional) |
-| Postman | optional collections under `legacy/postman/` |
+| Postman | optional collections under `generated/{showcase}/postman/` |
 
 Set `ADMINGEN_HOME` to the absolute path of this AdminGen root so that the MagicDraw plugin resolves `generate.ps1` (also configured by `plugin/deploy.ps1`).
 
@@ -978,4 +980,4 @@ cd besser
 .\generate.ps1 student-office
 ```
 
-Output: `generated-besser/student-office/`. Details: [`besser/README.md`](besser/README.md).
+Output: `generated-besser/student-office/`. Details: [`besser/README.md`](../besser/README.md).

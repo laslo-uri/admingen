@@ -331,7 +331,7 @@
     <div class="stat"><b>3</b><span>kézi beforeSave hook</span></div>
     <div class="stat"><b>1</b><span>konzol, 5100-as port</span></div>
   </div>
-  <div class="note" style="margin-top:8mm;">A CRUD a generált React UI-ban van: lista, keresés, create, edit, delete. A Postman-gyűjtemények opcionálisak (`legacy/postman/`), nem részei a szokásos demonstrációnak.</div>
+  <div class="note" style="margin-top:8mm;">A CRUD a generált React UI-ban van: lista, keresés, create, edit, delete. A Postman-gyűjtemények opcionálisak (`generated/{showcase}/postman/`), nem részei a szokásos demonstrációnak.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
 </section>
 
@@ -486,7 +486,7 @@
       <tr><td>B-UML osztálymodell</td><td>BESSER út</td></tr>
     </tbody>
   </table>
-  <p>Ebből a modellből a generátor azt írja, ami megéri: JPA entitásokat, repository-kat, absztrakt service-eket, REST controllereket (lista, get, create, update, delete, keresés, lapozás), SQL sémát és seedet, valamint React adminisztrációs felületet. Opcionális Postman-gyűjtemények a <span class="mono">legacy/postman/</span> alá kerülnek. A közös UI egyszer van megírva és másolva. Sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.</p>
+  <p>Ebből a modellből a generátor azt írja, ami megéri: JPA entitásokat, repository-kat, absztrakt service-eket, REST controllereket (lista, get, create, update, delete, keresés, lapozás), SQL sémát és seedet, valamint React adminisztrációs felületet. Opcionális Postman-gyűjtemények a <span class="mono">generated/{showcase}/postman/</span> alá kerülnek. A közös UI egyszer van megírva és másolva. Sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.</p>
   <p>A kézi kód a kivétel, nem az alkalmazás. Azért van erről előadás, mert a regenerálás, amely letörli a programozó munkáját, megöli a módszert. Kontrollált öröklést használunk. A generátor mindig felülírja az Abstract*Service-t, és soha nem nyúl hozzá egy már létező konkrét *Service-hez.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
@@ -556,7 +556,7 @@
       <tr><td>Backend</td><td>JPA entitás, repository, Abstract*Service, REST, CORS, 400-as handler</td><td>sablon</td></tr>
       <tr><td>Adatok</td><td>H2 séma, seed, application.properties</td><td>sablon</td></tr>
       <tr><td>Frontend</td><td>React lista, keresés, create, edit, delete, EN/SR, sötét/világos</td><td>sablon + statikus chrome</td></tr>
-      <tr><td>Opcionális</td><td>Postman-gyűjtemény a legacy/postman/ alatt</td><td>sablon, nem a demo útja</td></tr>
+      <tr><td>Opcionális</td><td>Postman-gyűjtemény a generated/{showcase}/postman/ alatt</td><td>sablon, nem a demo útja</td></tr>
       <tr><td>Szabály</td><td>LoanService, EnrollmentService, TicketService</td><td>kézi, kept</td></tr>
     </tbody>
   </table>
@@ -723,7 +723,6 @@ Model  *-- Enumeration
 
 ModelSource
   XmlModelSource
-  MagicDrawModelAnalyzer   <span class="cm">// hordozható olvasó</span>
 MagicDrawOpenApiAnalyzer   <span class="cm">// plugin, élő modell</span></pre>
   </div>
   <p class="caption"><strong>6. ábra.</strong> Ugyanaz a Model megy a FreeMarkerbe. A BESSER analyzer ugyanazt az alakot építi, majd a Jinjának adja.</p>
@@ -886,7 +885,7 @@ context Property inv validType:
       <tr><td>Adatok</td><td>schema, data_sql</td></tr>
       <tr><td>Frontend</td><td>package.json, vite, index, App, config + static EntityPage, api, ui, styles</td></tr>
       <tr><td>Hub</td><td>hub/App, config, index, package, vite</td></tr>
-      <tr><td>Opcionális</td><td>postman_collection (legacy/postman/)</td></tr>
+      <tr><td>Opcionális</td><td>postman_collection (generated/{showcase}/postman/)</td></tr>
     </tbody>
   </table>
   <p>A Jinja sor a besser/admingen_besser/templates/ alatt ugyanazt az artefaktumkészletet fedi. Ezért a FreeMarker és a BESSER kimenet ugyanúgy néz ki HTTP-n.</p>
@@ -909,7 +908,7 @@ context Property inv validType:
   </div>
   <p class="caption"><strong>12. ábra.</strong> Egy fogalom a modellben, öt artefaktum. Plusz SQL oszlop. A Postman-mappa opcionális, legacy.</p>
   <p>A controller lapozható listát, get-et id szerint, create-et, update-et, delete-et és search-öt ad minden Searchable mezőre. A RestExceptionHandler a Bean Validationt és a beforeSave IllegalArgumentException-jét HTTP 400-ra képezi.</p>
-  <p>Közös artefaktumok showcase-enként: Spring Boot alkalmazásosztály, CORS, H2, schema.sql, data.sql. A Postman JSON opcionális, a <span class="mono">legacy/postman/</span> alatt.</p>
+  <p>Közös artefaktumok showcase-enként: Spring Boot alkalmazásosztály, CORS, H2, schema.sql, data.sql. A Postman JSON opcionális, a <span class="mono">generated/{showcase}/postman/</span> alatt.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>22</span></div>
 </section>
@@ -1083,7 +1082,7 @@ context Property inv validType:
       <tr><td>Python 3.12 + besser</td><td>B-UML út, besser/.venv</td></tr>
       <tr><td>Eclipse IDE for Java</td><td>plugin + a generált kód áttekintése</td></tr>
       <tr><td>AdminGen.bat</td><td>WPF ablak: Eclipse, BESSER, About. A Generate PowerShellben fut.</td></tr>
-      <tr><td>Postman</td><td>opcionális gyűjtemények a legacy/postman/ alatt</td></tr>
+      <tr><td>Postman</td><td>opcionális gyűjtemények a generated/{showcase}/postman/ alatt</td></tr>
     </tbody>
   </table>
   <div class="seq">
@@ -1166,7 +1165,7 @@ PROFILE = AdminGenProfile(
 )</pre>
   </div>
   <p class="caption"><strong>15. ábra.</strong> A B-UML nem visz AdminGen tag-eket. A PROFILE egészíti ki: display név, searchable, hosszak, many-to-many tulajdonos, seed.</p>
-  <p>Három B-UML fájl: library.py, student_office.py, event_ticketing.py. Opcionális: generate.ps1 library --Backend xml hidat készít a FreeMarker XML-hez.</p>
+  <p>Három B-UML fájl: library.py, student_office.py, event_ticketing.py. Opcionális: generate.ps1 library -Backend xml hidat készít a FreeMarker XML-hez.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>31</span></div>
 </section>
@@ -1206,7 +1205,7 @@ PROFILE = AdminGenProfile(
   <div class="kicker" style="margin-top:8mm;">15</div>
   <h1>Gyűjtemény a modellből, nem kézzel</h1>
   
-  <p>Minden generate.ps1 tud Postman Collection v2.1 JSON-t írni: mappa entitásonként, baseUrl és id változókkal. A gyűjtemények a REST-szerződés opcionális, géppel olvasható leírásai, és a <span class="mono">legacy/postman/</span> alatt élnek. A generált API elsődleges kliense a React UI.</p>
+  <p>Minden generate.ps1 tud Postman Collection v2.1 JSON-t írni: mappa entitásonként, baseUrl és id változókkal. A gyűjtemények a REST-szerződés opcionális, géppel olvasható leírásai, és a <span class="mono">generated/{showcase}/postman/</span> alatt élnek. A generált API elsődleges kliense a React UI.</p>
   <div class="win postman">
     <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
     <div class="pm-split">

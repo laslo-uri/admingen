@@ -28,10 +28,17 @@ Student office: UI http://127.0.0.1:5174/ · API `:8081`.
 First run creates `.venv` from `requirements.txt`.
 
 ```powershell
-.\generate.ps1 library --Backend xml
+.\generate.ps1 library -Backend xml
 ```
 
 writes AdminGen XML for the FreeMarker path.
+
+Analyzer tests (pytest is not in `requirements.txt`; install it into `.venv` once):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pytest tests
+```
 
 | Path | |
 |---|---|
@@ -40,4 +47,5 @@ writes AdminGen XML for the FreeMarker path.
 | `admingen_besser/generator.py` | `GeneratorInterface` |
 | `admingen_besser/templates/` | Jinja |
 | `../templates/frontend/static/` | shared React |
-| `../generated-besser/` | output |
+| `tests/` | pytest for the analyzer |
+| `../generated-besser/` | output (Postman JSON in `{slug}/postman/`) |

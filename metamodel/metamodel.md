@@ -65,21 +65,60 @@ Sadrži: `properties: Property[1..*]` (kompozicija), `references: Reference[0..*
 
 Sadrži: `literals: EnumLiteral[1..*]` (kompozicija); `EnumLiteral` ima `name: String[1]` i `label: String[0..1]`.
 
-## 2. Pravila statičke semantike (OCL - vezuje se na Assignment 1)
+## 2. Pravila statičke semantike (OCL)
 
-Parser (`ModelParser.validate`) sprovodi sledeća pravila; u MagicDraw verziji ista pravila
-biće izražena kao OCL invarijante nad profilom:
+Pravila se danas proveravaju u kodu, pre svakog generisanja: `ModelParser.validate`
+(`src/admingen/parser/ModelParser.java`, XML i MagicDraw put) i `validate` u
+`besser/admingen_besser/analyzer.py` (BESSER put). Isti spisak je opisan u
+`docs/DOCUMENTATION*.md`, poglavlje 5. U MagicDraw profilu (`AdminGenProfile.mdzip`) ova
+pravila **nisu** zakačena kao izvršna OCL ograničenja; OCL ispod je njihova specifikacija
+nad klasama iz poglavlja 1, a svako pravilo ima negativan test u
+`tests/parser/ModelParserTest.java`.
 
-1. **Tačno jedan `displayName` po entitetu**
-   `context Entity inv oneDisplayName: self.properties->select(displayName)->size() = 1`
-2. **Cilj reference mora postojati u modelu**
-   `context Reference inv targetExists: self.model.entities->includes(self.target)`
-3. **`OneToMany` mora imati `mappedBy`**
-   `context Reference inv oneToManyInverse: self.kind = RefKind::OneToMany implies self.mappedBy <> null`
-4. **Jedinstvena imena entiteta i tabela**
-   `context Model inv uniqueNames: self.entities->isUnique(name) and self.entities->isUnique(tableName)`
-5. **Tip atributa je primitivan ili postojeća enumeracija**
-   `context Property inv validType: primitiveTypes->includes(self.type) or self.model.enumerations->exists(e | e.name = self.type)`
+```ocl
+-- 1. Tačno jedan displayName po entitetu
+context Entity inv oneDisplayName:
+  self.properties->select(p | p.displayName)->size() = 1
+
+-- 2. Jedinstvena imena entiteta i tabela
+context Model inv uniqueNames:
+  self.entities->isUnique(e | e.name) and self.entities->isUnique(e | e.tableName)
+
+-- 3. Jedinstvena imena članova (atributi i reference) u entitetu
+context Entity inv uniqueMembers:
+  self.properties.name->union(self.references.name)->size()
+    = self.properties->size() + self.references->size()
+
+-- 4. Cilj reference postoji u modelu
+context Model inv targetExists:
+  self.entities->forAll(e | e.references->forAll(r | self.entities->includes(r.target)))
+
+-- 5. OneToMany mora imati mappedBy
+context Reference inv oneToManyInverse:
+  self.kind = RefKind::OneToMany implies not self.mappedBy.oclIsUndefined()
+
+-- 6. Vlasnički ManyToMany (bez mappedBy) mora imati joinTable
+context Reference inv owningManyToManyJoinTable:
+  (self.kind = RefKind::ManyToMany and self.mappedBy.oclIsUndefined())
+    implies not self.joinTable.oclIsUndefined()
+
+-- 7. mappedBy imenuje postojeću referencu na ciljnom entitetu
+context Reference inv mappedByExists:
+  not self.mappedBy.oclIsUndefined()
+    implies self.target.references->exists(r | r.name = self.mappedBy)
+
+-- 8. Tip atributa je primitivan ili enumeracija iz istog modela
+context Model inv validTypes:
+  self.entities.properties->forAll(p |
+    Set{'String', 'Integer', 'Long', 'Boolean', 'LocalDate', 'LocalDateTime', 'BigDecimal'}
+      ->includes(p.type)
+    or self.enumerations->exists(en | en.name = p.type))
+```
+
+Seed redovi (`<seed><row>`) prolaze dodatne provere koje se teško zapisuju kao OCL nad
+profilom, pa postoje samo u kodu: poznati atributi, obavezne vrednosti, format vrednosti po
+tipu, postojeći literal enumeracije, redni broj ciljnog seed reda u opsegu i zabrana
+seed-ovanja inverzne strane veze.
 
 ## 3. Dijagram (mermaid classDiagram)
 

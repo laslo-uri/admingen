@@ -331,7 +331,7 @@
     <div class="stat"><b>3</b><span>hand-written beforeSave hooks</span></div>
     <div class="stat"><b>1</b><span>console, port 5100</span></div>
   </div>
-  <div class="note" style="margin-top:8mm;">CRUD lives in the generated React UI: list, search, create, edit, delete. Postman collections are optional (<span class="mono">legacy/postman/</span>) and are not part of the standard demonstration.</div>
+  <div class="note" style="margin-top:8mm;">CRUD lives in the generated React UI: list, search, create, edit, delete. Postman collections are optional (<span class="mono">generated/{showcase}/postman/</span>) and are not part of the standard demonstration.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
 </section>
 
@@ -486,7 +486,7 @@
       <tr><td>B-UML class model</td><td>the BESSER path</td></tr>
     </tbody>
   </table>
-  <p>From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land under <span class="mono">legacy/postman/</span>. Shared UI is written once and copied. Only what depends on the model goes through templates. That is the lecture advice: what is the same for every element goes into a small framework; the generator makes only what differs.</p>
+  <p>From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land under <span class="mono">generated/{showcase}/postman/</span>. Shared UI is written once and copied. Only what depends on the model goes through templates. That is the lecture advice: what is the same for every element goes into a small framework; the generator makes only what differs.</p>
   <p>Hand-written code is the exception, not the application. Those lectures exist because regeneration that wipes the programmer’s work kills the method. We use controlled inheritance. The generator always overwrites Abstract*Service and never touches a concrete *Service that already exists.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
@@ -528,7 +528,7 @@
       <tr><td>Static validation</td><td>ModelParser.validate / admingen_besser.analyzer</td></tr>
       <tr><td>FreeMarker generator and templates</td><td>src/admingen/, templates/</td></tr>
       <tr><td>Generated applications</td><td>generated/, generated-besser/</td></tr>
-      <tr><td>Optional Postman collections</td><td>legacy/postman/</td></tr>
+      <tr><td>Optional Postman collections</td><td>generated/{showcase}/postman/</td></tr>
       <tr><td>Hand-written integration</td><td>handwritten/ - Loan, Enrollment, Ticket</td></tr>
       <tr><td>MagicDraw plugin</td><td>plugin/ → after deploy, plugins/admingen</td></tr>
     </tbody>
@@ -557,7 +557,7 @@
       <tr><td>Backend</td><td>JPA entity, repository, Abstract*Service, REST, CORS, 400 handler</td><td>template</td></tr>
       <tr><td>Data</td><td>H2 schema, seed, application.properties</td><td>template</td></tr>
       <tr><td>Frontend</td><td>React list, search, create, edit, delete, EN/SR, dark/light</td><td>template + static chrome</td></tr>
-      <tr><td>Check</td><td>optional Postman collection per model</td><td>template, legacy/postman/</td></tr>
+      <tr><td>Check</td><td>optional Postman collection per model</td><td>template, generated/{showcase}/postman/</td></tr>
       <tr><td>Rule</td><td>LoanService, EnrollmentService, TicketService</td><td>hand-written, kept</td></tr>
     </tbody>
   </table>
@@ -639,7 +639,7 @@
   ├── besser/                   B-UML + Jinja
   ├── tools/                    launcher, env
   ├── tests/                    live REST + tsc
-  ├── legacy/postman/           optional collections
+  ├── legacy/postman/           Postman templates
   ├── generated/                FreeMarker output (not in git)
   └── generated-besser/         Jinja output (not in git)</div>
   <p class="caption"><strong>Figure 4.</strong> generated/ and generated-besser/ are made by scripts. Git receives the model, the templates, the hand-written services, and the plugin.</p>
@@ -725,7 +725,6 @@ Model  *-- Enumeration
 
 ModelSource
   XmlModelSource
-  MagicDrawModelAnalyzer   <span class="cm">// portable reader</span>
 MagicDrawOpenApiAnalyzer   <span class="cm">// plugin, live model</span></pre>
   </div>
   <p class="caption"><strong>Figure 6.</strong> The same Model goes into FreeMarker. The BESSER analyser builds the same shape, then hands it to Jinja.</p>
@@ -888,7 +887,7 @@ context Property inv validType:
       <tr><td>Data</td><td>schema, data_sql</td></tr>
       <tr><td>Frontend</td><td>package.json, vite, index, App, config + static EntityPage, api, ui, styles</td></tr>
       <tr><td>Hub</td><td>hub/App, config, index, package, vite</td></tr>
-      <tr><td>Check</td><td>optional postman_collection under legacy/postman/</td></tr>
+      <tr><td>Check</td><td>optional postman_collection under generated/{showcase}/postman/</td></tr>
     </tbody>
   </table>
   <p>The Jinja series in besser/admingen_besser/templates/ covers the same set of artefacts. That is why FreeMarker and BESSER output look the same over HTTP.</p>
@@ -911,7 +910,7 @@ context Property inv validType:
   </div>
   <p class="caption"><strong>Figure 12.</strong> One notion in the model, five artefacts. Plus an SQL column and an optional Postman folder.</p>
   <p>The controller offers a paginated list, get by id, create, update, delete, and search on every Searchable field. RestExceptionHandler maps Bean Validation and IllegalArgumentException from beforeSave to HTTP 400.</p>
-  <p>Shared artefacts per showcase: Spring Boot application class, CORS, H2, schema.sql, data.sql. An optional Postman JSON may be written under legacy/postman/.</p>
+  <p>Shared artefacts per showcase: Spring Boot application class, CORS, H2, schema.sql, data.sql. An optional Postman JSON may be written under generated/{showcase}/postman/.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>22</span></div>
 </section>
@@ -1085,7 +1084,7 @@ context Property inv validType:
       <tr><td>Python 3.12 + besser</td><td>B-UML path, besser/.venv</td></tr>
       <tr><td>Eclipse IDE for Java</td><td>plugin + review of generated code</td></tr>
       <tr><td>AdminGen.bat</td><td>desktop window: Eclipse, BESSER, About</td></tr>
-      <tr><td>Postman</td><td>optional collections under legacy/postman/</td></tr>
+      <tr><td>Postman</td><td>optional collections under generated/{showcase}/postman/</td></tr>
     </tbody>
   </table>
   <div class="seq">
@@ -1168,7 +1167,7 @@ PROFILE = AdminGenProfile(
 )</pre>
   </div>
   <p class="caption"><strong>Figure 15.</strong> B-UML does not carry AdminGen tags. PROFILE fills them in: display name, searchable, lengths, many-to-many owner, seed.</p>
-  <p>Three B-UML files: library.py, student_office.py, event_ticketing.py. Optional: generate.ps1 library --Backend xml builds a bridge to FreeMarker XML.</p>
+  <p>Three B-UML files: library.py, student_office.py, event_ticketing.py. Optional: generate.ps1 library -Backend xml builds a bridge to FreeMarker XML.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>31</span></div>
 </section>
@@ -1208,7 +1207,7 @@ PROFILE = AdminGenProfile(
   <div class="kicker" style="margin-top:8mm;">15</div>
   <h1>A collection from the model, not from the hand</h1>
   
-  <p>Each generate.ps1 can write a Postman Collection v2.1: a folder per entity, with baseUrl and id variables. The collections are an optional, machine-readable description of the REST contract and live under <span class="mono">legacy/postman/</span>. The React UI is the primary client of the generated API.</p>
+  <p>Each generate.ps1 can write a Postman Collection v2.1: a folder per entity, with baseUrl and id variables. The collections are an optional, machine-readable description of the REST contract and live under <span class="mono">generated/{showcase}/postman/</span>. The React UI is the primary client of the generated API.</p>
   <div class="win postman">
     <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
     <div class="pm-split">
@@ -1262,7 +1261,7 @@ PROFILE = AdminGenProfile(
       <tr><td>Event ticketing</td><td>:8082</td><td>List Events</td><td>PAID without purchasedAt → 400</td></tr>
     </tbody>
   </table>
-  <p>Optional BESSER collections sit under legacy/postman/generated/. The same request names. Another folder, the same contract. They are optional.</p>
+  <p>Optional BESSER collections sit under generated-besser/{showcase}/postman/. The same request names. Another folder, the same contract. They are optional.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>34</span></div>
 </section>

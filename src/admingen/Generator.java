@@ -8,9 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import admingen.model.Entity;
@@ -24,6 +27,11 @@ import freemarker.template.Template;
  * Loads a metamodel instance (XML), applies FreeMarker templates, and writes
  * Spring Boot, React, and SQL. Existing hand-written {@code *Service.java} files
  * are not overwritten (Generation Gap).
+ *
+ * <p>Before rendering, stale generated files are removed from the output
+ * directory (see {@link #cleanStaleOutput}). Concrete services for entities that
+ * are still in the model are kept, and {@code handwritten/} sources are copied
+ * again on every run, so the Generation Gap survives the cleaning.
  *
  * <pre>
  *   java -cp "out;lib\freemarker-2.3.32.jar" admingen.Generator [model.xml] [templatesDir] [outputDir] [handwrittenDir]
@@ -66,6 +74,8 @@ public class Generator {
         File frontendRoot = new File(outputDir, "frontend");
 
         Map<String, Object> modelData = Map.of("model", model);
+
+        cleanStaleOutput(model, outputDir, javaRoot);
 
         // Spring Boot project skeleton
         render(cfg, "pom.ftl", modelData, new File(outputDir, "backend/pom.xml"), true);
@@ -115,7 +125,8 @@ public class Generator {
         copyStaticFiles(new File(templateDir, "frontend/static"), frontendRoot);
         render(cfg, "frontend/vite.config.ts.ftl", modelData, new File(frontendRoot, "vite.config.ts"), true);
         render(cfg, "frontend/config.ts.ftl", modelData, new File(frontendRoot, "src/config.ts"), true);
-        writeLegacyPostman(templateDir, modelData, model.getSlug() + ".postman_collection.json");
+        writePostman(templateDir, modelData,
+                new File(outputDir, "postman/" + model.getSlug() + ".postman_collection.json"));
 
         System.out.println("Generation finished successfully.");
         System.out.println("Next:");
@@ -181,11 +192,13 @@ public class Generator {
         }
     }
 
-    /** Writes a Postman collection under {@code legacy/postman/generated/}. */
-    private static void writeLegacyPostman(File templateDir, Map<String, Object> modelData, String fileName)
+    /**
+     * Writes the optional Postman collection into {@code <outputDir>/postman/}.
+     * The template still lives in {@code legacy/postman/templates/}.
+     */
+    private static void writePostman(File templateDir, Map<String, Object> modelData, File dest)
             throws Exception {
-        File legacyTemplates = new File(templateDir.getParentFile(), "legacy/postman/templates");
-        File dest = new File(templateDir.getParentFile(), "legacy/postman/generated/" + fileName);
+        File legacyTemplates = new File(templateDir.getAbsoluteFile().getParentFile(), "legacy/postman/templates");
         if (!legacyTemplates.isDirectory()) {
             System.out.println("  skipped   Postman (no legacy/postman/templates)");
             return;
@@ -195,6 +208,70 @@ public class Generator {
         postmanCfg.setDefaultEncoding("UTF-8");
         postmanCfg.setNumberFormat("computer");
         render(postmanCfg, "postman_collection.ftl", modelData, dest, true);
+    }
+
+    /**
+     * Removes files that a previous run generated, so renamed or deleted entities
+     * do not leave stale classes behind. Only generator-owned folders are touched
+     * ({@code backend/src}, {@code sql}, {@code postman}, {@code frontend/src},
+     * {@code frontend/public}); {@code node_modules}, {@code target}, {@code dist},
+     * IDE files and lock files stay.
+     *
+     * <p>Kept on purpose: concrete {@code service/<Entity>Service.java} files whose
+     * entity is still in the model (they may hold hand-written code and are never
+     * overwritten). A concrete service of an entity that left the model is removed
+     * only while it is still the untouched stub (no active {@code @Override});
+     * otherwise it is kept and reported. Files from {@code handwritten/} are copied
+     * in again after the cleaning.
+     */
+    static void cleanStaleOutput(Model model, File outputDir, File javaRoot) throws Exception {
+        if (!outputDir.isDirectory()) {
+            return;
+        }
+        Path serviceDir = new File(javaRoot, "service").toPath().toAbsolutePath().normalize();
+        Set<String> keptServices = new HashSet<>();
+        for (Entity entity : model.getEntities()) {
+            keptServices.add(entity.getName() + "Service.java");
+        }
+        String[] owned = { "backend/src", "sql", "postman", "frontend/src", "frontend/public" };
+        int removed = 0;
+        for (String rel : owned) {
+            Path root = new File(outputDir, rel).toPath();
+            if (!Files.isDirectory(root)) {
+                continue;
+            }
+            List<Path> paths;
+            try (Stream<Path> walk = Files.walk(root)) {
+                paths = walk.sorted(Comparator.reverseOrder()).toList();
+            }
+            for (Path path : paths) {
+                if (Files.isDirectory(path)) {
+                    try (Stream<Path> children = Files.list(path)) {
+                        if (children.findAny().isEmpty()) {
+                            Files.delete(path);
+                        }
+                    }
+                    continue;
+                }
+                Path abs = path.toAbsolutePath().normalize();
+                if (serviceDir.equals(abs.getParent()) && abs.getFileName().toString().endsWith("Service.java")) {
+                    String name = abs.getFileName().toString();
+                    if (keptServices.contains(name)) {
+                        continue;
+                    }
+                    String text = Files.readString(abs, StandardCharsets.UTF_8);
+                    if (text.lines().anyMatch(l -> l.trim().equals("@Override"))) {
+                        System.out.println("  kept      " + abs + " (entity gone, but file has hand-written code)");
+                        continue;
+                    }
+                }
+                Files.delete(path);
+                removed++;
+            }
+        }
+        if (removed > 0) {
+            System.out.println("  cleaned   " + removed + " previously generated file(s) in " + outputDir.getPath());
+        }
     }
 
     /** When {@code overwrite} is false, an existing target file is left unchanged. */

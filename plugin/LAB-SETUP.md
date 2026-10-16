@@ -33,7 +33,7 @@ Based on course files: `Potrebne instalacije.txt`, `Konfigurisanje okruženja.tx
 
 | Piece | V2 lab sample | AdminGen |
 |---|---|---|
-| Analyzer | `myplugin.analyzer.ModelAnalyzer` | `MagicDrawOpenApiAnalyzer` (+ portable `MagicDrawModelAnalyzer`) |
+| Analyzer | `myplugin.analyzer.ModelAnalyzer` | `MagicDrawOpenApiAnalyzer` |
 | Generator | FreeMarker EJB | FreeMarker Spring/React via `generate.ps1` |
 | Model without MD | | `models/library.xml` (also `student-office.xml`, `event-ticketing.xml`) |
 

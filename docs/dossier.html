@@ -331,7 +331,7 @@
     <div class="stat"><b>3</b><span>ručne beforeSave kuke</span></div>
     <div class="stat"><b>1</b><span>konzola, port 5100</span></div>
   </div>
-  <div class="note" style="margin-top:8mm;">CRUD je u generisanom React UI: lista, pretraga, create, edit, delete. Postman kolekcije su opcione (`legacy/postman/`) i nisu deo standardne demonstracije.</div>
+  <div class="note" style="margin-top:8mm;">CRUD je u generisanom React UI: lista, pretraga, create, edit, delete. Postman kolekcije su opcione (`generated/{showcase}/postman/`) i nisu deo standardne demonstracije.</div>
   <div class="folio"><span>MBRS · FTN</span><span>3</span></div>
 </section>
 
@@ -486,7 +486,7 @@
       <tr><td>B-UML klasni model</td><td>BESSER put</td></tr>
     </tbody>
   </table>
-  <p>Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed i React administraciju. Opciona Postman kolekcija ide u legacy/postman/. Zajednički UI se napiše jednom i kopira. Šablonima ide samo ono što zavisi od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.</p>
+  <p>Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed i React administraciju. Opciona Postman kolekcija ide u generated/{showcase}/postman/. Zajednički UI se napiše jednom i kopira. Šablonima ide samo ono što zavisi od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.</p>
   <p>Ručni kod je izuzetak, ne aplikacija. Predavanja o tome postoje zato što regeneracija koja obriše programerov rad ubija metodu. Koristimo kontrolisano nasleđivanje. Generator uvek prepisuje Abstract*Service i nikad ne dira konkretni *Service koji već postoji.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
@@ -528,7 +528,7 @@
       <tr><td>Statička validacija</td><td>ModelParser.validate / admingen_besser.analyzer</td></tr>
       <tr><td>FreeMarker generator i šabloni</td><td>src/admingen/, templates/</td></tr>
       <tr><td>Generisane aplikacije</td><td>generated/, generated-besser/</td></tr>
-      <tr><td>Opcione Postman kolekcije</td><td>legacy/postman/</td></tr>
+      <tr><td>Opcione Postman kolekcije</td><td>generated/{showcase}/postman/</td></tr>
       <tr><td>Ručna integracija</td><td>handwritten/ - Loan, Enrollment, Ticket</td></tr>
       <tr><td>MagicDraw plugin</td><td>plugin/ → posle deploy-a plugins/admingen</td></tr>
     </tbody>
@@ -557,7 +557,7 @@
       <tr><td>Backend</td><td>JPA entitet, repository, Abstract*Service, REST, CORS, handler 400</td><td>šablon</td></tr>
       <tr><td>Podaci</td><td>H2 šema, seed, application.properties</td><td>šablon</td></tr>
       <tr><td>Frontend</td><td>React lista, pretraga, create, edit, delete, EN/SR, tamna/svetla</td><td>šablon + statički chrome</td></tr>
-      <tr><td>Provera</td><td>opciona Postman kolekcija po modelu</td><td>šablon, legacy/postman/</td></tr>
+      <tr><td>Provera</td><td>opciona Postman kolekcija po modelu</td><td>šablon, generated/{showcase}/postman/</td></tr>
       <tr><td>Pravilo</td><td>LoanService, EnrollmentService, TicketService</td><td>ručno, kept</td></tr>
     </tbody>
   </table>
@@ -724,7 +724,6 @@ Model  *-- Enumeration
 
 ModelSource
   XmlModelSource
-  MagicDrawModelAnalyzer   <span class="cm">// portable čitač</span>
 MagicDrawOpenApiAnalyzer   <span class="cm">// plugin, živi model</span></pre>
   </div>
   <p class="caption"><strong>Figura 6.</strong> Isti Model ide u FreeMarker. BESSER analyzer pravi isti oblik, pa ga predaje Jinja-i.</p>
@@ -887,7 +886,7 @@ context Property inv validType:
       <tr><td>Podaci</td><td>schema, data_sql</td></tr>
       <tr><td>Frontend</td><td>package.json, vite, index, App, config + static EntityPage, api, ui, styles</td></tr>
       <tr><td>Hub</td><td>hub/App, config, index, package, vite</td></tr>
-      <tr><td>Provera</td><td>opcioni postman_collection (legacy/postman/)</td></tr>
+      <tr><td>Provera</td><td>opcioni postman_collection (generated/{showcase}/postman/)</td></tr>
     </tbody>
   </table>
   <p>Jinja niz u besser/admingen_besser/templates/ pokriva isti skup artefakata. Zato FreeMarker i BESSER izlaz izgledaju isto na HTTP-u.</p>
@@ -910,7 +909,7 @@ context Property inv validType:
   </div>
   <p class="caption"><strong>Figura 12.</strong> Jedan pojam u modelu, pet artefakata. Plus SQL kolona.</p>
   <p>Kontroler nudi listu sa paginacijom, get po id, create, update, delete, i search po svakom Searchable polju. RestExceptionHandler mapira Bean Validation i IllegalArgumentException iz beforeSave na HTTP 400.</p>
-  <p>Zajednički artefakti po showcase-u: Spring Boot aplikaciona klasa, CORS, H2, schema.sql, data.sql. Opcioni Postman JSON ide u legacy/postman/.</p>
+  <p>Zajednički artefakti po showcase-u: Spring Boot aplikaciona klasa, CORS, H2, schema.sql, data.sql. Opcioni Postman JSON ide u generated/{showcase}/postman/.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>22</span></div>
 </section>
@@ -1084,7 +1083,7 @@ context Property inv validType:
       <tr><td>Python 3.12 + besser</td><td>B-UML put, besser/.venv</td></tr>
       <tr><td>Eclipse IDE for Java</td><td>plugin + pregled generisanog koda</td></tr>
       <tr><td>AdminGen.bat</td><td>desktop prozor: Eclipse, BESSER, About</td></tr>
-      <tr><td>Postman</td><td>opciono; kolekcije u legacy/postman/</td></tr>
+      <tr><td>Postman</td><td>opciono; kolekcije u generated/{showcase}/postman/</td></tr>
     </tbody>
   </table>
   <div class="seq">
@@ -1167,7 +1166,7 @@ PROFILE = AdminGenProfile(
 )</pre>
   </div>
   <p class="caption"><strong>Figura 15.</strong> B-UML ne nosi AdminGen tagove. PROFILE ih dopuni: display ime, searchable, dužine, vlasnik many-to-many, seed.</p>
-  <p>Tri B-UML fajla: library.py, student_office.py, event_ticketing.py. Opciono: generate.ps1 library --Backend xml pravi most ka FreeMarker XML-u.</p>
+  <p>Tri B-UML fajla: library.py, student_office.py, event_ticketing.py. Opciono: generate.ps1 library -Backend xml pravi most ka FreeMarker XML-u.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>31</span></div>
 </section>
@@ -1207,7 +1206,7 @@ PROFILE = AdminGenProfile(
   <div class="kicker" style="margin-top:8mm;">15</div>
   <h1>Kolekcija iz modela, ne iz ruke</h1>
   
-  <p>Generator ume da napiše Postman Collection v2.1: folder po entitetu, promenljive baseUrl i id. Kolekcije su opcione, mašinski čitljiv opis REST ugovora, i žive u legacy/postman/. React UI je primarni klijent generisanog API-ja.</p>
+  <p>Generator ume da napiše Postman Collection v2.1: folder po entitetu, promenljive baseUrl i id. Kolekcije su opcione, mašinski čitljiv opis REST ugovora, i žive u generated/{showcase}/postman/. React UI je primarni klijent generisanog API-ja.</p>
   <div class="win postman">
     <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div> Postman · AdminGen - Library</div>
     <div class="pm-split">
@@ -1261,7 +1260,7 @@ PROFILE = AdminGenProfile(
       <tr><td>Event ticketing</td><td>:8082</td><td>List Events</td><td>PAID bez purchasedAt → 400</td></tr>
     </tbody>
   </table>
-  <p>Opcione BESSER kolekcije su u legacy/postman/generated/. Ista imena zahteva. Drugi folder, isti ugovor. Opcione su.</p>
+  <p>Opcione BESSER kolekcije su u generated-besser/{showcase}/postman/. Ista imena zahteva. Drugi folder, isti ugovor. Opcione su.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>34</span></div>
 </section>

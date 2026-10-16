@@ -88,7 +88,7 @@ def generate(model: AgModel, output_dir: Path, static_frontend: Path,
         **context,
         "create_body": lambda entity, omit=None: _create_body(entity, model, omit),
         "first_required": _first_required,
-    }, LEGACY_POSTMAN / "generated" / f"besser-{model.slug}.postman_collection.json")
+    }, output_dir / "postman" / f"besser-{model.slug}.postman_collection.json")
 
     print("Generation finished successfully.")
 

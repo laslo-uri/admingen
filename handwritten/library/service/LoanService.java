@@ -9,8 +9,9 @@ import com.ftn.library.repository.LoanRepository;
 import com.ftn.library.service.generated.AbstractLoanService;
 
 /**
- * Hand-written service (Generation Gap). Copied into the generated backend
- * only when the file is not already there.
+ * Hand-written service (Generation Gap). Copied into the generated backend on
+ * every run and overwrites the file there, so edit this copy, not the output.
+ * The ADMIN_GEN_MANUAL_* comments are visual markers only; the generator does not parse them.
  */
 @Service
 public class LoanService extends AbstractLoanService {

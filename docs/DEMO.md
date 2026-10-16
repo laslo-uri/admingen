@@ -150,6 +150,6 @@ CRUD views generated from the event-ticketing model. Same chrome. Hand-written h
 
 ---
 
-Optional REST collections: [`../legacy/postman/`](../legacy/postman/README.md).
+Optional REST collections: `generated/{showcase}/postman/` (see [`../legacy/postman/`](../legacy/postman/README.md)).
 
 [DOCUMENTATION.md](DOCUMENTATION.md)

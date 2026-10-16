@@ -18,7 +18,9 @@ public class {{ entity.name }}Service extends Abstract{{ entity.name }}Service {
         super(repository);
     }
 
-    // PROTECTED REGION - hook overrides (hand-written changes)
+    // Hook overrides (hand-written changes). The ADMIN_GEN_MANUAL_* lines below are
+    // visual markers only: the generator never parses or merges them. This file is
+    // kept because it is written only when missing (Generation Gap).
     // ADMIN_GEN_MANUAL_BEGIN beforeSave
     // @Override
     // protected void beforeSave({{ entity.name }} entity) { }
