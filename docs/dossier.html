@@ -487,7 +487,7 @@
     </tbody>
   </table>
   <p>Iz tog modela generator piše ono što se isplati: JPA entitete, repozitorijume, apstraktne servise, REST kontrolere (lista, get, create, update, delete, pretraga, paginacija), SQL šemu i seed i React administraciju. Opciona Postman kolekcija ide u generated/{showcase}/postman/. Zajednički UI se napiše jednom i kopira. Šablonima ide samo ono što zavisi od modela. To je savet sa predavanja: što je isto za svaki element, ide u mali framework; generator pravi samo ono što se razlikuje.</p>
-  <p>Ručni kod je izuzetak, ne aplikacija. Predavanja o tome postoje zato što regeneracija koja obriše programerov rad ubija metodu. Koristimo kontrolisano nasleđivanje. Generator uvek prepisuje Abstract*Service i nikad ne dira konkretni *Service koji već postoji.</p>
+  <p>Ručni kod je izuzetak, ne aplikacija. Predavanja o tome postoje zato što regeneracija koja obriše programerov rad ubija metodu. Koristimo kontrolisano nasleđivanje. Generator uvek prepisuje Abstract*Service. Konkretni *Service se pri svakom pokretanju kopira iz handwritten/; samo entiteti bez ručne klase dobijaju generisani stub, koji se više ne prepisuje kad jednom postoji.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
 </section>

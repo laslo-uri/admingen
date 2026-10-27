@@ -487,7 +487,7 @@
     </tbody>
   </table>
   <p>Ebből a modellből a generátor azt írja, ami megéri: JPA entitásokat, repository-kat, absztrakt service-eket, REST controllereket (lista, get, create, update, delete, keresés, lapozás), SQL sémát és seedet, valamint React adminisztrációs felületet. Opcionális Postman-gyűjtemények a <span class="mono">generated/{showcase}/postman/</span> alá kerülnek. A közös UI egyszer van megírva és másolva. Sablon csak az, ami a modelltől függ. Ez az előadások tanácsa: ami minden elemnél ugyanaz, az egy kis frameworkbe kerül; a generátor csak a különbséget gyártja.</p>
-  <p>A kézi kód a kivétel, nem az alkalmazás. Azért van erről előadás, mert a regenerálás, amely letörli a programozó munkáját, megöli a módszert. Kontrollált öröklést használunk. A generátor mindig felülírja az Abstract*Service-t, és soha nem nyúl hozzá egy már létező konkrét *Service-hez.</p>
+  <p>A kézi kód a kivétel, nem az alkalmazás. Azért van erről előadás, mert a regenerálás, amely letörli a programozó munkáját, megöli a módszert. Kontrollált öröklést használunk. A generátor mindig felülírja az Abstract*Service-t. A konkrét *Service minden futáskor a handwritten/ mappából másolódik; csak a kézi osztály nélküli entitások kapnak generált csonkot, amelyet létrejötte után már nem ír felül.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
 </section>

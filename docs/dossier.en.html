@@ -487,7 +487,7 @@
     </tbody>
   </table>
   <p>From that model the generator writes the parts that pay off: JPA entities, repositories, abstract services, REST controllers (list, get, create, update, delete, search, pagination), SQL schema and seed, and a React administration UI. Optional Postman collections land under <span class="mono">generated/{showcase}/postman/</span>. Shared UI is written once and copied. Only what depends on the model goes through templates. That is the lecture advice: what is the same for every element goes into a small framework; the generator makes only what differs.</p>
-  <p>Hand-written code is the exception, not the application. Those lectures exist because regeneration that wipes the programmer’s work kills the method. We use controlled inheritance. The generator always overwrites Abstract*Service and never touches a concrete *Service that already exists.</p>
+  <p>Hand-written code is the exception, not the application. Those lectures exist because regeneration that wipes the programmer’s work kills the method. We use controlled inheritance. The generator always overwrites Abstract*Service. The concrete *Service is copied from handwritten/ on every run; only entities without a hand-written class get a generated stub, which is never overwritten once it exists.</p>
 
   <div class="folio"><span>MBRS · FTN</span><span>6</span></div>
 </section>
