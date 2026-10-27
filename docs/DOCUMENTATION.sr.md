@@ -98,7 +98,7 @@ flowchart LR
 | Ručna integracija | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (nakon deploy-a: MagicDraw `plugins/admingen`) |
 
-Prezentacija ideje je u susednom direktorijumu `../project-idea/`. Assignment 1 (OCL) je poseban predmetni zadatak i nije deo ovog repozitorijuma.
+Prezentacija ideje je u susednom direktorijumu `../project-idea/`. Assignment 1 (OCL, pravila R01–R20) je u ovom repozitorijumu, u `ocl-assignment/`.
 
 ```mermaid
 flowchart TB

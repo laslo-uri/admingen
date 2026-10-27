@@ -98,7 +98,7 @@ flowchart LR
 | Kézi integráció | `handwritten/{showcase}/*Service` (Loan, Enrollment, Ticket) |
 | MagicDraw plugin | `plugin/` (telepítés után: MagicDraw `plugins/admingen`) |
 
-A projektötlet prezentáció a szomszédos `../project-idea/` könyvtárban van. Az 1. feladat (OCL) külön tárgyi házi, nem része ennek a repónak.
+A projektötlet prezentáció a szomszédos `../project-idea/` könyvtárban van. Az 1. feladat (OCL, R01–R20 szabályok) ebben a repóban van, az `ocl-assignment/` mappában.
 
 ```mermaid
 flowchart TB
