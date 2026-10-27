@@ -19,13 +19,18 @@ zahteva MagicDraw UI - ovde je kompletna specifikacija za ručnu izradu (10-15 m
 
 ## OCL (statička semantika)
 
-Ista pravila kao u `metamodel.md` / `ModelParser.validate`:
+Ista pravila kao u `metamodel.md` (poglavlje 2) / `ModelParser.validate`. U
+`AdminGenProfile.profile.uml` su zapisana kao `uml:Constraint` sa OCL `OpaqueExpression`
+(samo specifikacija; proveru radi parser, ne MagicDraw):
 
-1. Svaki `«Entity»` ima tačno jedan `«DisplayName»` atribut.
-2. Imena entiteta i `tableName` su jedinstvena.
-3. `«OneToMany»` mora imati `mappedBy`.
-4. Vlasnički `«ManyToMany»` mora imati `joinTable`.
-5. Tip `«PersistentProperty»` je primitivan ili postojeća enumeracija.
+1. Svaki `«Entity»` ima tačno jedan `«DisplayName»` atribut (`oneDisplayName`).
+2. Imena entiteta i `tableName` su jedinstvena (`uniqueNames`).
+3. Imena atributa i referenci u entitetu su jedinstvena (`uniqueMembers`).
+4. Cilj reference je entitet iz modela (`targetExists`).
+5. `«OneToMany»` mora imati `mappedBy` (`oneToManyInverse`).
+6. Vlasnički `«ManyToMany»` mora imati `joinTable` (`owningManyToManyJoinTable`).
+7. `mappedBy` imenuje postojeću referencu na ciljnom entitetu (`mappedByExists`).
+8. Tip `«PersistentProperty»` je primitivan ili postojeća enumeracija (`validTypes`).
 
 ## Koraci u MagicDraw-u (automatizovano na ovom PC-ju)
 

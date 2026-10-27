@@ -278,6 +278,8 @@ classDiagram
 
 Potpuna OCL evaluacija se u okviru ovog timskog projekta ne izvršava unutar MagicDraw-a. Ekvivalentna ograničenja implementirana su u `ModelParser.validate`. Posebni OCL zadatak odnosi se na metamodel sa predavanja.
 
+Osam invarijanti iz `metamodel/metamodel.md` (poglavlje 2) zapisano je i u prenosivom profilu `metamodel/AdminGenProfile.profile.uml`, kao `uml:Constraint` čija je specifikacija `OpaqueExpression` sa jezikom `OCL`; tekst je identičan onom u `metamodel.md`. To je specifikacija, ne izvršna provera: nijedan alat ne učitava taj fajl (MagicDraw profil u `AdminGenProfile.mdzip` pravi plugin i on nema ograničenja), a OCL je pisan nad klasama metamodela, ne nad stereotipima. Model sa greškom i dalje odbijaju `ModelParser.validate` i BESSER analyzer, a svako pravilo ima negativan test.
+
 ```mermaid
 flowchart TD
   V[ModelParser.validate] --> R1[Tacno jedan DisplayName po Entity]

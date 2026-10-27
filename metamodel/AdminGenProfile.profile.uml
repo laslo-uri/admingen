@@ -3,50 +3,128 @@
   AdminGenProfile - portable UML 2.5 profile sketch (XMI-ish documentation).
   Import into MagicDraw may require manual recreation of stereotypes (see PROFILE.md).
   This file documents the profile structure for the course deliverable.
+
+  The ownedRule elements at the end carry the eight static semantics invariants
+  from metamodel.md (section 2) as uml:Constraint with an OCL OpaqueExpression.
+  The OCL is written against the metamodel classes of metamodel.md section 1
+  (Model, Entity, Property, Reference, Enumeration); section 4 maps those classes
+  to the stereotypes listed in constrainedElement. Nothing evaluates these
+  constraints: no tool loads this file, and the executable checks are
+  ModelParser.validate (Java) and validate() in besser/admingen_besser/analyzer.py.
+  Keep the three in sync.
 -->
-<uml:Profile xmi:version="20131001"
+<uml:Profile xmi:version="20131001" xmi:id="AdminGenProfile"
              xmlns:xmi="http://www.omg.org/spec/XMI/20131001"
              xmlns:uml="http://www.omg.org/spec/UML/20131001"
              name="AdminGenProfile"
              URI="http://ftn.uns.ac.rs/mbrs/AdminGenProfile">
 
-  <packagedElement xmi:type="uml:Stereotype" name="Entity">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_Entity" name="Entity">
     <ownedAttribute name="tableName" type="String"/>
     <ownedAttribute name="labelSr" type="String"/>
     <ownedAttribute name="labelEn" type="String"/>
     <ownedAttribute name="pluralLabel" type="String"/>
   </packagedElement>
 
-  <packagedElement xmi:type="uml:Stereotype" name="PersistentProperty">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_PersistentProperty" name="PersistentProperty">
     <ownedAttribute name="columnName" type="String"/>
     <ownedAttribute name="unique" type="Boolean"/>
     <ownedAttribute name="nullable" type="Boolean"/>
     <ownedAttribute name="length" type="Integer"/>
   </packagedElement>
 
-  <packagedElement xmi:type="uml:Stereotype" name="Searchable"/>
-  <packagedElement xmi:type="uml:Stereotype" name="DisplayName"/>
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_Searchable" name="Searchable"/>
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_DisplayName" name="DisplayName"/>
 
-  <packagedElement xmi:type="uml:Stereotype" name="Enumeration">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_Enumeration" name="Enumeration">
     <ownedAttribute name="labelSr" type="String"/>
   </packagedElement>
 
-  <packagedElement xmi:type="uml:Stereotype" name="ManyToOne">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_ManyToOne" name="ManyToOne">
     <ownedAttribute name="fetchType" type="String"/>
     <ownedAttribute name="cascade" type="String"/>
     <ownedAttribute name="joinColumn" type="String"/>
   </packagedElement>
 
-  <packagedElement xmi:type="uml:Stereotype" name="OneToMany">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_OneToMany" name="OneToMany">
     <ownedAttribute name="mappedBy" type="String"/>
     <ownedAttribute name="fetchType" type="String"/>
     <ownedAttribute name="cascade" type="String"/>
   </packagedElement>
 
-  <packagedElement xmi:type="uml:Stereotype" name="ManyToMany">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="st_ManyToMany" name="ManyToMany">
     <ownedAttribute name="mappedBy" type="String"/>
     <ownedAttribute name="joinTable" type="String"/>
     <ownedAttribute name="fetchType" type="String"/>
   </packagedElement>
+  <!-- Static semantics (metamodel.md section 2, rules 1-8). -->
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_oneDisplayName" name="oneDisplayName" constrainedElement="st_Entity st_DisplayName">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_oneDisplayName_doc" body="Rule 1. context Entity inv oneDisplayName"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_oneDisplayName_spec">
+      <language>OCL</language>
+      <body>self.properties->select(p | p.displayName)->size() = 1</body>
+    </specification>
+  </ownedRule>
 
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_uniqueNames" name="uniqueNames" constrainedElement="st_Entity">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_uniqueNames_doc" body="Rule 2. context Model inv uniqueNames"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_uniqueNames_spec">
+      <language>OCL</language>
+      <body>self.entities->isUnique(e | e.name) and self.entities->isUnique(e | e.tableName)</body>
+    </specification>
+  </ownedRule>
+
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_uniqueMembers" name="uniqueMembers" constrainedElement="st_Entity">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_uniqueMembers_doc" body="Rule 3. context Entity inv uniqueMembers"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_uniqueMembers_spec">
+      <language>OCL</language>
+      <body>self.properties.name->union(self.references.name)->size()
+  = self.properties->size() + self.references->size()</body>
+    </specification>
+  </ownedRule>
+
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_targetExists" name="targetExists" constrainedElement="st_ManyToOne st_OneToMany st_ManyToMany">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_targetExists_doc" body="Rule 4. context Model inv targetExists"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_targetExists_spec">
+      <language>OCL</language>
+      <body>self.entities->forAll(e | e.references->forAll(r | self.entities->includes(r.target)))</body>
+    </specification>
+  </ownedRule>
+
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_oneToManyInverse" name="oneToManyInverse" constrainedElement="st_OneToMany">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_oneToManyInverse_doc" body="Rule 5. context Reference inv oneToManyInverse"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_oneToManyInverse_spec">
+      <language>OCL</language>
+      <body>self.kind = RefKind::OneToMany implies not self.mappedBy.oclIsUndefined()</body>
+    </specification>
+  </ownedRule>
+
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_owningManyToManyJoinTable" name="owningManyToManyJoinTable" constrainedElement="st_ManyToMany">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_owningManyToManyJoinTable_doc" body="Rule 6. context Reference inv owningManyToManyJoinTable"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_owningManyToManyJoinTable_spec">
+      <language>OCL</language>
+      <body>(self.kind = RefKind::ManyToMany and self.mappedBy.oclIsUndefined())
+  implies not self.joinTable.oclIsUndefined()</body>
+    </specification>
+  </ownedRule>
+
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_mappedByExists" name="mappedByExists" constrainedElement="st_OneToMany st_ManyToMany">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_mappedByExists_doc" body="Rule 7. context Reference inv mappedByExists"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_mappedByExists_spec">
+      <language>OCL</language>
+      <body>not self.mappedBy.oclIsUndefined()
+  implies self.target.references->exists(r | r.name = self.mappedBy)</body>
+    </specification>
+  </ownedRule>
+
+  <ownedRule xmi:type="uml:Constraint" xmi:id="inv_validTypes" name="validTypes" constrainedElement="st_PersistentProperty st_Enumeration">
+    <ownedComment xmi:type="uml:Comment" xmi:id="inv_validTypes_doc" body="Rule 8. context Model inv validTypes"/>
+    <specification xmi:type="uml:OpaqueExpression" xmi:id="inv_validTypes_spec">
+      <language>OCL</language>
+      <body>self.entities.properties->forAll(p |
+  Set{'String', 'Integer', 'Long', 'Boolean', 'LocalDate', 'LocalDateTime', 'BigDecimal'}
+    ->includes(p.type)
+  or self.enumerations->exists(en | en.name = p.type))</body>
+    </specification>
+  </ownedRule>
 </uml:Profile>

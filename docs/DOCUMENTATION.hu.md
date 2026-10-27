@@ -278,6 +278,8 @@ classDiagram
 
 A teljes OCL-kiértékelés ebben a csapatprojektben nem fut MagicDraw-ban. Az egyenértékű megszorítások a `ModelParser.validate`-ben vannak megvalósítva. A külön OCL feladat az előadás metamodelljét fedi le.
 
+A `metamodel/metamodel.md` (2. fejezet) nyolc invariánsa a hordozható `metamodel/AdminGenProfile.profile.uml` profilban is szerepel, `uml:Constraint` elemként, amelynek specifikációja `OCL` nyelvű `OpaqueExpression`; a szöveg azonos a `metamodel.md`-ben lévővel. Ez specifikáció, nem futtatható ellenőrzés: egyetlen eszköz sem tölti be ezt a fájlt (az `AdminGenProfile.mdzip` MagicDraw-profilt a plugin hozza létre, és nincs benne megszorítás), az OCL pedig a metamodell osztályain, nem a sztereotípiákon van megírva. A hibás modellt továbbra is a `ModelParser.validate` és a BESSER analyzer utasítja el, és minden szabálynak van negatív tesztje.
+
 ```mermaid
 flowchart TD
   V[ModelParser.validate] --> R1[Pontosan egy DisplayName Entity-nkent]

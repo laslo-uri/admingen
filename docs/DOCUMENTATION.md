@@ -276,6 +276,8 @@ classDiagram
 
 Full OCL evaluation is not executed inside MagicDraw within this team project. Equivalent constraints are implemented in `ModelParser.validate`. The separate OCL assignment addresses the lecture metamodel.
 
+The eight invariants of `metamodel/metamodel.md` (section 2) are also stored in the portable profile `metamodel/AdminGenProfile.profile.uml` as `uml:Constraint` elements whose specification is an `OpaqueExpression` with language `OCL`; the text is identical to `metamodel.md`. They are a specification, not an executable check: no tool loads that file (the MagicDraw profile in `AdminGenProfile.mdzip` is built by the plugin and carries no constraints), and the OCL is written over the metamodel classes, not over the stereotypes. `ModelParser.validate` and the BESSER analyzer remain the code that rejects a broken model, and each rule has a negative test.
+
 ```mermaid
 flowchart TD
   V[ModelParser.validate] --> R1[Exactly one DisplayName per Entity]

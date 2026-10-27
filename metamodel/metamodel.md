@@ -73,7 +73,9 @@ Pravila se danas proveravaju u kodu, pre svakog generisanja: `ModelParser.valida
 `docs/DOCUMENTATION*.md`, poglavlje 5. U MagicDraw profilu (`AdminGenProfile.mdzip`) ova
 pravila **nisu** zakačena kao izvršna OCL ograničenja; OCL ispod je njihova specifikacija
 nad klasama iz poglavlja 1, a svako pravilo ima negativan test u
-`tests/parser/ModelParserTest.java`.
+`tests/parser/ModelParserTest.java`. Isti tekst stoji u `AdminGenProfile.profile.uml` kao
+osam `uml:Constraint` elemenata (`OpaqueExpression`, jezik `OCL`); pri izmeni pravila
+menjati oba mesta, kao i `ModelParser` i analyzer.
 
 ```ocl
 -- 1. Tačno jedan displayName po entitetu
