@@ -78,7 +78,7 @@ def generate_freemarker(slug: str) -> Path:
     xml_path = generate_xml(slug)
     output = TEAM / "generated-besser" / slug
     java = _find_java()
-    classpath = os.pathsep.join([str(TEAM / "out"), str(TEAM / "lib" / "freemarker-2.3.32.jar")])
+    classpath = os.pathsep.join([str(TEAM / "out"), str(TEAM / "lib" / "freemarker-2.3.35.jar")])
     cmd = [
         java, "-cp", classpath, "admingen.Generator",
         str(xml_path), str(TEAM / "templates"), str(output), str(TEAM / "handwritten" / slug),

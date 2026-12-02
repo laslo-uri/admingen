@@ -34,7 +34,7 @@ import freemarker.template.Template;
  * again on every run, so the Generation Gap survives the cleaning.
  *
  * <pre>
- *   java -cp "out;lib\freemarker-2.3.32.jar" admingen.Generator [model.xml] [templatesDir] [outputDir] [handwrittenDir]
+ *   java -cp "out;lib\freemarker-2.3.35.jar" admingen.Generator [model.xml] [templatesDir] [outputDir] [handwrittenDir]
  * </pre>
  */
 public class Generator {

@@ -13,7 +13,7 @@ import admingen.parser.ModelParser;
  * Builds the AdminGen console: one React app with a tab per model XML in {@code models/}.
  *
  * <pre>
- *   java -cp "out;lib\freemarker-2.3.32.jar" admingen.HubGenerator [templates] [modelsDir] [outputDir]
+ *   java -cp "out;lib\freemarker-2.3.35.jar" admingen.HubGenerator [templates] [modelsDir] [outputDir]
  * </pre>
  */
 public class HubGenerator {

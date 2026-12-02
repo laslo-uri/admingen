@@ -74,22 +74,22 @@ if ($jdkHome) {
     Write-Warning "No JDK 17+ found; falling back to javac/java from PATH."
 }
 
-if (-not (Test-Path "lib\freemarker-2.3.32.jar")) {
-    Write-Error "Missing lib\freemarker-2.3.32.jar"
+if (-not (Test-Path "lib\freemarker-2.3.35.jar")) {
+    Write-Error "Missing lib\freemarker-2.3.35.jar"
 }
 
 $sources = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
 if (-not (Test-Path out)) { New-Item -ItemType Directory -Path out | Out-Null }
 
 Write-Host "==> Compiling generator..."
-& $javac -encoding UTF-8 -cp "lib\freemarker-2.3.32.jar" -d out $sources
+& $javac -encoding UTF-8 -cp "lib\freemarker-2.3.35.jar" -d out $sources
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 if ($directXml) {
     if (-not $Templates) { $Templates = "templates" }
     if (-not $Output) { $Output = "generated\from-magicdraw" }
     Write-Host "==> Generating from $Showcase -> $Output"
-    & $java -cp "out;lib\freemarker-2.3.32.jar" admingen.Generator `
+    & $java -cp "out;lib\freemarker-2.3.35.jar" admingen.Generator `
         $Showcase $Templates $Output $Handwritten
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } else {
@@ -100,13 +100,13 @@ if ($directXml) {
     foreach ($name in $targets) {
         Write-Host ""
         Write-Host "==> Generating showcase '$name' ..."
-        & $java -cp "out;lib\freemarker-2.3.32.jar" admingen.Generator `
+        & $java -cp "out;lib\freemarker-2.3.35.jar" admingen.Generator `
             "models\$name.xml" "templates" "generated\$name" "handwritten\$name"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
     Write-Host ""
     Write-Host "==> Generating AdminGen hub ..."
-    & $java -cp "out;lib\freemarker-2.3.32.jar" admingen.HubGenerator templates models generated\hub
+    & $java -cp "out;lib\freemarker-2.3.35.jar" admingen.HubGenerator templates models generated\hub
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host ""
     Write-Host "Done. One console for all three showcases:"

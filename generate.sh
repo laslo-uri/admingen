@@ -8,8 +8,8 @@ TEMPLATES="${2:-}"
 OUTPUT="${3:-}"
 HANDWRITTEN="${4:-}"
 
-if [[ ! -f lib/freemarker-2.3.32.jar ]]; then
-  echo "Missing lib/freemarker-2.3.32.jar" >&2
+if [[ ! -f lib/freemarker-2.3.35.jar ]]; then
+  echo "Missing lib/freemarker-2.3.35.jar" >&2
   exit 1
 fi
 
@@ -38,13 +38,13 @@ fi
 mkdir -p out
 echo "==> Compiling generator..."
 # shellcheck disable=SC2046
-"$JAVAC" -encoding UTF-8 -cp lib/freemarker-2.3.32.jar -d out $(find src -name '*.java')
+"$JAVAC" -encoding UTF-8 -cp lib/freemarker-2.3.35.jar -d out $(find src -name '*.java')
 
 SEP=':'
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) SEP=';' ;;
 esac
-CP="out${SEP}lib/freemarker-2.3.32.jar"
+CP="out${SEP}lib/freemarker-2.3.35.jar"
 
 run_one() {
   local xml="$1" templates="$2" outdir="$3" hw="${4:-}"
