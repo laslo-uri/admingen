@@ -137,7 +137,7 @@ flowchart TB
   end
 
   subgraph OUT["4. Output"]
-    BE["backend Spring Boot 3 JPA REST H2"]
+    BE["backend Spring Boot 4 JPA REST H2"]
     FE["frontend React TypeScript Vite"]
     SQL["sql/schema.sql"]
   end

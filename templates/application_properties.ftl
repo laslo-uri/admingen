@@ -18,4 +18,4 @@ spring.h2.console.enabled=true
 spring.h2.console.path=/h2-console
 # H2 console and empty password are for the in-memory lab demo only.
 
-spring.jackson.serialization.write-dates-as-timestamps=false
+spring.jackson.datatype.datetime.write-dates-as-timestamps=false
